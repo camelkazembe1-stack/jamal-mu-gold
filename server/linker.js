@@ -25,6 +25,12 @@ const browserLinker = `(() => {
 
       const firestoreSdk = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
       const db = firestoreSdk.getFirestore(app);
+      const authSdk = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
+      const auth = authSdk.getAuth(app);
+      const googleProvider = new authSdk.GoogleAuthProvider();
+      authSdk.onAuthStateChanged(auth, (user) => {
+        window.dispatchEvent(new CustomEvent('jamal:auth-state', { detail: { user } }));
+      });
 
       let analytics = null;
       try {
@@ -38,7 +44,7 @@ const browserLinker = `(() => {
 
       const status = document.getElementById('system-status');
       if (status) status.textContent = 'JAMAL services connected.';
-      return { app, db, firestoreSdk, analytics, server: result };
+      return { app, db, firestoreSdk, authSdk, auth, googleProvider, analytics, server: result };
     })
     .catch((error) => {
       const status = document.getElementById('system-status');
@@ -46,6 +52,12 @@ const browserLinker = `(() => {
       console.error('JAMAL initialization failed:', error);
       throw error;
     });
+
+  async function signInWithGoogle() {
+    const services = await ready;
+    const result = await services.authSdk.signInWithPopup(services.auth, services.googleProvider);
+    return result.user;
+  }
 
   async function saveTransactionGroup(records) {
     if (!Array.isArray(records) || records.length === 0) {
@@ -69,7 +81,18 @@ const browserLinker = `(() => {
     return { ids: savedIds };
   }
 
-  window.JAMAL = Object.freeze({ ready, requestServer, saveTransactionGroup });
+  window.JAMAL = Object.freeze({
+    ready,
+    requestServer,
+    signInWithGoogle,
+    saveTransactionGroup,
+    get currentUser() {
+      return ready.then((services) => services.auth.currentUser);
+    },
+    get isAuthenticated() {
+      return ready.then((services) => Boolean(services.auth.currentUser));
+    }
+  });
 })();`;
 
 module.exports = function jamalLinker(_req, res) {

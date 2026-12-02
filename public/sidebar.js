@@ -82,6 +82,64 @@
       place-items: center;
       font-size: .9rem;
     }
+
+    .jamal-sidebar__login {
+      display: flex;
+      flex: 0 0 auto;
+      width: 100%;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: auto;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: #16a34a;
+      color: #fff;
+      font: inherit;
+      font-size: .9rem;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .jamal-sidebar__login:hover { background: #15803d; }
+    .jamal-auth-overlay {
+      position: fixed;
+      z-index: 2000;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgb(15 23 42 / 62%);
+    }
+    .jamal-auth-dialog {
+      width: min(100%, 390px);
+      padding: 26px;
+      border-radius: 16px;
+      background: #fff;
+      color: #172033;
+      box-shadow: 0 24px 70px rgb(0 0 0 / 28%);
+      text-align: center;
+    }
+    .jamal-auth-dialog h2 { margin: 0 0 8px; font-size: 1.35rem; }
+    .jamal-auth-dialog p { margin: 0 0 20px; color: #647087; }
+    .jamal-auth-google, .jamal-auth-close {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 9px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .jamal-auth-google {
+      border: 1px solid #d5dce7;
+      background: #fff;
+      color: #172033;
+    }
+    .jamal-auth-google:disabled { opacity: .6; cursor: wait; }
+    .jamal-auth-close { margin-top: 10px; border: 0; background: #eef2f7; color: #334155; }
+    .jamal-auth-error { min-height: 1.2em; margin-top: 12px !important; color: #b91c1c !important; font-size: .85rem; }
+    .jamal-auth-user { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .jamal-sidebar__toggle {
       display: none;
       position: fixed;
@@ -166,7 +224,78 @@
     nav.appendChild(button);
   });
 
+
   sidebar.appendChild(nav);
+
+  const loginButton = document.createElement('button');
+  loginButton.type = 'button';
+  loginButton.className = 'jamal-sidebar__login';
+  loginButton.textContent = '🔐 Login';
+  sidebar.appendChild(loginButton);
+
+  const authOverlay = document.createElement('div');
+  authOverlay.className = 'jamal-auth-overlay';
+  authOverlay.hidden = true;
+  authOverlay.innerHTML = `
+    <section class="jamal-auth-dialog" role="dialog" aria-modal="true" aria-labelledby="jamal-auth-title">
+      <h2 id="jamal-auth-title">Sign in to JAMAL</h2>
+      <p>Sign in with your Google account to save your work.</p>
+      <button type="button" class="jamal-auth-google">Continue with Google</button>
+      <p class="jamal-auth-error" role="alert" aria-live="polite"></p>
+      <button type="button" class="jamal-auth-close">Cancel</button>
+    </section>`;
+  document.body.appendChild(authOverlay);
+
+  function openLoginPopup() {
+    authOverlay.hidden = false;
+    authOverlay.querySelector('.jamal-auth-error').textContent = '';
+    authOverlay.querySelector('.jamal-auth-google').focus();
+  }
+  function closeLoginPopup() { authOverlay.hidden = true; }
+  loginButton.addEventListener('click', () => {
+    if (window.JAMAL && window.JAMAL.currentUser) return;
+    openLoginPopup();
+  });
+  authOverlay.querySelector('.jamal-auth-close').addEventListener('click', closeLoginPopup);
+  authOverlay.addEventListener('click', (event) => {
+    if (event.target === authOverlay) closeLoginPopup();
+  });
+  authOverlay.querySelector('.jamal-auth-google').addEventListener('click', async () => {
+    const button = authOverlay.querySelector('.jamal-auth-google');
+    const error = authOverlay.querySelector('.jamal-auth-error');
+    button.disabled = true;
+    button.textContent = 'Opening Google sign-in...';
+    error.textContent = '';
+    try {
+      if (!window.JAMAL || !window.JAMAL.signInWithGoogle) {
+        throw new Error('Login service is not ready. Please refresh and try again.');
+      }
+      await window.JAMAL.signInWithGoogle();
+      closeLoginPopup();
+    } catch (err) {
+      error.textContent = err.message || 'Google sign-in failed. Please try again.';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Continue with Google';
+    }
+  });
+  window.addEventListener('jamal:require-login', openLoginPopup);
+  window.addEventListener('jamal:auth-state', (event) => {
+    const user = event.detail && event.detail.user;
+    if (user) {
+      loginButton.textContent = '👤 ' + (user.displayName || user.email || 'Signed in');
+      loginButton.title = user.email || 'Signed in to JAMAL';
+      loginButton.classList.add('jamal-auth-user');
+      closeLoginPopup();
+    } else {
+      loginButton.textContent = '🔐 Login';
+      loginButton.title = 'Sign in with Google';
+      loginButton.classList.remove('jamal-auth-user');
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !authOverlay.hidden) closeLoginPopup();
+  });
 
   const toggle = document.createElement('button');
   toggle.type = 'button';

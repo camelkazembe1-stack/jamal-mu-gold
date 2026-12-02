@@ -136,6 +136,17 @@
 
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        try {
+          if (!window.JAMAL || !window.JAMAL.isAuthenticated || !(await window.JAMAL.isAuthenticated)) {
+            window.dispatchEvent(new CustomEvent('jamal:require-login'));
+            feedback.textContent = 'Please sign in with Google before saving.';
+            return;
+          }
+        } catch (error) {
+          window.dispatchEvent(new CustomEvent('jamal:require-login'));
+          feedback.textContent = 'Please sign in before saving your transaction.';
+          return;
+        }
         if (!form.reportValidity()) return;
         if ((group === 'IN' || group === 'OUT') && !method) {
           feedback.textContent = 'Please select a payment method.';
@@ -175,7 +186,11 @@
         buttons.forEach((button) => { button.disabled = true; });
         feedback.textContent = 'Saving transaction...';
         try {
-          if (!window.JAMAL || !window.JAMAL.ready || !window.JAMAL.saveTransactionGroup) {
+          if (!window.JAMAL || !window.JAMAL.isAuthenticated || !(await window.JAMAL.isAuthenticated)) {
+            window.dispatchEvent(new CustomEvent('jamal:require-login'));
+            throw new Error('Please sign in with Google before saving.');
+          }
+          if (!window.JAMAL.ready || !window.JAMAL.saveTransactionGroup) {
             throw new Error('JAMAL database service is not ready. Please refresh and try again.');
           }
           await window.JAMAL.ready;
