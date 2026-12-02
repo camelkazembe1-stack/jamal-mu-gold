@@ -25,7 +25,11 @@
       });
 
       function renderBook(records) {
-        const datedRecords = records.map((record) => ({ ...record, cashBookDate: toDate(record.createdAt) }))
+        // Cash Book is a cash ledger: exclude credit, bank, and every non-cash method.
+        const cashRecords = records.filter((record) =>
+          String(record.method || '').trim().toUpperCase() === 'CASH'
+        );
+        const datedRecords = cashRecords.map((record) => ({ ...record, cashBookDate: toDate(record.createdAt) }))
           .sort((a, b) => (dateKey(a.cashBookDate) - dateKey(b.cashBookDate)) ||
             ((a.cashBookDate && a.cashBookDate.getTime()) || 0) - ((b.cashBookDate && b.cashBookDate.getTime()) || 0));
 
@@ -67,8 +71,6 @@
           date: nextDate, details: 'Balance', folio: 'B/D', amount: difference
         } : null;
 
-        const maxRows = Math.max(debit.length + (cdSide === 'debit' && cdRow ? 1 : 0),
-          credit.length + (cdSide === 'credit' && cdRow ? 1 : 0), 1);
         // One folio per transaction name across both sides; repeated names reuse it.
         const debitRows = debit;
         const creditRows = credit;
@@ -95,7 +97,7 @@
 
         body.innerHTML = rowsMarkup || '<tr><td colspan="8" class="cash-book-empty">No transactions found.</td></tr>';
         foot.innerHTML = totalMarkup + bdMarkup;
-        status.textContent = debit.length + ' money-in record(s), ' + credit.length + ' money-out record(s).';
+        status.textContent = debit.length + ' cash money-in record(s), ' + credit.length + ' cash money-out record(s).';
       }
 
       function renderSide(row) {
