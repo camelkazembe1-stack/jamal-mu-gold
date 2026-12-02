@@ -76,8 +76,8 @@
         }).join('');
 
         const totalMarkup = '<tr class="cash-book-total-row">' +
-          '<td></td><td></td><td><strong>TOTAL</strong></td><td><strong>' + money(totalDebit + (cdSide === 'debit' ? difference : 0)) + '</strong></td>' +
-          '<td></td><td></td><td><strong>TOTAL</strong></td><td><strong>' + money(totalCredit + (cdSide === 'credit' ? difference : 0)) + '</strong></td>' +
+          '<td></td><td><strong>TOTAL</strong></td><td></td><td><strong>' + money(totalDebit + (cdSide === 'debit' ? difference : 0)) + '</strong></td>' +
+          '<td></td><td><strong>TOTAL</strong></td><td></td><td><strong>' + money(totalCredit + (cdSide === 'credit' ? difference : 0)) + '</strong></td>' +
           '</tr>';
         const bdMarkup = bdRow
           ? '<tr class="cash-book-balance-row">' +
