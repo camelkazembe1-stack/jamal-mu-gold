@@ -12,6 +12,7 @@
   const items = [
     { id: 'home', label: 'Home', icon: '⌂' },
     { id: 'business', label: 'Business', icon: '▦' },
+    { id: 'transactions', label: '🧾 Add Transaction', icon: '＋' },
     { id: 'accounts', label: 'Accounts', icon: '◫' },
     { id: 'reports', label: 'Reports', icon: '▤' },
     { id: 'settings', label: 'Settings', icon: '⚙' }
