@@ -10,7 +10,7 @@
             <label class="all-transactions-select"><input type="checkbox" data-select-all> Select All</label>
             <button type="button" class="all-transactions-delete-selected" data-delete-selected disabled>🗑 Delete Selected (<span data-selected-count>0</span>)</button>
           </div>
-          <p class="all-transactions-feedback" role="status" aria-live="polite">Loading transactions...</p>
+          <p class="all-transactions-feedback" role="status" aria-live="polite"></p>
           <div class="all-transactions-table-wrap">
             <table class="all-transactions-table">
               <thead><tr><th>Select</th><th>S/N</th><th>Date</th><th>Transaction Name</th><th>Amount</th><th>Flow Method</th><th>Type</th><th>Actions</th></tr></thead>
@@ -71,11 +71,11 @@
       }
 
       async function loadRecords() {
-        feedback.textContent = 'Loading transactions...';
         try {
           if (!window.JAMAL || !window.JAMAL.getBusinessTransactions) {
-            throw new Error('Transaction service is not ready. Refresh and try again.');
+            throw new Error('Transaction service is not ready.');
           }
+          if (window.JAMAL.ready) await window.JAMAL.ready;
           records = await window.JAMAL.getBusinessTransactions();
           renderRows();
           feedback.textContent = records.length + ' transaction(s) found.';
