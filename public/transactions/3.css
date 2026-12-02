@@ -71,19 +71,50 @@
   .transaction-methods { grid-template-columns: 1fr; }
 }
 
-/* Individual transaction category buttons grouped by accounting type. */
-.transaction-groups { display: grid; gap: 22px; margin-top: 18px; }
-.transaction-group h2 { margin: 0 0 10px; font-size: 1rem; font-weight: 800; }
+/* Uniform category buttons with labels contained inside each button. */
+.transaction-groups {
+  display: grid;
+  gap: 22px;
+  margin-top: 18px;
+}
+.transaction-group h2 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  font-weight: 800;
+}
 .transaction-group__buttons {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 220px));
+  align-items: stretch;
   gap: 12px;
 }
-.transaction-group .jamal-action-card { min-height: 92px; }
-@media (min-width: 768px) {
-  .transaction-group__buttons { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px; }
+.transaction-group .jamal-action-card {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 92px;
+  height: 92px;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-wrap: balance;
+  line-height: 1.25;
+  font-size: clamp(.78rem, 1.5vw, .95rem);
 }
 @media (max-width: 480px) {
-  .transaction-group__buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  .transaction-group .jamal-action-card { min-height: 84px; }
+  .transaction-group__buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .transaction-group .jamal-action-card {
+    height: 88px;
+    min-height: 88px;
+    padding: 8px;
+    font-size: .82rem;
+  }
 }
