@@ -77,3 +77,16 @@
   line-height: 1.12;
   text-wrap: balance;
 }
+
+
+/* Minimal business page: a single colourful square action tile. */
+.business-page { padding-top: 24px; }
+.business-page .jamal-page__grid .business-action--transactions {
+  border: 0;
+  background: linear-gradient(145deg, #2563eb, #1d4ed8);
+  color: #fff;
+  box-shadow: 0 8px 22px rgb(37 99 235 / 22%);
+}
+.business-page .jamal-page__grid .business-action--transactions:hover {
+  background: linear-gradient(145deg, #1d4ed8, #1e40af);
+}
