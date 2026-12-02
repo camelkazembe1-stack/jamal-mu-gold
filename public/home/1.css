@@ -47,44 +47,35 @@ body {
   .home {
     padding: 76px 0 32px;
   }
-
-  .module-button {
-    min-height: 104px;
-    padding: 12px 8px;
-    align-items: center;
-    text-align: center;
-  }
-
-  .module-button__title {
-    font-size: .95rem;
-  }
-
-  .module-button__description {
-    font-size: .75rem;
-  }
 }
 
+/* Home module tiles follow the same square-button rules as other JAMAL pages. */
 .module-button {
   display: flex;
-  min-height: 132px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 24px;
-  border: 1px solid #dce3ef;
-  border-radius: 16px;
-  background: #fff;
-  color: inherit;
-  text-align: left;
+  padding: 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #2563eb, #1d4ed8);
+  color: #fff;
+  text-align: center;
   cursor: pointer;
-  box-shadow: 0 8px 24px rgb(23 32 51 / 6%);
+  box-shadow: 0 8px 22px rgb(37 99 235 / 22%);
   transition: transform 150ms ease, box-shadow 150ms ease;
+  container-type: inline-size;
 }
 
 .module-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgb(23 32 51 / 10%);
+  box-shadow: 0 12px 30px rgb(37 99 235 / 28%);
 }
 
 .module-button:focus-visible {
@@ -93,14 +84,26 @@ body {
 }
 
 .module-button__title {
-  font-size: 1.15rem;
-  font-weight: 700;
+  display: block;
+  max-width: 100%;
+  font-size: clamp(.6rem, 14cqi, 1.1rem);
+  font-weight: 750;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
-.module-button__description,
+.module-button__title::before {
+  content: "🏢 ";
+}
+
+.module-button__description {
+  display: none;
+}
+
 .system-status {
   color: #647087;
-  font-size: 0.92rem;
+  font-size: .92rem;
 }
 
 .system-status { margin-top: 28px; }
