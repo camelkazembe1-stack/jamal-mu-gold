@@ -71,7 +71,8 @@
   .transaction-methods { grid-template-columns: 1fr; }
 }
 
-/* Uniform category buttons with labels contained inside each button. */
+/* Category buttons follow the permanent rules in /rule.md:
+   square buttons, 8 columns on desktop and 3 columns on phones. */
 .transaction-groups {
   display: grid;
   gap: 22px;
@@ -84,7 +85,7 @@
 }
 .transaction-group__buttons {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 220px));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   align-items: stretch;
   gap: 12px;
 }
@@ -93,28 +94,28 @@
   display: flex;
   width: 100%;
   min-width: 0;
-  min-height: 92px;
-  height: 92px;
+  min-height: 0;
+  height: auto;
+  aspect-ratio: 1 / 1;
   align-items: center;
   justify-content: center;
-  padding: 12px;
+  padding: 8px;
   overflow: hidden;
   white-space: normal;
   overflow-wrap: anywhere;
   word-break: normal;
   text-wrap: balance;
-  line-height: 1.25;
-  font-size: clamp(.78rem, 1.5vw, .95rem);
+  line-height: 1.2;
+  font-size: clamp(.68rem, .9vw, .9rem);
 }
-@media (max-width: 480px) {
+@media (max-width: 767px) {
   .transaction-group__buttons {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 9px;
   }
   .transaction-group .jamal-action-card {
-    height: 88px;
-    min-height: 88px;
-    padding: 8px;
-    font-size: .82rem;
+    min-height: 0;
+    padding: 6px;
+    font-size: clamp(.68rem, 2.5vw, .82rem);
   }
 }
