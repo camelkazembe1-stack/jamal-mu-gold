@@ -203,7 +203,7 @@
             : 'Transaction saved successfully.';
           content.insertAdjacentHTML('beforeend', '<p class="transaction-success">Saved successfully.</p><button type="button" class="transaction-choice" data-new-transaction>Add another transaction</button>');
           content.querySelector('[data-new-transaction]').addEventListener('click', () => {
-            group = ''; category = ''; amount = 0; method = ''; counterpartyName = ''; description = ';
+            group = ''; category = ''; amount = 0; method = ''; counterpartyName = ''; description = '';
             workflow.hidden = true;
             groups.hidden = false;
           });
