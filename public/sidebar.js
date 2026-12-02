@@ -25,38 +25,50 @@
       z-index: 1000;
       inset: 0 auto 0 0;
       display: flex;
+      box-sizing: border-box;
       width: 248px;
       flex-direction: column;
-      padding: 22px 14px;
+      padding: 6px 14px;
       background: #101827;
       color: #fff;
       box-shadow: 8px 0 28px rgb(16 24 39 / 10%);
     }
     .jamal-sidebar__brand {
       display: flex;
+      flex: 0 0 28px;
       align-items: center;
-      min-height: 48px;
-      padding: 0 12px 20px;
-      font-size: 1.25rem;
+      min-height: 28px;
+      margin-bottom: 4px;
+      padding: 0 12px;
+      font-size: 1rem;
       font-weight: 800;
       letter-spacing: .04em;
     }
     .jamal-sidebar__nav {
       display: grid;
-      gap: 7px;
+      grid-auto-rows: max(18px, calc((100vh - 90px) / 20));
+      align-content: start;
+      gap: 1px;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
     }
     .jamal-sidebar__item {
       display: flex;
+      box-sizing: border-box;
       width: 100%;
-      min-height: 46px;
+      height: 100%;
+      min-height: 0;
       align-items: center;
-      gap: 12px;
-      padding: 10px 13px;
+      gap: 8px;
+      padding: 2px 10px;
       border: 0;
-      border-radius: 10px;
+      border-radius: 6px;
       background: transparent;
       color: #cbd5e1;
       font: inherit;
+      font-size: .85rem;
+      line-height: 1.1;
       text-align: left;
       cursor: pointer;
     }
@@ -67,9 +79,10 @@
     }
     .jamal-sidebar__icon {
       display: inline-grid;
-      width: 22px;
+      width: 18px;
+      flex: 0 0 18px;
       place-items: center;
-      font-size: 1.1rem;
+      font-size: .9rem;
     }
     .jamal-sidebar__toggle {
       display: none;
