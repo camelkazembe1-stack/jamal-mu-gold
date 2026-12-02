@@ -82,6 +82,16 @@
       let category = '';
       let method = '';
       let chargesChoice = '';
+      let pendingRecords = null;
+
+      // If the user signs in from the save prompt, finish the save they requested.
+      window.addEventListener('jamal:auth-state', (event) => {
+        if (event.detail && event.detail.user && pendingRecords) {
+          const records = pendingRecords;
+          pendingRecords = null;
+          saveRecords(records);
+        }
+      });
 
       function setPressed(selector, attribute, value) {
         form.querySelectorAll(selector).forEach((button) => {
@@ -136,17 +146,6 @@
 
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
-        try {
-          if (!window.JAMAL || !window.JAMAL.isAuthenticated || !(await window.JAMAL.isAuthenticated)) {
-            window.dispatchEvent(new CustomEvent('jamal:require-login'));
-            feedback.textContent = 'Please sign in with Google before saving.';
-            return;
-          }
-        } catch (error) {
-          window.dispatchEvent(new CustomEvent('jamal:require-login'));
-          feedback.textContent = 'Please sign in before saving your transaction.';
-          return;
-        }
         if (!form.reportValidity()) return;
         if ((group === 'IN' || group === 'OUT') && !method) {
           feedback.textContent = 'Please select a payment method.';
@@ -177,6 +176,22 @@
             counterpartyName,
             description: 'Bank charges for related transaction'
           });
+        }
+        try {
+          const authenticated = window.JAMAL && window.JAMAL.isAuthenticated
+            ? await window.JAMAL.isAuthenticated
+            : false;
+          if (!authenticated) {
+            pendingRecords = records;
+            window.dispatchEvent(new CustomEvent('jamal:require-login'));
+            feedback.textContent = 'Sign in with Google to save this transaction.';
+            return;
+          }
+        } catch (error) {
+          pendingRecords = records;
+          window.dispatchEvent(new CustomEvent('jamal:require-login'));
+          feedback.textContent = 'Sign in with Google to save this transaction.';
+          return;
         }
         await saveRecords(records);
       });
