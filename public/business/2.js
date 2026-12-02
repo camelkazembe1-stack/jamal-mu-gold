@@ -17,6 +17,7 @@
           </section>
         </section>`;
       main.querySelector('[data-open-transactions]').addEventListener('click', () => navigate('transactions'));
+      main.querySelector('[data-view-files]').addEventListener('click', () => navigate('view-files'));
     }
   };
 })();

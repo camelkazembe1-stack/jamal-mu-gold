@@ -1,0 +1,18 @@
+'use strict';
+
+(() => {
+  window.JAMAL_PAGES = window.JAMAL_PAGES || {};
+  window.JAMAL_PAGES.viewFiles = {
+    render(main, navigate) {
+      main.innerHTML = `
+        <section class="jamal-page business-page" aria-label="Business files">
+          <section class="jamal-page__grid" aria-label="Available files">
+            <button class="jamal-action-card view-files-all" type="button" data-open-all-transactions>
+              <span class="jamal-action-card__title">📋 All Transactions</span>
+            </button>
+          </section>
+        </section>`;
+      main.querySelector('[data-open-all-transactions]').addEventListener('click', () => navigate('all-transactions'));
+    }
+  };
+})();

@@ -29,8 +29,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function setActiveSidebarPage(page) {
+    const activePage = page === 'view-files' || page === 'all-transactions' ? 'business' : page;
     document.querySelectorAll('.jamal-sidebar__item[data-section]').forEach((button) => {
-      button.setAttribute('aria-current', button.dataset.section === page ? 'page' : 'false');
+      button.setAttribute('aria-current', button.dataset.section === activePage ? 'page' : 'false');
     });
   }
 
@@ -44,7 +45,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const pages = {
       business: { script: '/business/2.js', style: '/business/2.css', key: 'business' },
-      transactions: { script: '/transactions/3.js', style: '/transactions/3.css', key: 'transactions' }
+      transactions: { script: '/transactions/3.js', style: '/transactions/3.css', key: 'transactions' },
+      'view-files': { script: '/transactions/4.js', style: '/transactions/4.css', key: 'viewFiles' },
+      'all-transactions': { script: '/transactions/5.js', style: '/transactions/5.css', key: 'allTransactions' }
     };
     const target = pages[page];
     if (!target) return;
