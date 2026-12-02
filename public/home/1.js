@@ -12,7 +12,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (businessButton) {
     businessButton.addEventListener('click', () => {
-      if (status) status.textContent = 'Business workspace is not connected yet.';
+      window.dispatchEvent(new CustomEvent('jamal:navigate', {
+        detail: { section: 'business' }
+      }));
     });
   }
+
+  window.addEventListener('jamal:navigate', (event) => {
+    const section = event.detail && event.detail.section;
+    if (status && section) {
+      status.textContent = section === 'home'
+        ? 'Home workspace selected.'
+        : `${section.charAt(0).toUpperCase() + section.slice(1)} section selected. Its workspace is not available yet.`;
+    }
+  });
 });
