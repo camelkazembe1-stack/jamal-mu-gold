@@ -15,6 +15,8 @@ These rules are separate from `WORKFLOW.md`:
 - Keep button dimensions consistent within the same grid.
 - Button labels must fit inside their buttons. Allow text to wrap onto multiple lines; do not let text overflow outside the button.
 - Keep labels readable and centered.
+- Do not add explanatory description text inside action buttons; use only the button label.
+- Automatically scale button-label text to fit the available square button size while keeping it readable.
 
 ## 2. Applying These Rules
 
