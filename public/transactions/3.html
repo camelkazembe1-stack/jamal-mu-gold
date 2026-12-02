@@ -3,24 +3,26 @@
     <section class="transaction-group" aria-labelledby="transaction-in-title">
       <h2 id="transaction-in-title">IN</h2>
       <div class="transaction-group__buttons">
-        <button class="jamal-action-card" data-transaction-group="IN" type="button">💰 IN — Sales, commission received</button>
+        <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="SALES" type="button">💰 Sales</button>
+        <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="COMMISSION RECEIVED" type="button">🤝 Commission Received</button>
       </div>
     </section>
     <section class="transaction-group" aria-labelledby="transaction-out-title">
       <h2 id="transaction-out-title">OUT</h2>
       <div class="transaction-group__buttons">
-        <button class="jamal-action-card" data-transaction-group="OUT" type="button">🛒 OUT — Purchases, rent</button>
+        <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="PURCHASES" type="button">🛒 Purchases</button>
+        <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="RENT" type="button">🏠 Rent</button>
       </div>
     </section>
     <section class="transaction-group" aria-labelledby="transaction-contra-title">
       <h2 id="transaction-contra-title">CONTRA</h2>
       <div class="transaction-group__buttons">
-        <button class="jamal-action-card" data-transaction-group="CONTRA DEPOSIT" type="button">🏦 CONTRA — Deposit</button>
+        <button class="jamal-action-card" data-transaction-group="CONTRA" data-transaction-category="DEPOSIT" type="button">🏦 Deposit</button>
       </div>
     </section>
     <section class="transaction-group" aria-label="Other transaction">
       <div class="transaction-group__buttons">
-        <button class="jamal-action-card" data-transaction-group="CASH WITHDRAWAL" type="button">💸 Cash Withdrawal</button>
+        <button class="jamal-action-card" data-transaction-group="CASH WITHDRAWAL" data-transaction-category="CASH WITHDRAWAL" type="button">💸 Cash Withdrawal</button>
       </div>
     </section>
   </section>
