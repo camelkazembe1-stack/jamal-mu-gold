@@ -103,6 +103,8 @@
       cursor: pointer;
     }
     .jamal-sidebar__login:hover { background: #15803d; }
+    /* Keep the sign-in dialog hidden until a save action explicitly requests login. */
+    .jamal-auth-overlay[hidden] { display: none; }
     .jamal-auth-overlay {
       position: fixed;
       z-index: 2000;
