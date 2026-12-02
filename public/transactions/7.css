@@ -1,0 +1,17 @@
+.double-cash-book-page{width:min(100% - 32px,1600px);margin:0 auto;padding:24px 0 40px;color:#172033}
+.double-cash-book-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:14px}
+.double-cash-book-heading h1{margin:0;font-size:clamp(1.35rem,3vw,1.8rem)}
+.double-cash-book-heading p{margin:0;color:#64748b;font-size:.9rem}
+.double-cash-book-table-wrap{width:100%;overflow-x:auto;border:1px solid #dbe3ee;border-radius:12px;background:#fff}
+.double-cash-book-table{width:100%;min-width:1250px;border-collapse:collapse;text-align:left}
+.double-cash-book-table th,.double-cash-book-table td{padding:10px 12px;border:1px solid #e2e8f0;vertical-align:middle}
+.double-cash-book-table thead th{background:#f1f5f9;color:#334155;font-size:.84rem;white-space:nowrap}
+.double-cash-book-table .double-book-dr,.double-cash-book-table .double-book-cr{text-align:center;font-size:.95rem;letter-spacing:.04em}
+.double-cash-book-table .double-book-dr{background:#e0f2fe;color:#075985}
+.double-cash-book-table .double-book-cr{background:#ffedd5;color:#9a3412}
+.double-book-folio{text-align:center;white-space:nowrap}
+.double-book-money{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.double-book-total td{border-top:2px solid #334155;background:#f8fafc}
+.double-book-balance td{background:#f8fafc}
+.double-book-empty{padding:28px!important;color:#64748b;text-align:center}
+@media(max-width:767px){.double-cash-book-page{width:min(100% - 20px,1600px);padding-top:68px}}
