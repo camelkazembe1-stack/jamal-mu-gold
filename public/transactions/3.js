@@ -69,8 +69,7 @@
           }
           amount = Math.round(amount * 100) / 100;
           description = form.elements.description.value.trim();
-          if (group === 'IN' || group === 'OUT') methodStep();
-          else saveRecords([{ group, amount, description }]);
+          methodStep();
         });
       }
 
