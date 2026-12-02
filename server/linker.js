@@ -1,9 +1,9 @@
 'use strict';
 
-// This browser script is delivered through /linker.js and is the single
-// connection point used by every public JAMAL page.
+// Vercel serves this handler at /linker.js. Public pages load this one
+// shared browser entry point; it obtains configuration from /server.js.
 const browserLinker = `(() => {
-  const serverUrl = '/api/server';
+  const serverUrl = '/server.js';
 
   async function requestServer(payload) {
     const options = payload
