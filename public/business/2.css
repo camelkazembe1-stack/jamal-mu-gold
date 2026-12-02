@@ -66,3 +66,14 @@
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
+
+
+/* The action button contains only its label; scale that label to the square tile. */
+.business-page .jamal-page__grid .jamal-action-card {
+  container-type: inline-size;
+}
+.business-page .jamal-page__grid .jamal-action-card__title {
+  font-size: clamp(.6rem, 12cqi, 1.05rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
