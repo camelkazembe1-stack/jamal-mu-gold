@@ -10,9 +10,13 @@
             <button class="jamal-action-card view-files-all" type="button" data-open-all-transactions>
               <span class="jamal-action-card__title">📋 All Transactions</span>
             </button>
+            <button class="jamal-action-card view-files-cash-book" type="button" data-open-cash-book>
+              <span class="jamal-action-card__title">📒 Cash Book</span>
+            </button>
           </section>
         </section>`;
       main.querySelector('[data-open-all-transactions]').addEventListener('click', () => navigate('all-transactions'));
+      main.querySelector('[data-open-cash-book]').addEventListener('click', () => navigate('cash-book'));
     }
   };
 })();

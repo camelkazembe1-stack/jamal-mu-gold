@@ -31,13 +31,19 @@
 
         const debit = [];
         const credit = [];
+        const folioByName = new Map();
+        let nextFolio = 1;
         datedRecords.forEach((record) => {
           const group = String(record.group || '').toUpperCase();
           const amount = Number(record.amount);
           if (!Number.isFinite(amount) || amount < 0) return;
+          const transactionName = String(record.category || record.name || record.description || 'Transaction').trim();
+          const folioKey = transactionName.toLocaleLowerCase();
+          if (!folioByName.has(folioKey)) folioByName.set(folioKey, String(nextFolio++));
           const row = {
             date: record.cashBookDate,
-            details: record.description || record.category || record.name || 'Transaction',
+            details: transactionName,
+            folio: folioByName.get(folioKey),
             amount
           };
           if (group === 'IN') debit.push(row);
@@ -63,8 +69,9 @@
 
         const maxRows = Math.max(debit.length + (cdSide === 'debit' && cdRow ? 1 : 0),
           credit.length + (cdSide === 'credit' && cdRow ? 1 : 0), 1);
-        const debitRows = debit.map((row, index) => ({ ...row, folio: String(index + 1) }));
-        const creditRows = credit.map((row, index) => ({ ...row, folio: String(index + 1) }));
+        // One folio per transaction name across both sides; repeated names reuse it.
+        const debitRows = debit;
+        const creditRows = credit;
         if (cdRow && cdSide === 'debit') debitRows.push(cdRow);
         if (cdRow && cdSide === 'credit') creditRows.push(cdRow);
 

@@ -8,8 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'business', label: 'Business', icon: '▦' },
     { id: 'transactions', label: '🧾 Add Transaction', icon: '＋' },
     { id: 'view-files', label: '📁 View Files', icon: '▤' },
-    { id: 'all-transactions', label: '📋 All Transactions', icon: '▦' },
-    { id: 'cash-book', label: '📒 Cash Book', icon: '▤' }
+    { id: 'all-transactions', label: '📋 All Transactions', icon: '▦' }
   ];
   if (window.JAMAL_SIDEBAR && typeof window.JAMAL_SIDEBAR.mount === 'function') {
     window.JAMAL_SIDEBAR.mount({ items: navigationItems });

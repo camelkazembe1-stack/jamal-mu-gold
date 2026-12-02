@@ -7,3 +7,13 @@
   box-shadow: 0 8px 22px rgb(109 40 217 / 22%);
 }
 .business-page .view-files-all:hover { filter: brightness(.94); }
+
+.business-page .view-files-cash-book {
+  width: min(100%, 132px);
+  justify-self: start;
+  border: 0;
+  background: linear-gradient(145deg, #0f766e, #0d9488);
+  color: #fff;
+  box-shadow: 0 8px 22px rgb(13 148 136 / 22%);
+}
+.business-page .view-files-cash-book:hover { filter: brightness(.94); }
