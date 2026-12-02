@@ -6,35 +6,30 @@
     render(main, navigate) {
       main.innerHTML = `
         <section class="jamal-page transaction-page" aria-labelledby="transaction-title">
-          <header class="jamal-page__header">
-            <button class="jamal-back" type="button" data-transaction-back>← Business</button>
-            <h1 id="transaction-title">Add Transaction</h1>
-            <p>Select a transaction group.</p>
-          </header>
           <section class="transaction-groups" aria-label="Transaction categories">
             <section class="transaction-group" aria-labelledby="transaction-in-title">
               <h2 id="transaction-in-title">IN</h2>
               <div class="transaction-group__buttons">
-                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="SALES" type="button"><span class="transaction-button-label">Sales</span></button>
-                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="COMMISSION RECEIVED" type="button"><span class="transaction-button-label">Commission Received</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="SALES" type="button"><span class="transaction-button-label">💰 Sales</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="COMMISSION RECEIVED" type="button"><span class="transaction-button-label">🤝 Commission Received</span></button>
               </div>
             </section>
             <section class="transaction-group" aria-labelledby="transaction-out-title">
               <h2 id="transaction-out-title">OUT</h2>
               <div class="transaction-group__buttons">
-                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="PURCHASES" type="button"><span class="transaction-button-label">Purchases</span></button>
-                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="RENT" type="button"><span class="transaction-button-label">Rent</span></button>
+                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="PURCHASES" type="button"><span class="transaction-button-label">🛒 Purchases</span></button>
+                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="RENT" type="button"><span class="transaction-button-label">🏠 Rent</span></button>
               </div>
             </section>
             <section class="transaction-group" aria-labelledby="transaction-contra-title">
               <h2 id="transaction-contra-title">CONTRA</h2>
               <div class="transaction-group__buttons">
-                <button class="jamal-action-card" data-transaction-group="CONTRA" data-transaction-category="DEPOSIT" type="button"><span class="transaction-button-label">Deposit</span></button>
+                <button class="jamal-action-card" data-transaction-group="CONTRA" data-transaction-category="DEPOSIT" type="button"><span class="transaction-button-label">🏦 Deposit</span></button>
               </div>
             </section>
             <section class="transaction-group" aria-label="Other transaction">
               <div class="transaction-group__buttons">
-                <button class="jamal-action-card" data-transaction-group="CASH WITHDRAWAL" data-transaction-category="CASH WITHDRAWAL" type="button"><span class="transaction-button-label">Cash Withdrawal</span></button>
+                <button class="jamal-action-card" data-transaction-group="CASH WITHDRAWAL" data-transaction-category="CASH WITHDRAWAL" type="button"><span class="transaction-button-label">💸 Cash Withdrawal</span></button>
               </div>
             </section>
           </section>
@@ -45,7 +40,6 @@
           </section>
         </section>`;
 
-      main.querySelector('[data-transaction-back]').addEventListener('click', () => navigate('business'));
       const groups = main.querySelector('.transaction-groups');
       const workflow = main.querySelector('.transaction-workflow');
       const stepTitle = main.querySelector('.transaction-step-title');
@@ -101,9 +95,9 @@
       function methodStep() {
         showStep('Select payment method', `
           <div class="transaction-methods">
-            <button type="button" class="transaction-choice" data-method="CASH"><span class="transaction-button-label">Cash</span></button>
-            <button type="button" class="transaction-choice" data-method="CREDIT"><span class="transaction-button-label">Credit</span></button>
-            <button type="button" class="transaction-choice" data-method="BANK"><span class="transaction-button-label">Bank</span></button>
+            <button type="button" class="transaction-choice" data-method="CASH"><span class="transaction-button-label">💵 Cash</span></button>
+            <button type="button" class="transaction-choice" data-method="CREDIT"><span class="transaction-button-label">🧾 Credit</span></button>
+            <button type="button" class="transaction-choice" data-method="BANK"><span class="transaction-button-label">🏦 Bank</span></button>
           </div>`);
         content.querySelectorAll('[data-method]').forEach((button) => {
           button.addEventListener('click', () => {
@@ -146,8 +140,8 @@
           <p class="transaction-instruction">Name: <strong>${escapeHtml(counterpartyName)}</strong></p>
           <p>Are there bank charges?</p>
           <div class="transaction-methods">
-            <button type="button" class="transaction-choice" data-charges="NO"><span class="transaction-button-label">Without charges</span></button>
-            <button type="button" class="transaction-choice" data-charges="YES"><span class="transaction-button-label">With charges</span></button>
+            <button type="button" class="transaction-choice" data-charges="NO"><span class="transaction-button-label">✅ Without charges</span></button>
+            <button type="button" class="transaction-choice" data-charges="YES"><span class="transaction-button-label">➕ With charges</span></button>
           </div>`);
         content.querySelector('[data-charges="NO"]').addEventListener('click', () => {
           saveRecords([{ group, amount, method, counterpartyName, description }]);
@@ -201,7 +195,7 @@
           feedback.textContent = records.length === 2
             ? 'Transaction and separate bank charges transaction saved successfully.'
             : 'Transaction saved successfully.';
-          content.insertAdjacentHTML('beforeend', '<p class="transaction-success">Saved successfully.</p><button type="button" class="transaction-choice" data-new-transaction><span class="transaction-button-label">Add another transaction</span></button>');
+          content.insertAdjacentHTML('beforeend', '<p class="transaction-success">Saved successfully.</p><button type="button" class="transaction-choice" data-new-transaction><span class="transaction-button-label">➕ Add another transaction</span></button>');
           content.querySelector('[data-new-transaction]').addEventListener('click', () => {
             group = ''; category = ''; amount = 0; method = ''; counterpartyName = ''; description = '';
             workflow.hidden = true;
