@@ -2,7 +2,6 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   // The page owns the route list and explicitly supplies it to the shared sidebar.
-  // Keep this list aligned with the page renderers registered below.
   const navigationItems = [
     { id: 'home', label: 'Home', icon: '⌂' },
     { id: 'business', label: 'Business', icon: '▦' },
@@ -16,69 +15,44 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const main = document.querySelector('main');
   if (!main) return;
-
   const homeMarkup = main.innerHTML;
-  const loadedScripts = new Set();
-  const loadedStyles = new Set();
-
-  function loadStyle(path) {
-    if (loadedStyles.has(path)) return;
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = path;
-    document.head.appendChild(link);
-    loadedStyles.add(path);
-  }
-
-  function loadScript(path) {
-    if (loadedScripts.has(path)) return Promise.resolve();
-    return new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = path;
-      script.onload = () => { loadedScripts.add(path); resolve(); };
-      script.onerror = () => reject(new Error('Could not load ' + path));
-      document.body.appendChild(script);
-    });
-  }
 
   function setActiveSidebarPage(page) {
-    const activePage = page;
     document.querySelectorAll('.jamal-sidebar__item[data-section]').forEach((button) => {
-      button.setAttribute('aria-current', button.dataset.section === activePage ? 'page' : 'false');
+      button.setAttribute('aria-current', button.dataset.section === page ? 'page' : 'false');
     });
   }
 
-  async function showPage(page) {
-    setActiveSidebarPage(page);
+  // All page scripts and styles are included by the entry HTML before this controller.
+  // Navigation therefore only swaps already-available page content; it never waits for
+  // a script, stylesheet, network request, or database request.
+  const pages = {
+    business: 'business',
+    transactions: 'transactions',
+    'view-files': 'viewFiles',
+    'all-transactions': 'allTransactions',
+    'cash-book': 'cashBook'
+  };
+
+  function showPage(page) {
+    const rendererKey = pages[page];
     if (page === 'home') {
+      setActiveSidebarPage(page);
       main.innerHTML = homeMarkup;
       main.className = 'home jamal-app-content';
       return;
     }
+    if (!rendererKey) return;
 
-    const pages = {
-      business: { script: '/business/2.js', style: '/business/2.css', key: 'business' },
-      transactions: { script: '/transactions/3.js', style: '/transactions/3.css', key: 'transactions' },
-      'view-files': { script: '/transactions/4.js', style: '/transactions/4.css', key: 'viewFiles' },
-      'all-transactions': { script: '/transactions/5.js', style: '/transactions/5.css', key: 'allTransactions' },
-      'cash-book': { script: '/transactions/6.js', style: '/transactions/6.css', key: 'cashBook' }
-    };
-    const target = pages[page];
-    if (!target) return;
-
-    try {
-      loadStyle(target.style);
-      await loadScript(target.script);
-      const renderer = window.JAMAL_PAGES && window.JAMAL_PAGES[target.key];
-      if (!renderer) throw new Error('Page renderer is unavailable.');
-      main.className = 'jamal-app-content';
-      renderer.render(main, (nextPage) => showPage(nextPage));
-    } catch (error) {
-      main.innerHTML = '<section class="jamal-page"><h1>Page unavailable</h1><p>Please try again.</p><button type="button" data-return-home>Return Home</button></section>';
-      const homeButton = main.querySelector('[data-return-home]');
-      if (homeButton) homeButton.addEventListener('click', () => showPage('home'));
-      console.error('JAMAL page loading failed:', error);
+    const renderer = window.JAMAL_PAGES && window.JAMAL_PAGES[rendererKey];
+    if (!renderer || typeof renderer.render !== 'function') {
+      console.error('JAMAL page renderer is unavailable:', page);
+      return;
     }
+
+    setActiveSidebarPage(page);
+    main.className = 'jamal-app-content';
+    renderer.render(main, showPage);
   }
 
   window.addEventListener('jamal:navigate', (event) => {
@@ -93,7 +67,5 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const businessButton = document.getElementById('business-button');
-  if (businessButton) {
-    businessButton.addEventListener('click', () => showPage('business'));
-  }
+  if (businessButton) businessButton.addEventListener('click', () => showPage('business'));
 });
