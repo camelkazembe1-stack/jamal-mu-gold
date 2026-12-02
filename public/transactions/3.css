@@ -35,3 +35,38 @@
   .transaction-page .jamal-action-card { min-height: 108px; padding: 10px 7px; font-size: .85rem; }
   .transaction-form { padding: 16px; }
 }
+
+.transaction-workflow {
+  width: min(100%, 560px);
+  margin-top: 28px;
+  padding: 22px;
+  border: 1px solid #dce3ef;
+  border-radius: 16px;
+  background: #fff;
+}
+.transaction-workflow[hidden] { display: none; }
+.transaction-step-title { margin: 0 0 18px; font-size: 1.2rem; }
+.transaction-step-content { display: grid; gap: 14px; }
+.transaction-step-form { display: grid; gap: 16px; }
+.transaction-step-form label { display: grid; gap: 7px; font-weight: 650; }
+.transaction-step-form input {
+  width: 100%; min-height: 46px; padding: 10px 12px;
+  border: 1px solid #cbd5e1; border-radius: 9px; font: inherit;
+}
+.transaction-step-form input:focus {
+  outline: 3px solid rgb(57 119 232 / 20%); border-color: #3977e8;
+}
+.transaction-methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.transaction-choice {
+  min-height: 48px; padding: 10px; border: 1px solid #cbd5e1;
+  border-radius: 10px; background: #f8fafc; color: #172033;
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+.transaction-choice:hover { border-color: #3977e8; background: #edf4ff; }
+.transaction-choice:disabled { opacity: .6; cursor: wait; }
+.transaction-instruction { margin: 0; color: #475569; }
+.transaction-success { margin: 0; color: #25633c; font-weight: 700; }
+@media (max-width: 480px) {
+  .transaction-workflow { padding: 16px; }
+  .transaction-methods { grid-template-columns: 1fr; }
+}

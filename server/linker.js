@@ -1,7 +1,6 @@
 'use strict';
 
-// Vercel serves this handler at /linker.js. Public pages load this one
-// shared browser entry point; it obtains configuration from /server.js.
+// One browser entry point for Firebase configuration and database operations.
 const browserLinker = `(() => {
   const serverUrl = '/server.js';
 
@@ -24,6 +23,9 @@ const browserLinker = `(() => {
         ? appSdk.getApp()
         : appSdk.initializeApp(result.firebase);
 
+      const firestoreSdk = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
+      const db = firestoreSdk.getFirestore(app);
+
       let analytics = null;
       try {
         const analyticsSdk = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-analytics.js');
@@ -36,7 +38,7 @@ const browserLinker = `(() => {
 
       const status = document.getElementById('system-status');
       if (status) status.textContent = 'JAMAL services connected.';
-      return { app, analytics, server: result };
+      return { app, db, firestoreSdk, analytics, server: result };
     })
     .catch((error) => {
       const status = document.getElementById('system-status');
@@ -45,7 +47,29 @@ const browserLinker = `(() => {
       throw error;
     });
 
-  window.JAMAL = Object.freeze({ ready, requestServer });
+  async function saveTransactionGroup(records) {
+    if (!Array.isArray(records) || records.length === 0) {
+      throw new Error('No transaction details were provided.');
+    }
+    const services = await ready;
+    const batch = services.firestoreSdk.writeBatch(services.db);
+    const savedIds = [];
+    records.forEach((record) => {
+      const reference = services.firestoreSdk.doc(
+        services.firestoreSdk.collection(services.db, 'transactions')
+      );
+      batch.set(reference, {
+        ...record,
+        amount: Number(record.amount),
+        createdAt: services.firestoreSdk.serverTimestamp()
+      });
+      savedIds.push(reference.id);
+    });
+    await batch.commit();
+    return { ids: savedIds };
+  }
+
+  window.JAMAL = Object.freeze({ ready, requestServer, saveTransactionGroup });
 })();`;
 
 module.exports = function jamalLinker(_req, res) {
