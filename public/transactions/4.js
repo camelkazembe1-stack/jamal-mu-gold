@@ -16,7 +16,7 @@
           </section>
         </section>`;
       main.querySelector('[data-open-all-transactions]').addEventListener('click', () => navigate('all-transactions'));
-      main.querySelector('[data-open-cash-book]').addEventListener('click', () => navigate('cash-book'));\n      main.querySelector('[data-open-double-cash-book]').addEventListener('click', () => navigate('double-cash-book'));
+      main.querySelector('[data-open-cash-book]').addEventListener('click', () => navigate('cash-book'));
     }
   };
 })();
