@@ -107,3 +107,14 @@ body {
 }
 
 .system-status { margin-top: 28px; }
+
+
+/* Match Home Business tile geometry to the Business page action tile. */
+.home__modules { align-items: start; grid-auto-rows: auto; }
+.home__modules .module-button {
+  align-self: start;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+}
