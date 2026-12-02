@@ -8,7 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'business', label: 'Business', icon: '▦' },
     { id: 'transactions', label: '🧾 Add Transaction', icon: '＋' },
     { id: 'view-files', label: '📁 View Files', icon: '▤' },
-    { id: 'all-transactions', label: '📋 All Transactions', icon: '▦' }
+    { id: 'all-transactions', label: '📋 All Transactions', icon: '▦' },
+    { id: 'cash-book', label: '📒 Cash Book', icon: '▤' }
   ];
   if (window.JAMAL_SIDEBAR && typeof window.JAMAL_SIDEBAR.mount === 'function') {
     window.JAMAL_SIDEBAR.mount({ items: navigationItems });
@@ -60,7 +61,8 @@ document.addEventListener('DOMContentLoaded', () => {
       business: { script: '/business/2.js', style: '/business/2.css', key: 'business' },
       transactions: { script: '/transactions/3.js', style: '/transactions/3.css', key: 'transactions' },
       'view-files': { script: '/transactions/4.js', style: '/transactions/4.css', key: 'viewFiles' },
-      'all-transactions': { script: '/transactions/5.js', style: '/transactions/5.css', key: 'allTransactions' }
+      'all-transactions': { script: '/transactions/5.js', style: '/transactions/5.css', key: 'allTransactions' },
+      'cash-book': { script: '/transactions/6.js', style: '/transactions/6.css', key: 'cashBook' }
     };
     const target = pages[page];
     if (!target) return;

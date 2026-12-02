@@ -1,0 +1,121 @@
+'use strict';
+
+(() => {
+  window.JAMAL_PAGES = window.JAMAL_PAGES || {};
+  window.JAMAL_PAGES.cashBook = {
+    render(main) {
+      main.innerHTML = "<section class=\"cash-book-page\" aria-label=\"Cash Book\">\n  <div class=\"cash-book-heading\">\n    <h1>Cash Book</h1>\n    <p class=\"cash-book-status\" data-cash-book-status role=\"status\" aria-live=\"polite\">Loading transactions...</p>\n  </div>\n  <div class=\"cash-book-table-wrap\">\n    <table class=\"cash-book-table\">\n      <thead>\n        <tr>\n          <th colspan=\"4\" class=\"cash-book-side-heading cash-book-dr-heading\">DR — MONEY IN</th>\n          <th colspan=\"4\" class=\"cash-book-side-heading cash-book-cr-heading\">CR — MONEY OUT</th>\n        </tr>\n        <tr>\n          <th>Date</th><th>Details</th><th>Folio</th><th>Amount</th>\n          <th>Date</th><th>Details</th><th>Folio</th><th>Amount</th>\n        </tr>\n      </thead>\n      <tbody data-cash-book-body>\n        <tr><td colspan=\"8\" class=\"cash-book-empty\">Loading cash book...</td></tr>\n      </tbody>\n      <tfoot data-cash-book-foot></tfoot>\n    </table>\n  </div>\n</section>";
+
+      const status = main.querySelector('[data-cash-book-status]');
+      const body = main.querySelector('[data-cash-book-body]');
+      const foot = main.querySelector('[data-cash-book-foot]');
+
+      const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[char]));
+      const toDate = (value) => {
+        if (!value) return null;
+        const date = typeof value.toDate === 'function' ? value.toDate() : new Date(value);
+        return Number.isNaN(date.getTime()) ? null : date;
+      };
+      const dateKey = (date) => date ? new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() : 0;
+      const dateText = (date) => date ? date.toLocaleDateString() : '—';
+      const money = (value) => Number(value || 0).toLocaleString(undefined, {
+        minimumFractionDigits: 2, maximumFractionDigits: 2
+      });
+
+      function renderBook(records) {
+        const datedRecords = records.map((record) => ({ ...record, cashBookDate: toDate(record.createdAt) }))
+          .sort((a, b) => (dateKey(a.cashBookDate) - dateKey(b.cashBookDate)) ||
+            ((a.cashBookDate && a.cashBookDate.getTime()) || 0) - ((b.cashBookDate && b.cashBookDate.getTime()) || 0));
+
+        const debit = [];
+        const credit = [];
+        datedRecords.forEach((record) => {
+          const group = String(record.group || '').toUpperCase();
+          const amount = Number(record.amount);
+          if (!Number.isFinite(amount) || amount < 0) return;
+          const row = {
+            date: record.cashBookDate,
+            details: record.description || record.category || record.name || 'Transaction',
+            amount
+          };
+          if (group === 'IN') debit.push(row);
+          else if (group === 'OUT' || group === 'CONTRA' || group === 'CASH WITHDRAWAL') credit.push(row);
+        });
+
+        const totalDebit = debit.reduce((sum, row) => sum + row.amount, 0);
+        const totalCredit = credit.reduce((sum, row) => sum + row.amount, 0);
+        const difference = Math.abs(totalDebit - totalCredit);
+        const lastDate = datedRecords.reduce((latest, record) => {
+          if (!record.cashBookDate) return latest;
+          return !latest || record.cashBookDate > latest ? record.cashBookDate : latest;
+        }, null);
+        const cdSide = totalDebit < totalCredit ? 'debit' : 'credit';
+        const bdSide = cdSide === 'debit' ? 'credit' : 'debit';
+        const cdRow = difference > 0 ? {
+          date: lastDate, details: 'Balance', folio: 'C/D', amount: difference
+        } : null;
+        const nextDate = lastDate ? new Date(lastDate.getFullYear(), lastDate.getMonth(), lastDate.getDate() + 1) : null;
+        const bdRow = difference > 0 ? {
+          date: nextDate, details: 'Balance', folio: 'B/D', amount: difference
+        } : null;
+
+        const maxRows = Math.max(debit.length + (cdSide === 'debit' && cdRow ? 1 : 0),
+          credit.length + (cdSide === 'credit' && cdRow ? 1 : 0), 1);
+        const debitRows = debit.map((row, index) => ({ ...row, folio: String(index + 1) }));
+        const creditRows = credit.map((row, index) => ({ ...row, folio: String(index + 1) }));
+        if (cdRow && cdSide === 'debit') debitRows.push(cdRow);
+        if (cdRow && cdSide === 'credit') creditRows.push(cdRow);
+
+        const rowCount = Math.max(debitRows.length, creditRows.length, 1);
+        const rowsMarkup = Array.from({ length: rowCount }, (_, index) => {
+          const left = debitRows[index];
+          const right = creditRows[index];
+          return '<tr>' + renderSide(left) + renderSide(right) + '</tr>';
+        }).join('');
+
+        const totalMarkup = '<tr class="cash-book-total-row">' +
+          '<td></td><td></td><td><strong>TOTAL</strong></td><td><strong>' + money(totalDebit + (cdSide === 'debit' ? difference : 0)) + '</strong></td>' +
+          '<td></td><td></td><td><strong>TOTAL</strong></td><td><strong>' + money(totalCredit + (cdSide === 'credit' ? difference : 0)) + '</strong></td>' +
+          '</tr>';
+        const bdMarkup = bdRow
+          ? '<tr class="cash-book-balance-row">' +
+            (bdSide === 'debit' ? renderSide(bdRow) : emptySide()) +
+            (bdSide === 'credit' ? renderSide(bdRow) : emptySide()) +
+            '</tr>'
+          : '';
+
+        body.innerHTML = rowsMarkup || '<tr><td colspan="8" class="cash-book-empty">No transactions found.</td></tr>';
+        foot.innerHTML = totalMarkup + bdMarkup;
+        status.textContent = debit.length + ' money-in record(s), ' + credit.length + ' money-out record(s).';
+      }
+
+      function renderSide(row) {
+        if (!row) return emptySide();
+        return '<td>' + escapeHtml(dateText(row.date)) + '</td>' +
+          '<td>' + escapeHtml(row.details || '') + '</td>' +
+          '<td class="cash-book-folio">' + escapeHtml(row.folio || '') + '</td>' +
+          '<td class="cash-book-amount">' + escapeHtml(money(row.amount)) + '</td>';
+      }
+      function emptySide() { return '<td></td><td></td><td></td><td></td>'; }
+
+      async function load() {
+        try {
+          if (!window.JAMAL || !window.JAMAL.getBusinessTransactions) {
+            throw new Error('Transaction service is not ready. Please try again.');
+          }
+          await window.JAMAL.ready;
+          const records = await window.JAMAL.getBusinessTransactions();
+          renderBook(records);
+        } catch (error) {
+          status.textContent = error.message || 'Could not load the Cash Book.';
+          body.innerHTML = '<tr><td colspan="8" class="cash-book-empty">Cash Book could not be loaded.</td></tr>';
+          foot.innerHTML = '';
+        }
+      }
+
+      load();
+    }
+  };
+})();
