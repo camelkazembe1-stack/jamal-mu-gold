@@ -11,11 +11,33 @@
             <h1 id="transaction-title">Add Transaction</h1>
             <p>Select a transaction group.</p>
           </header>
-          <section class="jamal-page__grid" aria-label="Transaction groups">
-            <button class="jamal-action-card" data-transaction-group="IN" type="button">IN — Sales, commission received</button>
-            <button class="jamal-action-card" data-transaction-group="OUT" type="button">OUT — Purchases, rent</button>
-            <button class="jamal-action-card" data-transaction-group="CONTRA DEPOSIT" type="button">CONTRA — Deposit</button>
-            <button class="jamal-action-card" data-transaction-group="CASH WITHDRAWAL" type="button">Cash Withdrawal</button>
+          <section class="transaction-groups" aria-label="Transaction categories">
+            <div class="transaction-group">
+              <h2>IN</h2>
+              <div class="transaction-group__buttons">
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="SALES" type="button">Sales</button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="COMMISSION RECEIVED" type="button">Commission Received</button>
+              </div>
+            </div>
+            <div class="transaction-group">
+              <h2>OUT</h2>
+              <div class="transaction-group__buttons">
+                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="PURCHASES" type="button">Purchases</button>
+                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="RENT" type="button">Rent</button>
+              </div>
+            </div>
+            <div class="transaction-group">
+              <h2>CONTRA</h2>
+              <div class="transaction-group__buttons">
+                <button class="jamal-action-card" data-transaction-group="CONTRA" data-transaction-category="DEPOSIT" type="button">Deposit</button>
+              </div>
+            </div>
+            <div class="transaction-group">
+              <h2>OTHER</h2>
+              <div class="transaction-group__buttons">
+                <button class="jamal-action-card" data-transaction-group="CASH WITHDRAWAL" data-transaction-category="CASH WITHDRAWAL" type="button">Cash Withdrawal</button>
+              </div>
+            </div>
           </section>
           <section class="transaction-workflow" hidden aria-live="polite">
             <h2 class="transaction-step-title"></h2>
@@ -30,6 +52,7 @@
       const content = main.querySelector('.transaction-step-content');
       const feedback = main.querySelector('.transaction-feedback');
       let group = '';
+      let category = '';
       let amount = 0;
       let method = '';
       let counterpartyName = '';
@@ -69,7 +92,8 @@
           }
           amount = Math.round(amount * 100) / 100;
           description = form.elements.description.value.trim();
-          methodStep();
+          if (group === 'IN' || group === 'OUT') methodStep();
+          else saveRecords([{ group, category, amount, method: null, description }]);
         });
       }
 
@@ -86,7 +110,7 @@
           button.addEventListener('click', () => {
             method = button.dataset.method;
             if (method === 'CASH') {
-              saveRecords([{ group, amount, method, description }]);
+              saveRecords([{ group, category, amount, method, description }]);
             } else {
               nameStep();
             }
@@ -114,7 +138,7 @@
             return;
           }
           if (group === 'OUT' && method === 'BANK') chargesChoiceStep();
-          else saveRecords([{ group, amount, method, counterpartyName, description }]);
+          else saveRecords([{ group, category, amount, method, counterpartyName, description }]);
         });
       }
 
@@ -127,7 +151,7 @@
             <button type="button" class="transaction-choice" data-charges="YES">With charges</button>
           </div>`);
         content.querySelector('[data-charges="NO"]').addEventListener('click', () => {
-          saveRecords([{ group, amount, method, counterpartyName, description }]);
+          saveRecords([{ group, category, amount, method, counterpartyName, description }]);
         });
         content.querySelector('[data-charges="YES"]').addEventListener('click', chargesAmountStep);
       }
@@ -152,7 +176,7 @@
             form.elements.charges.setCustomValidity('');
             return;
           }
-          const mainTransaction = { group, amount, method, counterpartyName, description };
+          const mainTransaction = { group, category, amount, method, counterpartyName, description };
           const chargesTransaction = {
             group: 'OUT',
             category: 'BANK CHARGES',
@@ -180,7 +204,7 @@
             : 'Transaction saved successfully.';
           content.insertAdjacentHTML('beforeend', '<p class="transaction-success">Saved successfully.</p><button type="button" class="transaction-choice" data-new-transaction>Add another transaction</button>');
           content.querySelector('[data-new-transaction]').addEventListener('click', () => {
-            group = ''; amount = 0; method = ''; counterpartyName = ''; description = '';
+            group = ''; category = ''; amount = 0; method = ''; counterpartyName = ''; description = '';
             workflow.hidden = true;
           });
         } catch (error) {
@@ -193,9 +217,9 @@
       main.querySelectorAll('[data-transaction-group]').forEach((button) => {
         button.addEventListener('click', () => {
           group = button.dataset.transactionGroup;
+          category = button.dataset.transactionCategory;
           amount = 0; method = ''; counterpartyName = ''; description = '';
-          if (group === 'IN' || group === 'OUT') amountStep();
-          else amountStep();
+          amountStep();
         });
       });
     }

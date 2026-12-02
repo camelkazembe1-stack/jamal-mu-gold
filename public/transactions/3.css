@@ -70,3 +70,20 @@
   .transaction-workflow { padding: 16px; }
   .transaction-methods { grid-template-columns: 1fr; }
 }
+
+/* Individual transaction category buttons grouped by accounting type. */
+.transaction-groups { display: grid; gap: 22px; margin-top: 18px; }
+.transaction-group h2 { margin: 0 0 10px; font-size: 1rem; font-weight: 800; }
+.transaction-group__buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.transaction-group .jamal-action-card { min-height: 92px; }
+@media (min-width: 768px) {
+  .transaction-group__buttons { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px; }
+}
+@media (max-width: 480px) {
+  .transaction-group__buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .transaction-group .jamal-action-card { min-height: 84px; }
+}
