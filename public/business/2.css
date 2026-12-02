@@ -56,14 +56,13 @@
 /* Fit the button label to the square tile width without a secondary description. */
 .business-page .jamal-page__grid .jamal-action-card {
   container-type: inline-size;
-  font-size: clamp(.58rem, 12cqi, 1.05rem);
   line-height: 1.12;
-  text-wrap: balance;
 }
 .business-page .jamal-page__grid .jamal-action-card__title {
   display: block;
   max-width: 100%;
-  font-size: inherit;
+  font-size: clamp(.58rem, 12cqi, 1.05rem);
   line-height: inherit;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
