@@ -33,8 +33,6 @@
         const date = value && value.toDate ? value.toDate() : value ? new Date(value) : null;
         return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString() : '—';
       };
-      const displayType = (record) => record.group === 'CASH WITHDRAWAL' ? 'NEUTRAL' : (record.group || '—');
-      const displayName = (record) => String(record.category || record.name || 'Transaction').toLowerCase().split(' ').map((word) => word ? word[0].toUpperCase() + word.slice(1) : '').join(' ');
       const money = (value) => Number(value || 0).toLocaleString(undefined, {
         minimumFractionDigits: 2, maximumFractionDigits: 2
       });
@@ -60,10 +58,10 @@
             <td><input type="checkbox" data-row-select value="${escapeHtml(record.id)}" aria-label="Select transaction ${index + 1}"></td>
             <td>${index + 1}</td>
             <td>${escapeHtml(dateText(record.createdAt))}</td>
-            <td><strong>${escapeHtml(displayName(record))}</strong>${record.description ? `<small>${escapeHtml(record.description)}</small>` : ''}</td>
+            <td><strong>${escapeHtml(record.category || record.name || 'Transaction')}</strong>${record.description ? `<small>${escapeHtml(record.description)}</small>` : ''}</td>
             <td>${escapeHtml(money(record.amount))}</td>
             <td>${escapeHtml(record.method || '—')}</td>
-            <td>${escapeHtml(displayType(record))}</td>
+            <td>${escapeHtml(record.group || '—')}</td>
             <td class="all-transactions-actions">
               <button type="button" data-edit-record="${escapeHtml(record.id)}" aria-label="Edit transaction">✏️</button>
               <button type="button" data-delete-record="${escapeHtml(record.id)}" aria-label="Delete transaction">🗑️</button>

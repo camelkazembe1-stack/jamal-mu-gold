@@ -91,12 +91,11 @@ const browserLinker = `(() => {
   }
 
   async function getBusinessTransactions() {
-    const { services, user } = await requireSignedInServices();
+    const services = await ready;
     const sdk = services.firestoreSdk;
     const recordsQuery = sdk.query(
       sdk.collection(services.db, 'transactions'),
-      sdk.where('businessId', '==', BUSINESS_ID),
-      sdk.where('ownerId', '==', user.uid)
+      sdk.where('businessId', '==', BUSINESS_ID)
     );
     const snapshot = await sdk.getDocs(recordsQuery);
     return snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))
