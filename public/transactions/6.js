@@ -114,8 +114,10 @@
           if (!window.JAMAL || !window.JAMAL.getBusinessTransactions) {
             throw new Error('Transaction service is not ready. Please try again.');
           }
-          await window.JAMAL.ready;
-          const records = await window.JAMAL.getBusinessTransactions();
+          // Start the database request immediately. The data service manages its own
+          // Firebase readiness internally; the page must not add a second wait.
+          const recordsPromise = window.JAMAL.getBusinessTransactions();
+          const records = await recordsPromise;
           renderBook(records);
         } catch (error) {
           status.textContent = error.message || 'Could not load the Cash Book.';
