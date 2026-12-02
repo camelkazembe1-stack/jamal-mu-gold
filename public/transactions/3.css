@@ -234,3 +234,73 @@
 .transaction-methods [data-method="BANK"] { background: linear-gradient(145deg, #2563eb, #1d4ed8); }
 .transaction-methods [data-charges="NO"] { background: linear-gradient(145deg, #16a34a, #15803d); }
 .transaction-methods [data-charges="YES"] { background: linear-gradient(145deg, #d97706, #b45309); }
+
+
+/* Show all relevant transaction inputs together in the category's replacement area. */
+.transaction-workflow {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 20px;
+}
+.transaction-all-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 16px;
+}
+.transaction-all-fields > label {
+  display: grid;
+  gap: 7px;
+  font-weight: 650;
+}
+.transaction-all-fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font: inherit;
+}
+.transaction-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #dce3ef;
+  border-radius: 12px;
+}
+.transaction-fieldset legend { padding: 0 6px; font-weight: 750; }
+.transaction-all-fields [data-payment-section],
+.transaction-all-fields [data-charges-section],
+.transaction-all-fields .transaction-submit {
+  grid-column: 1 / -1;
+}
+.transaction-all-fields [hidden] { display: none !important; }
+.transaction-all-fields .transaction-methods {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.transaction-all-fields .transaction-charge-methods {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.transaction-all-fields .transaction-choice[aria-pressed="true"] {
+  outline: 3px solid rgb(37 99 235 / 35%);
+  filter: brightness(.9);
+}
+.transaction-all-fields .transaction-submit {
+  min-height: 48px;
+}
+.transaction-new {
+  grid-column: 1 / -1;
+  aspect-ratio: auto !important;
+}
+@media (max-width: 700px) {
+  .transaction-all-fields { grid-template-columns: 1fr; }
+  .transaction-all-fields > * { grid-column: 1 / -1; }
+  .transaction-all-fields .transaction-methods { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .transaction-workflow { padding: 14px; }
+}
+@media (max-width: 420px) {
+  .transaction-all-fields .transaction-methods,
+  .transaction-all-fields .transaction-charge-methods { grid-template-columns: 1fr 1fr; }
+}
