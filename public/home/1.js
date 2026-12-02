@@ -28,7 +28,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  function setActiveSidebarPage(page) {
+    document.querySelectorAll('.jamal-sidebar__item[data-section]').forEach((button) => {
+      button.setAttribute('aria-current', button.dataset.section === page ? 'page' : 'false');
+    });
+  }
+
   async function showPage(page) {
+    setActiveSidebarPage(page);
     if (page === 'home') {
       main.innerHTML = homeMarkup;
       main.className = 'home jamal-app-content';
