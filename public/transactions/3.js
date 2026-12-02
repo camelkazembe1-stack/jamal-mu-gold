@@ -3,7 +3,7 @@
 (() => {
   window.JAMAL_PAGES = window.JAMAL_PAGES || {};
   window.JAMAL_PAGES.transactions = {
-    render(main) {
+    render(main, navigate) {
       main.innerHTML = `
         <section class="jamal-page transaction-page" aria-label="Transactions">
           <section class="transaction-groups" aria-label="Transaction categories">
@@ -183,19 +183,13 @@
           feedback.textContent = records.length === 2
             ? 'Transaction and separate bank charges transaction saved successfully.'
             : 'Transaction saved successfully.';
-          form.insertAdjacentHTML('beforeend', '<p class="transaction-success">Saved successfully.</p><button type="button" class="transaction-choice transaction-new" data-new-transaction>➕ Add another transaction</button>');
-          form.querySelector('[data-new-transaction]').addEventListener('click', () => {
-            group = '';
-            category = '';
-            method = '';
-            chargesChoice = '';
-            form.reset();
-            form.querySelectorAll('[aria-pressed="true"]').forEach((item) => item.setAttribute('aria-pressed', 'false'));
-            form.querySelectorAll('.transaction-success, [data-new-transaction]').forEach((item) => item.remove());
-            workflow.hidden = true;
-            groups.hidden = false;
-            buttons.forEach((button) => { button.disabled = false; });
-          });
+          if (typeof navigate === 'function') {
+            navigate('business');
+          } else {
+            window.dispatchEvent(new CustomEvent('jamal:navigate', {
+              detail: { section: 'business' }
+            }));
+          }
         } catch (error) {
           console.error('JAMAL transaction save failed:', error);
           feedback.textContent = error.message || 'Could not save transaction. Please try again.';
