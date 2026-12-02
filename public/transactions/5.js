@@ -34,7 +34,7 @@
         return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString() : '—';
       };
       const displayType = (record) => record.group === 'CASH WITHDRAWAL' ? 'NEUTRAL' : (record.group || '—');
-      const displayName = (record) => String(record.category || record.name || 'Transaction').toLowerCase().replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+      const displayName = (record) => String(record.category || record.name || 'Transaction').toLowerCase().split(' ').map((word) => word ? word[0].toUpperCase() + word.slice(1) : '').join(' ');
       const money = (value) => Number(value || 0).toLocaleString(undefined, {
         minimumFractionDigits: 2, maximumFractionDigits: 2
       });
