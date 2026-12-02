@@ -155,3 +155,20 @@
   white-space: normal;
   text-align: center;
 }
+
+
+/* Scale every square transaction button label to the available button width. */
+.transaction-page .jamal-action-card,
+.transaction-page .transaction-choice {
+  container-type: inline-size;
+  font-size: clamp(.56rem, 12cqi, 1rem);
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.transaction-page .transaction-group .jamal-action-card {
+  font-size: clamp(.56rem, 12cqi, 1rem);
+}
+.transaction-page .transaction-methods .transaction-choice {
+  font-size: clamp(.58rem, 12cqi, .95rem);
+}
