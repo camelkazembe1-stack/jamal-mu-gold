@@ -173,3 +173,21 @@
 .transaction-page .transaction-methods .transaction-button-label {
   font-size: clamp(.58rem, 12cqi, .95rem);
 }
+
+
+/* Fit transaction button labels to each square button's own width. */
+.transaction-page .jamal-action-card,
+.transaction-page .transaction-choice {
+  container-type: inline-size;
+  font-size: 1rem;
+}
+.transaction-page .jamal-action-card > span,
+.transaction-page .transaction-choice > span {
+  display: block;
+  max-width: 100%;
+  font-size: clamp(.56rem, 12cqi, 1rem);
+  line-height: 1.12;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
