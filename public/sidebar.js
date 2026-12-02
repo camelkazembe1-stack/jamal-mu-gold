@@ -253,7 +253,6 @@
   }
   function closeLoginPopup() { authOverlay.hidden = true; }
   loginButton.addEventListener('click', () => {
-    if (window.JAMAL && window.JAMAL.currentUser) return;
     openLoginPopup();
   });
   authOverlay.querySelector('.jamal-auth-close').addEventListener('click', closeLoginPopup);
