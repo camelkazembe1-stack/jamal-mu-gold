@@ -28,3 +28,14 @@ These rules are separate from `WORKFLOW.md`:
 - Add further rules to this file when the project owner establishes them.
 - Preserve all unrelated rules when updating this file.
 
+
+
+## 3. System-Wide Page Navigation and Loading
+
+- No JAMAL page may show a loading screen, loading message, spinner, or blank waiting view.
+- Selecting a page must display that page immediately without a full browser refresh.
+- Page structure must be rendered independently of database and remote-data requests.
+- Load required page scripts and styles before page selection so navigation does not wait for per-click asset downloads.
+- Load records in the background and update the already-visible page when data arrives.
+- If data retrieval fails, retain the page and show an inline error or empty state; do not block other pages.
+- This is a permanent rule for every existing and future page throughout the system.
