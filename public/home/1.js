@@ -1,29 +1,76 @@
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
-  const status = document.getElementById('system-status');
-  const businessButton = document.getElementById('business-button');
+  const main = document.querySelector('main');
+  if (!main) return;
+
+  const homeMarkup = main.innerHTML;
+  const loadedScripts = new Set();
+  const loadedStyles = new Set();
+
+  function loadStyle(path) {
+    if (loadedStyles.has(path)) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = path;
+    document.head.appendChild(link);
+    loadedStyles.add(path);
+  }
+
+  function loadScript(path) {
+    if (loadedScripts.has(path)) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = path;
+      script.onload = () => { loadedScripts.add(path); resolve(); };
+      script.onerror = () => reject(new Error('Could not load ' + path));
+      document.body.appendChild(script);
+    });
+  }
+
+  async function showPage(page) {
+    if (page === 'home') {
+      main.innerHTML = homeMarkup;
+      main.className = 'home jamal-app-content';
+      return;
+    }
+
+    const pages = {
+      business: { script: '/business/2.js', style: '/business/2.css', key: 'business' },
+      transactions: { script: '/transactions/3.js', style: '/transactions/3.css', key: 'transactions' }
+    };
+    const target = pages[page];
+    if (!target) return;
+
+    try {
+      loadStyle(target.style);
+      await loadScript(target.script);
+      const renderer = window.JAMAL_PAGES && window.JAMAL_PAGES[target.key];
+      if (!renderer) throw new Error('Page renderer is unavailable.');
+      main.className = 'jamal-app-content';
+      renderer.render(main, (nextPage) => showPage(nextPage));
+    } catch (error) {
+      main.innerHTML = '<section class="jamal-page"><h1>Page unavailable</h1><p>Please try again.</p><button type="button" data-return-home>Return Home</button></section>';
+      const homeButton = main.querySelector('[data-return-home]');
+      if (homeButton) homeButton.addEventListener('click', () => showPage('home'));
+      console.error('JAMAL page loading failed:', error);
+    }
+  }
+
+  window.addEventListener('jamal:navigate', (event) => {
+    const page = event.detail && event.detail.section;
+    if (page) showPage(page);
+  });
 
   if (window.JAMAL && window.JAMAL.ready) {
     window.JAMAL.ready.catch(() => {
+      const status = document.getElementById('system-status');
       if (status) status.textContent = 'JAMAL services are unavailable. Please try again.';
     });
   }
 
+  const businessButton = document.getElementById('business-button');
   if (businessButton) {
-    businessButton.addEventListener('click', () => {
-      window.dispatchEvent(new CustomEvent('jamal:navigate', {
-        detail: { section: 'business' }
-      }));
-    });
+    businessButton.addEventListener('click', () => showPage('business'));
   }
-
-  window.addEventListener('jamal:navigate', (event) => {
-    const section = event.detail && event.detail.section;
-    if (status && section) {
-      status.textContent = section === 'home'
-        ? 'Home workspace selected.'
-        : `${section.charAt(0).toUpperCase() + section.slice(1)} section selected. Its workspace is not available yet.`;
-    }
-  });
 });

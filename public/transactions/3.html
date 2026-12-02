@@ -1,0 +1,23 @@
+<section class="jamal-page transaction-page" aria-labelledby="transaction-title">
+  <header class="jamal-page__header">
+    <button class="jamal-back" type="button" data-transaction-back>← Business</button>
+    <h1 id="transaction-title">Add Transaction</h1>
+    <p>Select a transaction group.</p>
+  </header>
+  <section class="jamal-page__grid" aria-label="Transaction groups">
+    <button class="jamal-action-card" data-transaction-group="IN" type="button">IN — Sales, commission received</button>
+    <button class="jamal-action-card" data-transaction-group="OUT" type="button">OUT — Purchases, rent</button>
+    <button class="jamal-action-card" data-transaction-group="CONTRA DEPOSIT" type="button">CONTRA — Deposit</button>
+    <button class="jamal-action-card" data-transaction-group="CASH WITHDRAWAL" type="button">Cash Withdrawal</button>
+  </section>
+  <form class="transaction-form" hidden>
+    <h2 class="transaction-form__title"></h2>
+    <label>Amount
+      <input name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="Enter amount">
+    </label>
+    <label>Description (optional)
+      <input name="description" type="text" maxlength="160" placeholder="Enter transaction details">
+    </label>
+    <button class="transaction-submit" type="submit">Continue</button>
+  </form>
+</section>
