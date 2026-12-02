@@ -25,6 +25,7 @@
         </section>`;
 
       main.querySelector('[data-transaction-back]').addEventListener('click', () => navigate('business'));
+      const groups = main.querySelector('.jamal-page__grid');
       const workflow = main.querySelector('.transaction-workflow');
       const stepTitle = main.querySelector('.transaction-step-title');
       const content = main.querySelector('.transaction-step-content');
@@ -182,6 +183,7 @@
           content.querySelector('[data-new-transaction]').addEventListener('click', () => {
             group = ''; amount = 0; method = ''; counterpartyName = ''; description = '';
             workflow.hidden = true;
+            groups.hidden = false;
           });
         } catch (error) {
           console.error('JAMAL transaction save failed:', error);
@@ -193,6 +195,7 @@
       main.querySelectorAll('[data-transaction-group]').forEach((button) => {
         button.addEventListener('click', () => {
           group = button.dataset.transactionGroup;
+          groups.hidden = true;
           amount = 0; method = ''; counterpartyName = ''; description = '';
           if (group === 'IN' || group === 'OUT') amountStep();
           else amountStep();
