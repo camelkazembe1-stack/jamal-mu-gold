@@ -6,8 +6,12 @@
  * Pages can listen for the "jamal:navigate" event to display their module.
  */
 (() => {
-  if (window.__JAMAL_SIDEBAR_LOADED__) return;
-  window.__JAMAL_SIDEBAR_LOADED__ = true;
+  // This file only defines the shared sidebar component. A page explicitly
+  // mounts it; the sidebar never loads, imports, or renders application pages.
+  const sidebarApi = window.JAMAL_SIDEBAR || (window.JAMAL_SIDEBAR = {});
+  sidebarApi.mount = function mountSidebar() {
+    if (window.__JAMAL_SIDEBAR_MOUNTED__) return;
+    window.__JAMAL_SIDEBAR_MOUNTED__ = true;
 
   const items = [
     { id: 'home', label: 'Home', icon: '⌂' },
@@ -328,4 +332,5 @@
 
   const main = document.querySelector('main');
   if (main) main.classList.add('jamal-app-content');
+  };
 })();

@@ -1,6 +1,12 @@
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
+  // The page owns its layout and explicitly requests the shared sidebar.
+  // The sidebar itself is presentation/navigation only and never loads pages.
+  if (window.JAMAL_SIDEBAR && typeof window.JAMAL_SIDEBAR.mount === 'function') {
+    window.JAMAL_SIDEBAR.mount();
+  }
+
   const main = document.querySelector('main');
   if (!main) return;
 

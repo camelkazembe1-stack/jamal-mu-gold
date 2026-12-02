@@ -117,3 +117,12 @@ These rules apply to every future JAMAL development request:
 **THE MOST IMPORTANT RULE:**
 
 Every requested change must improve the JAMAL project without destroying existing work, breaking unrelated functionality, or introducing unnecessary problems.
+
+
+## PERMANENT PAGE / SIDEBAR ARCHITECTURE
+
+- Every page is responsible for requesting the shared sidebar component when it initializes.
+- The shared sidebar is a reusable UI component only; it must never load, import, render, or own application pages.
+- Page rendering, page dependencies, and page-to-page navigation are owned by the application/page controller, not by the sidebar.
+- The sidebar may emit a navigation intent/event when a user selects an item; the active page controller handles that request and performs navigation.
+- Keep sidebar initialization idempotent so repeated page initialization cannot create duplicate sidebars, event handlers, or overlays.
