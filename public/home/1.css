@@ -118,3 +118,10 @@ body {
   min-height: 0;
   aspect-ratio: 1 / 1;
 }
+
+
+/* Cap the Home Business tile at the standard compact action-tile size. */
+.home__modules .module-button {
+  width: min(100%, 132px);
+  justify-self: start;
+}
