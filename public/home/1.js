@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
     transactions: 'transactions',
     'view-files': 'viewFiles',
     'all-transactions': 'allTransactions',
-    'cash-book': 'cashBook',\n    'double-cash-book': 'doubleCashBook'
+    'cash-book': 'cashBook'
   };
 
   function showPage(page) {
