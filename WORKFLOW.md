@@ -126,3 +126,16 @@ Every requested change must improve the JAMAL project without destroying existin
 - Page rendering, page dependencies, and page-to-page navigation are owned by the application/page controller, not by the sidebar.
 - The sidebar may emit a navigation intent/event when a user selects an item; the active page controller handles that request and performs navigation.
 - Keep sidebar initialization idempotent so repeated page initialization cannot create duplicate sidebars, event handlers, or overlays.
+
+
+## PERMANENT NO-LOADING PAGE RULE
+
+- Every application page must display its actual page structure immediately when selected.
+- Page-to-page navigation must not trigger a full browser refresh.
+- A page must never display a loading screen, loading message, spinner, or blank waiting screen.
+- Page scripts and styles required for navigation must be available before the user selects a page; navigation must not wait for a per-click script or stylesheet download.
+- Fetch database records and other remote data in the background after the page structure is displayed.
+- A slow or failed data request must not prevent the page itself or other pages from opening.
+- When data is unavailable, keep the page visible and show an inline empty state or clear inline error.
+- Do not confuse application/database loading failures with internet connectivity failures unless connectivity has actually been tested.
+- Apply this rule to every current and future JAMAL page, not only one module.
