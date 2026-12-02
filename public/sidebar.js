@@ -9,16 +9,12 @@
   // This file only defines the shared sidebar component. A page explicitly
   // mounts it; the sidebar never loads, imports, or renders application pages.
   const sidebarApi = window.JAMAL_SIDEBAR || (window.JAMAL_SIDEBAR = {});
-  sidebarApi.mount = function mountSidebar() {
+  sidebarApi.mount = function mountSidebar(config = {}) {
     if (window.__JAMAL_SIDEBAR_MOUNTED__) return;
     window.__JAMAL_SIDEBAR_MOUNTED__ = true;
 
-  const items = [
-    { id: 'home', label: 'Home', icon: '⌂' },
-    { id: 'business', label: 'Business', icon: '▦' },
-    { id: 'transactions', label: '🧾 Add Transaction', icon: '＋' },
-
-  ];
+  // The calling page supplies navigation entries; this component never discovers or loads pages.
+  const items = Array.isArray(config.items) ? config.items : [];
 
   const style = document.createElement('style');
   style.textContent = `

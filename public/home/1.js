@@ -1,10 +1,17 @@
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
-  // The page owns its layout and explicitly requests the shared sidebar.
-  // The sidebar itself is presentation/navigation only and never loads pages.
+  // The page owns the route list and explicitly supplies it to the shared sidebar.
+  // Keep this list aligned with the page renderers registered below.
+  const navigationItems = [
+    { id: 'home', label: 'Home', icon: '⌂' },
+    { id: 'business', label: 'Business', icon: '▦' },
+    { id: 'transactions', label: '🧾 Add Transaction', icon: '＋' },
+    { id: 'view-files', label: '📁 View Files', icon: '▤' },
+    { id: 'all-transactions', label: '📋 All Transactions', icon: '▦' }
+  ];
   if (window.JAMAL_SIDEBAR && typeof window.JAMAL_SIDEBAR.mount === 'function') {
-    window.JAMAL_SIDEBAR.mount();
+    window.JAMAL_SIDEBAR.mount({ items: navigationItems });
   }
 
   const main = document.querySelector('main');
@@ -35,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function setActiveSidebarPage(page) {
-    const activePage = page === 'view-files' || page === 'all-transactions' ? 'business' : page;
+    const activePage = page;
     document.querySelectorAll('.jamal-sidebar__item[data-section]').forEach((button) => {
       button.setAttribute('aria-current', button.dataset.section === activePage ? 'page' : 'false');
     });
