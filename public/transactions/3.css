@@ -304,3 +304,40 @@
   .transaction-all-fields .transaction-methods,
   .transaction-all-fields .transaction-charge-methods { grid-template-columns: 1fr 1fr; }
 }
+
+
+/* The category grid must be completely removed while its transaction form is active.
+   The explicit rule is required because .transaction-groups is itself a grid. */
+.transaction-groups[hidden] {
+  display: none !important;
+}
+.transaction-workflow[hidden] {
+  display: none !important;
+}
+
+/* Workflow choices use normal, consistent action-button dimensions.
+   The square-button rule remains in force for the category tile grid only. */
+.transaction-all-fields .transaction-methods .transaction-choice {
+  width: 100%;
+  min-height: 48px;
+  height: 48px;
+  aspect-ratio: auto;
+  padding: 10px 14px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.transaction-all-fields .transaction-methods .transaction-choice > span {
+  font-size: .95rem;
+  line-height: 1.2;
+}
+.transaction-all-fields .transaction-new {
+  width: 100%;
+  min-height: 48px;
+  height: auto;
+  aspect-ratio: auto;
+  border-radius: 9px;
+}
