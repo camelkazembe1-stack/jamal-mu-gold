@@ -70,9 +70,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   if (window.JAMAL && window.JAMAL.ready) {
-    window.JAMAL.ready.catch(() => {
-      const status = document.getElementById('system-status');
-      if (status) status.textContent = 'JAMAL services are unavailable. Please try again.';
+    window.JAMAL.ready.catch((error) => {
+      console.error('JAMAL services failed to initialize:', error);
     });
   }
 
