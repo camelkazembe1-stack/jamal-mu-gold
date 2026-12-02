@@ -191,3 +191,46 @@
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
+
+
+/* Transaction page displays working content only, without a page header. */
+.transaction-page { padding-top: 24px; }
+.transaction-groups { margin-top: 0; }
+.transaction-group__buttons .jamal-action-card {
+  border: 0;
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 7px 18px rgb(15 23 42 / 14%);
+  transition: filter .15s ease, transform .15s ease;
+}
+.transaction-group__buttons .jamal-action-card:hover {
+  filter: brightness(.94);
+  transform: translateY(-2px);
+}
+.transaction-group__buttons [data-transaction-group="IN"],
+.transaction-group__buttons [data-transaction-category="SALES"],
+.transaction-group__buttons [data-transaction-category="COMMISSION RECEIVED"] {
+  background: linear-gradient(145deg, #16a34a, #15803d);
+}
+.transaction-group__buttons [data-transaction-group="OUT"],
+.transaction-group__buttons [data-transaction-category="PURCHASES"],
+.transaction-group__buttons [data-transaction-category="RENT"] {
+  background: linear-gradient(145deg, #ea580c, #c2410c);
+}
+.transaction-group__buttons [data-transaction-group="CONTRA"],
+.transaction-group__buttons [data-transaction-category="DEPOSIT"] {
+  background: linear-gradient(145deg, #2563eb, #1d4ed8);
+}
+.transaction-group__buttons [data-transaction-group="CASH WITHDRAWAL"] {
+  background: linear-gradient(145deg, #9333ea, #6b21a8);
+}
+.transaction-methods .transaction-choice {
+  border: 0;
+  color: #fff;
+  box-shadow: 0 5px 14px rgb(15 23 42 / 12%);
+}
+.transaction-methods [data-method="CASH"] { background: linear-gradient(145deg, #16a34a, #15803d); }
+.transaction-methods [data-method="CREDIT"] { background: linear-gradient(145deg, #d97706, #b45309); }
+.transaction-methods [data-method="BANK"] { background: linear-gradient(145deg, #2563eb, #1d4ed8); }
+.transaction-methods [data-charges="NO"] { background: linear-gradient(145deg, #16a34a, #15803d); }
+.transaction-methods [data-charges="YES"] { background: linear-gradient(145deg, #d97706, #b45309); }
