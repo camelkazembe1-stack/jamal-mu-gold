@@ -17,6 +17,8 @@ These rules are separate from `WORKFLOW.md`:
 - Keep labels readable and centered.
 - Do not add explanatory description text inside action buttons; use only the button label.
 - Automatically scale button-label text to fit the available square button size while keeping it readable.
+- Use a distinct, suitable background colour for each action button and include a matching emoji in its label.
+- Keep page views focused on working content; omit redundant page titles, back buttons, and explanatory header text when navigation is handled by the system.
 
 ## 2. Applying These Rules
 
