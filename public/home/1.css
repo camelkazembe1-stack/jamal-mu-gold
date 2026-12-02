@@ -14,9 +14,9 @@ body {
 }
 
 .home {
-  width: min(100% - 32px, 1100px);
+  width: min(100% - 32px, 1400px);
   margin: 0 auto;
-  padding: 64px 0;
+  padding: 64px 24px;
 }
 
 .home__header h1 {
@@ -32,8 +32,36 @@ body {
 
 .home__modules {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 280px));
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .home__modules {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .home {
+    padding: 76px 0 32px;
+  }
+
+  .module-button {
+    min-height: 104px;
+    padding: 12px 8px;
+    align-items: center;
+    text-align: center;
+  }
+
+  .module-button__title {
+    font-size: .95rem;
+  }
+
+  .module-button__description {
+    font-size: .75rem;
+  }
 }
 
 .module-button {
