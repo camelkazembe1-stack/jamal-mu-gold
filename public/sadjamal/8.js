@@ -14,7 +14,7 @@
     if (value instanceof Date) return value;
     if (typeof value === 'number') return new Date(value);
     if (typeof value === 'string') {
-      const parsed = new Date(value);
+      const parsed = /^\\d+$/.test(value) ? new Date(Number(value)) : new Date(value);
       return Number.isNaN(parsed.getTime()) ? null : parsed;
     }
     if (typeof value === 'object' && Number.isFinite(value.seconds)) {
@@ -43,14 +43,14 @@
     if (!root) return;
     root.innerHTML = `<section class="jamal-admin-users">
       <h1>🛡️ Admin — Google Accounts</h1>
-      <p class="jamal-admin-users__hint">Google accounts recorded when users sign in to JAMAL.</p>
+      <p class="jamal-admin-users__hint">All accounts registered in this project's Firebase Authentication.</p>
       <div class="jamal-admin-users__toolbar">
         <button type="button" class="jamal-admin-users__refresh">↻ Refresh</button>
         <span class="jamal-admin-users__count" aria-live="polite"></span>
       </div>
       <div class="jamal-admin-users__status" role="status" aria-live="polite">Checking administrator access…</div>
       <div class="jamal-admin-users__table-wrap" hidden>
-        <table><thead><tr><th>#</th><th>User name</th><th>Google email</th><th>Last login</th></tr></thead><tbody></tbody></table>
+        <table><thead><tr><th>#</th><th>User name</th><th>Email</th><th>Sign-in provider</th><th>Last login</th></tr></thead><tbody></tbody></table>
       </div>
     </section>`;
 
@@ -78,7 +78,7 @@
           throw new Error('Access denied. This page is reserved for the administrator account.');
         }
 
-        const users = await window.JAMAL.getLoginUsers();
+        const users = await window.JAMAL.getAllAuthUsers();
         users.sort((a, b) => {
           const nameA = a.displayName || a.name || a.fullName || a.email || a.googleEmail || '';
           const nameB = b.displayName || b.name || b.fullName || b.email || b.googleEmail || '';
@@ -86,16 +86,19 @@
         });
 
         tbody.innerHTML = users.map((item, index) => {
-          const email = item.email || item.googleEmail || item.userEmail || '—';
-          const name = item.displayName || item.name || item.fullName || email;
+          const email = item.email || '—';
+          const name = item.displayName || email;
+          const providers = Array.isArray(item.providers) && item.providers.length
+            ? item.providers.join(', ')
+            : '—';
           return '<tr><td>' + (index + 1) + '</td><td>' + escapeHtml(name) +
-            '</td><td>' + escapeHtml(email) + '</td><td>' +
+            '</td><td>' + escapeHtml(email) + '</td><td>' + escapeHtml(providers) + '</td><td>' +
             escapeHtml(getLastLogin(item)) + '</td></tr>';
         }).join('');
 
         count.textContent = users.length + (users.length === 1 ? ' account' : ' accounts');
         if (!users.length) {
-          status.textContent = 'No login profiles are saved in the Firestore users collection yet. A Firebase Authentication account will appear here after its user signs in to JAMAL and the profile is saved successfully.';
+          status.textContent = 'No Firebase Authentication accounts were returned.';
           return;
         }
         status.hidden = true;
