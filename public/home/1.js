@@ -71,6 +71,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const renderer = window.JAMAL_PAGES && window.JAMAL_PAGES[rendererKey];
     if (!renderer || typeof renderer.render !== 'function') {
+      // Keep navigation responsive and explain the actual page dependency problem.
+      main.className = 'jamal-app-content';
+      main.innerHTML = '<section role="alert" style="margin:24px;padding:16px;border-radius:10px;background:#fff1f2;color:#9f1239">This page could not open because its page script is unavailable. Refresh JAMAL and try again.</section>';
       console.error('JAMAL page renderer is unavailable:', page);
       return;
     }
@@ -78,7 +81,13 @@ document.addEventListener('DOMContentLoaded', () => {
     rememberPage(page);
     setActiveSidebarPage(page);
     main.className = 'jamal-app-content';
-    renderer.render(main, showPage);
+    try {
+      // Render through the same controller used by every sidebar navigation item.
+      renderer.render(main, showPage);
+    } catch (error) {
+      console.error('JAMAL page failed to render:', page, error);
+      main.innerHTML = '<section role="alert" style="margin:24px;padding:16px;border-radius:10px;background:#fff1f2;color:#9f1239">The page encountered an error while opening. Please refresh JAMAL and try again.</section>';
+    }
   }
 
   function syncAdminNavigation(user) {
@@ -94,8 +103,14 @@ document.addEventListener('DOMContentLoaded', () => {
       button.setAttribute('aria-current', 'false');
       button.innerHTML = '<span class="jamal-sidebar__icon" aria-hidden="true">🛡️</span><span>Admin</span>';
       button.addEventListener('click', () => {
-        nav.querySelectorAll('.jamal-sidebar__item').forEach((entry) => entry.setAttribute('aria-current', entry === button ? 'page' : 'false'));
-        showPage('admin-users');
+        // Use the shared navigation event so Admin follows the same route as every
+        // other sidebar item and is handled by this page controller.
+        window.dispatchEvent(new CustomEvent('jamal:navigate', {
+          detail: { section: 'admin-users' }
+        }));
+        const sidebar = document.querySelector('.jamal-sidebar');
+        sidebar?.classList.remove('is-open');
+        document.body.classList.remove('jamal-sidebar-open');
       });
       nav.appendChild(button);
     } else if (!isAdmin && existing) {
