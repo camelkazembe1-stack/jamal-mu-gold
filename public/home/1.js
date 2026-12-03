@@ -54,7 +54,8 @@ document.addEventListener('DOMContentLoaded', () => {
     'view-files': 'viewFiles',
     'all-transactions': 'allTransactions',
     'cash-book': 'cashBook',
-    'double-cash-book': 'doubleCashBook'
+    'double-cash-book': 'doubleCashBook',
+    'admin-users': 'adminUsers'
   };
 
   function showPage(page) {
@@ -80,6 +81,31 @@ document.addEventListener('DOMContentLoaded', () => {
     renderer.render(main, showPage);
   }
 
+  function syncAdminNavigation(user) {
+    const nav = document.querySelector('.jamal-sidebar__nav');
+    if (!nav) return;
+    const existing = nav.querySelector('[data-section="admin-users"]');
+    const isAdmin = String(user && user.email || '').toLowerCase() === 'camelkazembe1@gmail.com';
+    if (isAdmin && !existing) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'jamal-sidebar__item';
+      button.dataset.section = 'admin-users';
+      button.setAttribute('aria-current', 'false');
+      button.innerHTML = '<span class="jamal-sidebar__icon" aria-hidden="true">🛡️</span><span>Admin</span>';
+      button.addEventListener('click', () => {
+        nav.querySelectorAll('.jamal-sidebar__item').forEach((entry) => entry.setAttribute('aria-current', entry === button ? 'page' : 'false'));
+        showPage('admin-users');
+      });
+      nav.appendChild(button);
+    } else if (!isAdmin && existing) {
+      existing.remove();
+      if (sessionStorage.getItem(LAST_PAGE_KEY) === 'admin-users') showPage('home');
+    }
+  }
+
+  window.addEventListener('jamal:auth-state', (event) => syncAdminNavigation(event.detail && event.detail.user));
+
   window.addEventListener('jamal:navigate', (event) => {
     const page = event.detail && event.detail.section;
     if (page) showPage(page);
@@ -102,4 +128,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Restore the last valid page in this tab after a browser refresh.
   showPage(getRememberedPage());
+  if (window.JAMAL && window.JAMAL.currentUser) window.JAMAL.currentUser.then(syncAdminNavigation).catch(() => {});
 });

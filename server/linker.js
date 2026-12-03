@@ -31,8 +31,21 @@ const browserLinker = `(() => {
       // Wait for that first auth decision before checking or saving transactions.
       const authStateReady = auth.authStateReady();
       const googleProvider = new authSdk.GoogleAuthProvider();
-      authSdk.onAuthStateChanged(auth, (user) => {
+      authSdk.onAuthStateChanged(auth, async (user) => {
         window.dispatchEvent(new CustomEvent('jamal:auth-state', { detail: { user } }));
+        if (user) {
+          try {
+            await firestoreSdk.setDoc(firestoreSdk.doc(db, 'users', user.uid), {
+              uid: user.uid,
+              email: user.email || '',
+              displayName: user.displayName || '',
+              photoURL: user.photoURL || '',
+              lastLoginAt: firestoreSdk.serverTimestamp()
+            }, { merge: true });
+          } catch (error) {
+            console.warn('JAMAL could not update the login directory. Check Firestore rules.', error);
+          }
+        }
       });
 
       let analytics = null;
@@ -116,6 +129,18 @@ const browserLinker = `(() => {
     return { ids: savedIds };
   }
 
+  async function getLoginUsers() {
+    const { services, user } = await requireSignedInServices();
+    if (String(user.email || '').toLowerCase() !== 'camelkazembe1@gmail.com') {
+      throw new Error('Access denied. This page is reserved for the administrator.');
+    }
+    const snapshot = await services.firestoreSdk.getDocs(
+      services.firestoreSdk.collection(services.db, 'users')
+    );
+    return snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))
+      .sort((a, b) => String(a.email || '').localeCompare(String(b.email || '')));
+  }
+
   async function getBusinessTransactions() {
     const services = await ready;
     const sdk = services.firestoreSdk;
@@ -184,6 +209,7 @@ const browserLinker = `(() => {
     signInWithGoogle,
     saveTransactionGroup,
     getBusinessTransactions,
+    getLoginUsers,
     updateBusinessTransaction,
     deleteBusinessTransactions,
     get currentUser() {
