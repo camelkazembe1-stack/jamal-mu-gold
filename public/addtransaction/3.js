@@ -157,7 +157,8 @@
           chargesChoice = '';
           selectedDebtor = null;
           selectedDebtorBalance = 0;
-          debtorPicker.hidden = !(group === 'IN' && category === 'DEBTORS RECOVER');
+          const isRecovery = (group === 'IN' && category === 'DEBTORS RECOVER') || (group === 'OUT' && category === 'CREDITORS RECOVER');
+          debtorPicker.hidden = !isRecovery;
           debtorList.innerHTML = '';
           debtorBalance.hidden = true;
           form.reset();
@@ -168,9 +169,10 @@
           feedback.textContent = '';
           workflow.hidden = false;
           groups.hidden = true;
-          if (group === 'IN' && category === 'DEBTORS RECOVER') {
+          if (isRecovery) {
             form.hidden = true;
-            await loadDebtors();
+            if (group === 'IN') await loadDebtors();
+            else await loadCreditors();
           } else {
             form.hidden = false;
             form.elements.amount.focus();
@@ -232,6 +234,61 @@
         }
       }
 
+
+      async function loadCreditors() {
+        debtorStatus.textContent = 'Searching creditors...';
+        try {
+          if (!window.JAMAL || !window.JAMAL.getBusinessTransactions) {
+            throw new Error('Creditor records are not available.');
+          }
+          const records = await window.JAMAL.getBusinessTransactions();
+          const balances = new Map();
+          records.forEach((record) => {
+            const name = String(record.counterpartyName || '').trim();
+            if (!name) return;
+            const key = name.toLocaleLowerCase();
+            const categoryName = String(record.category || '').trim().toUpperCase();
+            const methodName = String(record.method || '').trim().toUpperCase();
+            if (record.group === 'OUT' && categoryName === 'PURCHASES' && methodName === 'CREDIT') {
+              const item = balances.get(key) || { name, owed: 0 };
+              item.owed += Number(record.amount) || 0;
+              balances.set(key, item);
+            } else if (record.group === 'OUT' && categoryName === 'CREDITORS RECOVER') {
+              const item = balances.get(key) || { name, owed: 0 };
+              item.owed -= Number(record.amount) || 0;
+              balances.set(key, item);
+            }
+          });
+          const available = [...balances.values()].filter((item) => item.owed > 0.000001)
+            .sort((a, b) => a.name.localeCompare(b.name));
+          if (!available.length) {
+            debtorStatus.textContent = 'No available creditors.';
+            form.hidden = true;
+            return;
+          }
+          debtorStatus.textContent = 'Select a creditor:';
+          debtorList.innerHTML = available.map((item) =>
+            '<button type="button" class="transaction-choice transaction-debtor-choice" data-debtor-name="' +
+            escapeAttribute(item.name) + '" data-debtor-owed="' + item.owed + '">' +
+            escapeHtml(item.name) + '</button>'
+          ).join('');
+          debtorList.querySelectorAll('[data-debtor-name]').forEach((button) => {
+            button.addEventListener('click', () => {
+              selectedDebtor = button.dataset.debtorName;
+              selectedDebtorBalance = Number(button.dataset.debtorOwed);
+              debtorBalance.textContent = selectedDebtor + ' is owed ' + money(selectedDebtorBalance) + '. Enter amount paid.';
+              debtorBalance.hidden = false;
+              form.elements.counterparty.value = selectedDebtor;
+              form.hidden = false;
+              form.elements.amount.focus();
+            });
+          });
+        } catch (error) {
+          debtorStatus.textContent = error.message || 'Could not search creditors.';
+          form.hidden = true;
+        }
+      }
+
       const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[char]));
@@ -256,15 +313,16 @@
         }
         const amount = Math.round(Number(form.elements.amount.value) * 100) / 100;
         const description = form.elements.description.value.trim();
-        const counterpartyName = group === 'IN' && category === 'DEBTORS RECOVER'
+        const isDebtorRecovery = group === 'IN' && category === 'DEBTORS RECOVER';
+        const isCreditorRecovery = group === 'OUT' && category === 'CREDITORS RECOVER';
+        const counterpartyName = (isDebtorRecovery || isCreditorRecovery)
           ? String(selectedDebtor || '').trim()
           : form.elements.counterparty.value.trim();
-        if (category === 'DEBTORS RECOVER' && (!selectedDebtor || !selectedDebtorBalance)) {
-          feedback.textContent = 'Select an available debtor first.';
+        if ((isDebtorRecovery || isCreditorRecovery) && (!selectedDebtor || !selectedDebtorBalance)) {
+          feedback.textContent = isCreditorRecovery ? 'Select an available creditor first.' : 'Select an available debtor first.';
           return;
         }
         const isLoan = group === 'IN' && category === 'LOAN RECEIVED';
-        const isDebtorRecovery = group === 'IN' && category === 'DEBTORS RECOVER';
         if (isLoan && !counterpartyName) {
           feedback.textContent = 'Enter the lender name.';
           return;
@@ -278,11 +336,11 @@
           ...(isLoan ? { repaymentAmount: Math.round(Number(form.elements.repaymentAmount.value) * 100) / 100 } : {}),
           description
         }];
-        if (isDebtorRecovery && amount > selectedDebtorBalance) {
+        if ((isDebtorRecovery || isCreditorRecovery) && amount > selectedDebtorBalance) {
           const excess = Math.round((amount - selectedDebtorBalance) * 100) / 100;
           const recordInterest = window.confirm(
             'The amount exceeds the debtor balance by ' + money(excess) +
-            '. Record the excess as Interest Received? Select Cancel to save nothing.'
+            '. Record the excess as ' + (isCreditorRecovery ? 'Interest Paid' : 'Interest Received') + '? Select Cancel to save nothing.'
           );
           if (!recordInterest) {
             feedback.textContent = 'Nothing was saved.';
@@ -291,11 +349,11 @@
           records[0].amount = selectedDebtorBalance;
           records.push({
             group: 'IN',
-            category: 'INTEREST RECEIVED',
+            category: isCreditorRecovery ? 'INTEREST PAID' : 'INTEREST RECEIVED',
             amount: excess,
             method,
             counterpartyName,
-            description: 'Excess received from debtor as interest'
+            description: isCreditorRecovery ? 'Excess paid to creditor as interest' : 'Excess received from debtor as interest'
           });
         }
         if (group === 'OUT' && method === 'BANK' && chargesChoice === 'YES') {
@@ -345,7 +403,9 @@
           feedback.textContent = records.length === 2
             ? (records[1].category === 'INTEREST RECEIVED'
               ? 'Debtors Recover and Interest Received saved successfully.'
-              : 'Transaction and separate bank charges transaction saved successfully.')
+              : records[1].category === 'INTEREST PAID'
+                ? 'Creditors Recover and Interest Paid saved successfully.'
+                : 'Transaction and separate bank charges transaction saved successfully.')
             : 'Transaction saved successfully.';
           if (typeof navigate === 'function') {
             navigate('business');
