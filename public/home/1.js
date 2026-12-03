@@ -91,8 +91,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  const businessButton = document.getElementById('business-button');
-  if (businessButton) businessButton.addEventListener('click', () => showPage('business'));
+  // Delegate Home tile clicks from the persistent main element. Home markup is
+  // recreated when returning to Home, so direct listeners on its buttons are lost.
+  main.addEventListener('click', (event) => {
+    const businessButton = event.target.closest('#business-button');
+    if (businessButton && main.contains(businessButton)) {
+      showPage('business');
+    }
+  });
 
   // Restore the last valid page in this tab after a browser refresh.
   showPage(getRememberedPage());
