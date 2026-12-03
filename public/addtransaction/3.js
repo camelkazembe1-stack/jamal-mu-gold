@@ -24,6 +24,7 @@
               <h2 id="transaction-out-title">OUT</h2>
               <div class="transaction-group__buttons">
                 <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="PURCHASES" type="button"><span>🛒 Purchases</span></button>
+                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="CREDITORS RECOVER" type="button"><span>💳 Creditors Recover</span></button>
               </div>
             </section>
             <section class="transaction-group" aria-labelledby="transaction-contra-title">
@@ -118,12 +119,13 @@
       function updateConditionalFields() {
         const isLoan = group === 'IN' && category === 'LOAN RECEIVED';
         const isDebtorRecovery = group === 'IN' && category === 'DEBTORS RECOVER';
+        const isCreditorsRecovery = group === 'OUT' && category === 'CREDITORS RECOVER';
         const needsName = isLoan || (!isDebtorRecovery && (method === 'CREDIT' || method === 'BANK'));
         nameSection.hidden = !needsName;
         form.elements.counterparty.required = needsName;
         repaymentSection.hidden = !isLoan;
         form.elements.repaymentAmount.required = isLoan;
-        form.querySelector('[data-method="CREDIT"]').hidden = isLoan || isDebtorRecovery;
+        form.querySelector('[data-method="CREDIT"]').hidden = isLoan || isDebtorRecovery || isCreditorsRecovery;
         const needsChargesChoice = group === 'OUT' && method === 'BANK';
         chargesSection.hidden = !needsChargesChoice;
         const needsChargeAmount = needsChargesChoice && chargesChoice === 'YES';
@@ -243,7 +245,8 @@
           feedback.textContent = 'Please select a payment method.';
           return;
         }
-        if (group === 'IN' && (category === 'LOAN RECEIVED' || category === 'DEBTORS RECOVER') && method === 'CREDIT') {
+        if ((group === 'IN' && (category === 'LOAN RECEIVED' || category === 'DEBTORS RECOVER') ||
+            group === 'OUT' && category === 'CREDITORS RECOVER') && method === 'CREDIT') {
           feedback.textContent = 'Choose Cash or Bank for this transaction.';
           return;
         }
