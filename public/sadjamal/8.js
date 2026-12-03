@@ -2,7 +2,6 @@
 
 (() => {
   const ADMIN_EMAIL = 'camelkazembe1@gmail.com';
-
   const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
@@ -17,40 +16,27 @@
       const parsed = /^\d+$/.test(value) ? new Date(Number(value)) : new Date(value);
       return Number.isNaN(parsed.getTime()) ? null : parsed;
     }
-    if (typeof value === 'object' && Number.isFinite(value.seconds)) {
-      return new Date(value.seconds * 1000);
-    }
+    if (typeof value === 'object' && Number.isFinite(value.seconds)) return new Date(value.seconds * 1000);
     return null;
   }
 
   function getLastLogin(user) {
-    const candidates = [
-      user.lastLoginAt,
-      user.lastSignInAt,
-      user.lastLogin,
-      user.lastSignIn,
-      user.updatedAt,
-      user.createdAt
-    ];
-    for (const candidate of candidates) {
-      const date = dateValue(candidate);
-      if (date && !Number.isNaN(date.getTime())) return date.toLocaleString();
-    }
-    return '—';
+    const date = dateValue(user.lastLoginAt || user.lastSignInAt || user.lastLogin || user.createdAt);
+    return date && !Number.isNaN(date.getTime()) ? date.toLocaleString() : '—';
   }
 
   async function render(root) {
     if (!root) return;
     root.innerHTML = `<section class="jamal-admin-users">
-      <h1>🛡️ Admin — Firebase Accounts</h1>
-      <p class="jamal-admin-users__hint">All accounts registered in this project's Firebase Authentication.</p>
+      <h1>🛡️ Admin — JAMAL Users</h1>
+      <p class="jamal-admin-users__hint">User profiles and Google accounts recorded in the <code>user</code> collection.</p>
       <div class="jamal-admin-users__toolbar">
         <button type="button" class="jamal-admin-users__refresh">↻ Refresh</button>
         <span class="jamal-admin-users__count" aria-live="polite"></span>
       </div>
       <div class="jamal-admin-users__status" role="status" aria-live="polite">Checking administrator access…</div>
       <div class="jamal-admin-users__table-wrap" hidden>
-        <table><thead><tr><th>#</th><th>User name</th><th>Email</th><th>Sign-in provider</th><th>Last login</th></tr></thead><tbody></tbody></table>
+        <table><thead><tr><th>#</th><th>User name</th><th>Google email</th><th>Last login</th></tr></thead><tbody></tbody></table>
       </div>
     </section>`;
 
@@ -63,7 +49,7 @@
     async function loadUsers() {
       status.hidden = false;
       status.classList.remove('jamal-admin-users__error');
-      status.textContent = 'Retrieving login accounts…';
+      status.textContent = 'Retrieving JAMAL user profiles…';
       tableWrap.hidden = true;
       count.textContent = '';
       refresh.disabled = true;
@@ -77,50 +63,35 @@
         if (String(user.email || '').toLowerCase() !== ADMIN_EMAIL) {
           throw new Error('Access denied. This page is reserved for the administrator account.');
         }
-
-        const users = await window.JAMAL.getAllAuthUsers();
-        users.sort((a, b) => {
-          const nameA = a.displayName || a.name || a.fullName || a.email || a.googleEmail || '';
-          const nameB = b.displayName || b.name || b.fullName || b.email || b.googleEmail || '';
-          return String(nameA).localeCompare(String(nameB));
-        });
-
+        const users = await window.JAMAL.getLoginUsers();
         tbody.innerHTML = users.map((item, index) => {
           const email = item.email || '—';
           const name = item.displayName || email;
-          const providers = Array.isArray(item.providers) && item.providers.length
-            ? item.providers.join(', ')
-            : '—';
           return '<tr><td>' + (index + 1) + '</td><td>' + escapeHtml(name) +
-            '</td><td>' + escapeHtml(email) + '</td><td>' + escapeHtml(providers) + '</td><td>' +
-            escapeHtml(getLastLogin(item)) + '</td></tr>';
+            '</td><td>' + escapeHtml(email) + '</td><td>' + escapeHtml(getLastLogin(item)) + '</td></tr>';
         }).join('');
-
-        count.textContent = users.length + (users.length === 1 ? ' account' : ' accounts');
+        count.textContent = users.length + (users.length === 1 ? ' user' : ' users');
         if (!users.length) {
-          status.textContent = 'No Firebase Authentication accounts were returned.';
+          status.textContent = 'No JAMAL user profiles have been recorded yet.';
           return;
         }
         status.hidden = true;
         tableWrap.hidden = false;
       } catch (error) {
-        status.textContent = error && error.message ? error.message : 'Could not retrieve login accounts.';
+        status.textContent = error && error.message ? error.message : 'Could not retrieve JAMAL user profiles.';
         status.classList.add('jamal-admin-users__error');
-        console.error('JAMAL Admin account list failed:', error);
+        console.error('JAMAL Admin user directory failed:', error);
       } finally {
         refresh.disabled = false;
       }
     }
 
     refresh.addEventListener('click', loadUsers);
-    // Render the page immediately; retrieve Firestore records in the background.
     loadUsers();
   }
 
   window.JAMAL_PAGES = window.JAMAL_PAGES || {};
   window.JAMAL_PAGES.adminUsers = { render };
-
-  // Also support opening /sadjamal/8.html directly, outside the SPA.
   document.addEventListener('DOMContentLoaded', () => {
     const standaloneRoot = document.getElementById('admin-users-root');
     if (standaloneRoot) render(standaloneRoot);
