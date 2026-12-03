@@ -236,7 +236,7 @@
 
 
       async function loadCreditors() {
-        debtorStatus.textContent = 'Searching creditors...';
+        debtorStatus.textContent = 'Search Creditors';
         try {
           if (!window.JAMAL || !window.JAMAL.getBusinessTransactions) {
             throw new Error('Creditor records are not available.');
