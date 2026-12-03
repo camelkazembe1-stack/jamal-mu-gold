@@ -16,6 +16,8 @@
                 <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="DISCOUNT RECEIVED" type="button"><span>🎁 Discount Received</span></button>
                 <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="RENT RECEIVED" type="button"><span>🏠 Rent Received</span></button>
                 <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="INTEREST RECEIVED" type="button"><span>📈 Interest Received</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="LOAN RECEIVED" type="button"><span>🤝 Loan Received</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="DEBTORS RECOVER" type="button"><span>💳 Debtors Recover</span></button>
               </div>
             </section>
             <section class="transaction-group" aria-labelledby="transaction-out-title">
@@ -34,9 +36,17 @@
           </section>
           <section class="transaction-workflow" hidden aria-live="polite">
             <h2 class="transaction-step-title"></h2>
+            <section class="transaction-debtor-picker" data-debtor-picker hidden>
+              <p class="transaction-instruction" data-debtor-status>Searching debtors...</p>
+              <div class="transaction-debtor-list" data-debtor-list></div>
+              <p class="transaction-instruction" data-debtor-balance hidden></p>
+            </section>
             <form class="transaction-step-content transaction-all-fields" data-transaction-form>
               <label>Amount
                 <input name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="Enter amount">
+              </label>
+              <label data-repayment-section hidden>Total amount to repay (saved for future loan management)
+                <input name="repaymentAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Enter total repayment amount">
               </label>
               <label>Description (optional)
                 <input name="description" type="text" maxlength="160" placeholder="Enter transaction details">
@@ -77,6 +87,13 @@
       const nameSection = main.querySelector('[data-name-section]');
       const chargesSection = main.querySelector('[data-charges-section]');
       const chargeAmountSection = main.querySelector('[data-charge-amount-section]');
+      const repaymentSection = main.querySelector('[data-repayment-section]');
+      const debtorPicker = main.querySelector('[data-debtor-picker]');
+      const debtorStatus = main.querySelector('[data-debtor-status]');
+      const debtorList = main.querySelector('[data-debtor-list]');
+      const debtorBalance = main.querySelector('[data-debtor-balance]');
+      let selectedDebtor = null;
+      let selectedDebtorBalance = 0;
       let group = '';
       let category = '';
       let method = '';
@@ -99,9 +116,14 @@
       }
 
       function updateConditionalFields() {
-        const needsName = method === 'CREDIT' || method === 'BANK';
+        const isLoan = group === 'IN' && category === 'LOAN RECEIVED';
+        const isDebtorRecovery = group === 'IN' && category === 'DEBTORS RECOVER';
+        const needsName = isLoan || (!isDebtorRecovery && (method === 'CREDIT' || method === 'BANK'));
         nameSection.hidden = !needsName;
         form.elements.counterparty.required = needsName;
+        repaymentSection.hidden = !isLoan;
+        form.elements.repaymentAmount.required = isLoan;
+        form.querySelector('[data-method="CREDIT"]').hidden = isLoan || isDebtorRecovery;
         const needsChargesChoice = group === 'OUT' && method === 'BANK';
         chargesSection.hidden = !needsChargesChoice;
         const needsChargeAmount = needsChargesChoice && chargesChoice === 'YES';
@@ -126,11 +148,16 @@
       });
 
       main.querySelectorAll('[data-transaction-group][data-transaction-category]').forEach((button) => {
-        button.addEventListener('click', () => {
+        button.addEventListener('click', async () => {
           group = button.dataset.transactionGroup;
           category = button.dataset.transactionCategory;
           method = '';
           chargesChoice = '';
+          selectedDebtor = null;
+          selectedDebtorBalance = 0;
+          debtorPicker.hidden = !(group === 'IN' && category === 'DEBTORS RECOVER');
+          debtorList.innerHTML = '';
+          debtorBalance.hidden = true;
           form.reset();
           form.querySelectorAll('[aria-pressed="true"]').forEach((item) => item.setAttribute('aria-pressed', 'false'));
           title.textContent = group + ' — ' + category;
@@ -139,9 +166,75 @@
           feedback.textContent = '';
           workflow.hidden = false;
           groups.hidden = true;
-          form.elements.amount.focus();
+          if (group === 'IN' && category === 'DEBTORS RECOVER') {
+            form.hidden = true;
+            await loadDebtors();
+          } else {
+            form.hidden = false;
+            form.elements.amount.focus();
+          }
         });
       });
+
+      async function loadDebtors() {
+        debtorStatus.textContent = 'Searching debtors...';
+        try {
+          if (!window.JAMAL || !window.JAMAL.getBusinessTransactions) {
+            throw new Error('Debtor records are not available.');
+          }
+          const records = await window.JAMAL.getBusinessTransactions();
+          const balances = new Map();
+          records.forEach((record) => {
+            const name = String(record.counterpartyName || '').trim();
+            if (!name) return;
+            const key = name.toLocaleLowerCase();
+            const categoryName = String(record.category || '').trim().toUpperCase();
+            const methodName = String(record.method || '').trim().toUpperCase();
+            if (record.group === 'IN' && categoryName === 'SALES' && methodName === 'CREDIT') {
+              const item = balances.get(key) || { name, owed: 0 };
+              item.owed += Number(record.amount) || 0;
+              balances.set(key, item);
+            } else if (record.group === 'IN' && categoryName === 'DEBTORS RECOVER') {
+              const item = balances.get(key) || { name, owed: 0 };
+              item.owed -= Number(record.amount) || 0;
+              balances.set(key, item);
+            }
+          });
+          const available = [...balances.values()].filter((item) => item.owed > 0.000001)
+            .sort((a, b) => a.name.localeCompare(b.name));
+          if (!available.length) {
+            debtorStatus.textContent = 'No available debtors.';
+            form.hidden = true;
+            return;
+          }
+          debtorStatus.textContent = 'Select a debtor:';
+          debtorList.innerHTML = available.map((item) =>
+            '<button type="button" class="transaction-choice transaction-debtor-choice" data-debtor-name="' +
+            escapeAttribute(item.name) + '" data-debtor-owed="' + item.owed + '">' +
+            escapeHtml(item.name) + '</button>'
+          ).join('');
+          debtorList.querySelectorAll('[data-debtor-name]').forEach((button) => {
+            button.addEventListener('click', () => {
+              selectedDebtor = button.dataset.debtorName;
+              selectedDebtorBalance = Number(button.dataset.debtorOwed);
+              debtorBalance.textContent = selectedDebtor + ' owes ' + money(selectedDebtorBalance) + '. Enter amount received.';
+              debtorBalance.hidden = false;
+              form.elements.counterparty.value = selectedDebtor;
+              form.hidden = false;
+              form.elements.amount.focus();
+            });
+          });
+        } catch (error) {
+          debtorStatus.textContent = error.message || 'Could not search debtors.';
+          form.hidden = true;
+        }
+      }
+
+      const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[char]));
+      const escapeAttribute = (value) => escapeHtml(value);
+      const money = (value) => Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -150,21 +243,58 @@
           feedback.textContent = 'Please select a payment method.';
           return;
         }
+        if (group === 'IN' && (category === 'LOAN RECEIVED' || category === 'DEBTORS RECOVER') && method === 'CREDIT') {
+          feedback.textContent = 'Choose Cash or Bank for this transaction.';
+          return;
+        }
         if (group === 'OUT' && method === 'BANK' && !chargesChoice) {
           feedback.textContent = 'Please choose whether there are bank charges.';
           return;
         }
         const amount = Math.round(Number(form.elements.amount.value) * 100) / 100;
         const description = form.elements.description.value.trim();
-        const counterpartyName = form.elements.counterparty.value.trim();
+        const counterpartyName = group === 'IN' && category === 'DEBTORS RECOVER'
+          ? String(selectedDebtor || '').trim()
+          : form.elements.counterparty.value.trim();
+        if (category === 'DEBTORS RECOVER' && (!selectedDebtor || !selectedDebtorBalance)) {
+          feedback.textContent = 'Select an available debtor first.';
+          return;
+        }
+        const isLoan = group === 'IN' && category === 'LOAN RECEIVED';
+        const isDebtorRecovery = group === 'IN' && category === 'DEBTORS RECOVER';
+        if (isLoan && !counterpartyName) {
+          feedback.textContent = 'Enter the lender name.';
+          return;
+        }
         const records = [{
           group,
           category,
           amount,
           ...(method ? { method } : {}),
           ...(counterpartyName ? { counterpartyName } : {}),
+          ...(isLoan ? { repaymentAmount: Math.round(Number(form.elements.repaymentAmount.value) * 100) / 100 } : {}),
           description
         }];
+        if (isDebtorRecovery && amount > selectedDebtorBalance) {
+          const excess = Math.round((amount - selectedDebtorBalance) * 100) / 100;
+          const recordInterest = window.confirm(
+            'The amount exceeds the debtor balance by ' + money(excess) +
+            '. Record the excess as Interest Received? Select Cancel to save nothing.'
+          );
+          if (!recordInterest) {
+            feedback.textContent = 'Nothing was saved.';
+            return;
+          }
+          records[0].amount = selectedDebtorBalance;
+          records.push({
+            group: 'IN',
+            category: 'INTEREST RECEIVED',
+            amount: excess,
+            method,
+            counterpartyName,
+            description: 'Excess received from debtor as interest'
+          });
+        }
         if (group === 'OUT' && method === 'BANK' && chargesChoice === 'YES') {
           const charges = Math.round(Number(form.elements.charges.value) * 100) / 100;
           records.push({
@@ -210,7 +340,9 @@
           await window.JAMAL.ready;
           await window.JAMAL.saveTransactionGroup(records);
           feedback.textContent = records.length === 2
-            ? 'Transaction and separate bank charges transaction saved successfully.'
+            ? (records[1].category === 'INTEREST RECEIVED'
+              ? 'Debtors Recover and Interest Received saved successfully.'
+              : 'Transaction and separate bank charges transaction saved successfully.')
             : 'Transaction saved successfully.';
           if (typeof navigate === 'function') {
             navigate('business');
