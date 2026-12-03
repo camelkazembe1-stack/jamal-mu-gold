@@ -14,7 +14,7 @@
     if (value instanceof Date) return value;
     if (typeof value === 'number') return new Date(value);
     if (typeof value === 'string') {
-      const parsed = /^\\d+$/.test(value) ? new Date(Number(value)) : new Date(value);
+      const parsed = /^\d+$/.test(value) ? new Date(Number(value)) : new Date(value);
       return Number.isNaN(parsed.getTime()) ? null : parsed;
     }
     if (typeof value === 'object' && Number.isFinite(value.seconds)) {
@@ -42,7 +42,7 @@
   async function render(root) {
     if (!root) return;
     root.innerHTML = `<section class="jamal-admin-users">
-      <h1>🛡️ Admin — Google Accounts</h1>
+      <h1>🛡️ Admin — Firebase Accounts</h1>
       <p class="jamal-admin-users__hint">All accounts registered in this project's Firebase Authentication.</p>
       <div class="jamal-admin-users__toolbar">
         <button type="button" class="jamal-admin-users__refresh">↻ Refresh</button>
