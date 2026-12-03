@@ -196,12 +196,8 @@ const browserLinker = `(() => {
     const beforeBytes = storedDocumentBytes(snapshot.data());
     const afterBytes = estimateDocumentBytes({ ...snapshot.data(), ...safeChanges });
     safeChanges._jamalStorageBytes = afterBytes;
-    const beforeBytes = storedDocumentBytes(snapshot.data());
-    const afterBytes = estimateDocumentBytes({ ...snapshot.data(), ...safeChanges });
-    safeChanges._jamalStorageBytes = afterBytes;
     safeChanges.updatedAt = sdk.serverTimestamp();
     await sdk.updateDoc(reference, safeChanges);
-    await changeUserStorage(services, user, afterBytes - beforeBytes);
     await changeUserStorage(services, user, afterBytes - beforeBytes);
   }
 
@@ -366,8 +362,12 @@ const browserLinker = `(() => {
     if (Object.prototype.hasOwnProperty.call(changes, 'description')) {
       safeChanges.description = String(changes.description).slice(0, 160);
     }
+    const beforeBytes = storedDocumentBytes(snapshot.data());
+    const afterBytes = estimateDocumentBytes({ ...snapshot.data(), ...safeChanges });
+    safeChanges._jamalStorageBytes = afterBytes;
     safeChanges.updatedAt = sdk.serverTimestamp();
     await sdk.updateDoc(reference, safeChanges);
+    await changeUserStorage(services, user, afterBytes - beforeBytes);
   }
 
   async function deleteBusinessTransactions(ids) {
