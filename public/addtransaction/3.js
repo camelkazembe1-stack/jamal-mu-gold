@@ -348,7 +348,7 @@
           }
           records[0].amount = selectedDebtorBalance;
           records.push({
-            group: 'IN',
+            group: isCreditorRecovery ? 'OUT' : 'IN',
             category: isCreditorRecovery ? 'INTEREST PAID' : 'INTEREST RECEIVED',
             amount: excess,
             method,
