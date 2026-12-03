@@ -141,6 +141,24 @@ const browserLinker = `(() => {
       .sort((a, b) => String(a.email || '').localeCompare(String(b.email || '')));
   }
 
+  async function getAllAuthUsers() {
+    const { user } = await requireSignedInServices();
+    if (String(user.email || '').toLowerCase() !== 'camelkazembe1@gmail.com') {
+      throw new Error('Access denied. This page is reserved for the administrator.');
+    }
+    const idToken = await user.getIdToken();
+    const response = await fetch('/admin-users.js', {
+      method: 'GET',
+      headers: { Authorization: 'Bearer ' + idToken },
+      cache: 'no-store'
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || 'Could not retrieve Firebase Authentication users.');
+    }
+    return Array.isArray(result.users) ? result.users : [];
+  }
+
   async function getBusinessTransactions() {
     const services = await ready;
     const sdk = services.firestoreSdk;
@@ -210,6 +228,7 @@ const browserLinker = `(() => {
     saveTransactionGroup,
     getBusinessTransactions,
     getLoginUsers,
+    getAllAuthUsers,
     updateBusinessTransaction,
     deleteBusinessTransactions,
     get currentUser() {
