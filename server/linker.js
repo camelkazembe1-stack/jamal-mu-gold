@@ -67,6 +67,37 @@ const browserLinker = `(() => {
       throw error;
     });
 
+  // Approximate UTF-8 document payload size. Firestore does not expose per-user
+  // storage totals through its browser SDK, so JAMAL tracks bytes as records are written.
+  function estimateDocumentBytes(value) {
+    const copy = {};
+    Object.keys(value || {}).forEach((key) => {
+      if (key !== '_jamalStorageBytes' && key !== 'updatedAt') copy[key] = value[key];
+    });
+    try { return new TextEncoder().encode(JSON.stringify(copy)).length; }
+    catch (_error) { return 0; }
+  }
+
+  function addStorageMetadata(record) {
+    const bytes = estimateDocumentBytes(record);
+    return { data: { ...record, _jamalStorageBytes: bytes }, bytes };
+  }
+
+  async function changeUserStorage(services, user, difference) {
+    const amount = Math.trunc(Number(difference) || 0);
+    if (!amount) return;
+    const sdk = services.firestoreSdk;
+    await sdk.setDoc(sdk.doc(services.db, USER_COLLECTION, user.uid), {
+      storageBytes: sdk.increment(amount),
+      storageTrackingUpdatedAt: sdk.serverTimestamp()
+    }, { merge: true });
+  }
+
+  function storedDocumentBytes(data) {
+    return Number.isFinite(Number(data && data._jamalStorageBytes))
+      ? Number(data._jamalStorageBytes) : estimateDocumentBytes(data || {});
+  }
+
   function validateCollectionName(name) {
     const value = String(name || '').trim();
     if (!/^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(value) || value === '_system') {
@@ -123,17 +154,17 @@ const browserLinker = `(() => {
     const ids = [];
     for (let start = 0; start < list.length; start += 450) {
       const batch = sdk.writeBatch(services.db);
+      let addedBytes = 0;
       list.slice(start, start + 450).forEach((record) => {
         const reference = sdk.doc(collectionRef);
-        batch.set(reference, {
-          ...record,
-          ownerId: user.uid,
-          createdAt: record.createdAt || sdk.serverTimestamp(),
-          updatedAt: sdk.serverTimestamp()
-        });
+        const prepared = addStorageMetadata({ ...record, ownerId: user.uid,
+          createdAt: record.createdAt || sdk.serverTimestamp(), updatedAt: sdk.serverTimestamp() });
+        batch.set(reference, prepared.data);
+        addedBytes += prepared.bytes;
         ids.push(reference.id);
       });
       await batch.commit();
+      await changeUserStorage(services, user, addedBytes);
     }
     return { ids };
   }
@@ -161,8 +192,17 @@ const browserLinker = `(() => {
     const safeChanges = { ...changes };
     delete safeChanges.ownerId;
     delete safeChanges.createdAt;
+    delete safeChanges._jamalStorageBytes;
+    const beforeBytes = storedDocumentBytes(snapshot.data());
+    const afterBytes = estimateDocumentBytes({ ...snapshot.data(), ...safeChanges });
+    safeChanges._jamalStorageBytes = afterBytes;
+    const beforeBytes = storedDocumentBytes(snapshot.data());
+    const afterBytes = estimateDocumentBytes({ ...snapshot.data(), ...safeChanges });
+    safeChanges._jamalStorageBytes = afterBytes;
     safeChanges.updatedAt = sdk.serverTimestamp();
     await sdk.updateDoc(reference, safeChanges);
+    await changeUserStorage(services, user, afterBytes - beforeBytes);
+    await changeUserStorage(services, user, afterBytes - beforeBytes);
   }
 
   async function deleteUserRecords(collectionName, ids) {
@@ -175,11 +215,16 @@ const browserLinker = `(() => {
     if (snapshots.some((snapshot) => !snapshot.exists())) {
       throw new Error('One or more selected records could not be found. Nothing was deleted.');
     }
+    let removedBytes = 0;
     for (let start = 0; start < snapshots.length; start += 450) {
       const batch = sdk.writeBatch(services.db);
-      snapshots.slice(start, start + 450).forEach((snapshot) => batch.delete(snapshot.ref));
+      snapshots.slice(start, start + 450).forEach((snapshot) => {
+        removedBytes += storedDocumentBytes(snapshot.data());
+        batch.delete(snapshot.ref);
+      });
       await batch.commit();
     }
+    await changeUserStorage(services, user, -removedBytes);
     return { deleted: snapshots.length };
   }
 
@@ -205,18 +250,17 @@ const browserLinker = `(() => {
     const collectionRef = userCollection(services, user, 'transactions');
     const batch = sdk.writeBatch(services.db);
     const ids = [];
+    let addedBytes = 0;
     normalizedRecords.forEach((record) => {
       const reference = sdk.doc(collectionRef);
-      batch.set(reference, {
-        ...record,
-        businessId: BUSINESS_ID,
-        ownerId: user.uid,
-        createdAt: sdk.serverTimestamp(),
-        updatedAt: sdk.serverTimestamp()
-      });
+      const prepared = addStorageMetadata({ ...record, businessId: BUSINESS_ID,
+        ownerId: user.uid, createdAt: sdk.serverTimestamp(), updatedAt: sdk.serverTimestamp() });
+      batch.set(reference, prepared.data);
+      addedBytes += prepared.bytes;
       ids.push(reference.id);
     });
     await batch.commit();
+    await changeUserStorage(services, user, addedBytes);
     return { ids };
   }
 
@@ -341,11 +385,16 @@ const browserLinker = `(() => {
     if (snapshots.some((snapshot) => !snapshot.exists() || snapshot.data().businessId !== BUSINESS_ID)) {
       throw new Error('One or more selected records do not belong to your business. Nothing was deleted.');
     }
+    let removedBytes = 0;
     for (let start = 0; start < snapshots.length; start += 450) {
       const batch = sdk.writeBatch(services.db);
-      snapshots.slice(start, start + 450).forEach((snapshot) => batch.delete(snapshot.ref));
+      snapshots.slice(start, start + 450).forEach((snapshot) => {
+        removedBytes += storedDocumentBytes(snapshot.data());
+        batch.delete(snapshot.ref);
+      });
       await batch.commit();
     }
+    await changeUserStorage(services, user, -removedBytes);
     return { deleted: snapshots.length };
   }
 
