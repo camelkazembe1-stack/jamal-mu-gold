@@ -20,6 +20,15 @@
     return null;
   }
 
+  function formatBytes(value) {
+    const bytes = Number(value);
+    if (!Number.isFinite(bytes) || bytes < 0) return 'Not measured';
+    if (bytes === 0) return '0 B';
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    const exponent = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+    return (bytes / Math.pow(1024, exponent)).toFixed(exponent === 0 ? 0 : 2) + ' ' + units[exponent];
+  }
+
   function getLastLogin(user) {
     const date = dateValue(user.lastLoginAt || user.lastSignInAt || user.lastLogin || user.createdAt);
     return date && !Number.isNaN(date.getTime()) ? date.toLocaleString() : '—';
@@ -36,8 +45,9 @@
       </div>
       <div class="jamal-admin-users__status" role="status" aria-live="polite">Checking administrator access…</div>
       <div class="jamal-admin-users__table-wrap" hidden>
-        <table><thead><tr><th>#</th><th>User name</th><th>Google email</th><th>Last login</th></tr></thead><tbody></tbody></table>
+        <table><thead><tr><th>#</th><th>User name</th><th>Google email</th><th>Last login</th><th>Space Used</th></tr></thead><tbody></tbody></table>
       </div>
+      <p class="jamal-admin-users__hint">Space Used is an estimated total tracked by JAMAL for records saved or changed through its shared database functions. Older records created before tracking may not be included.</p>
     </section>`;
 
     const status = root.querySelector('.jamal-admin-users__status');
@@ -67,8 +77,11 @@
         tbody.innerHTML = users.map((item, index) => {
           const email = item.email || '—';
           const name = item.displayName || email;
+          const spaceUsed = Object.prototype.hasOwnProperty.call(item, 'storageBytes')
+            ? formatBytes(item.storageBytes) : 'Not measured';
           return '<tr><td>' + (index + 1) + '</td><td>' + escapeHtml(name) +
-            '</td><td>' + escapeHtml(email) + '</td><td>' + escapeHtml(getLastLogin(item)) + '</td></tr>';
+            '</td><td>' + escapeHtml(email) + '</td><td>' + escapeHtml(getLastLogin(item)) +
+            '</td><td>' + escapeHtml(spaceUsed) + '</td></tr>';
         }).join('');
         count.textContent = users.length + (users.length === 1 ? ' user' : ' users');
         if (!users.length) {
