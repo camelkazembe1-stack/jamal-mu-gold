@@ -2,9 +2,42 @@
 
 (() => {
   const ADMIN_EMAIL = 'camelkazembe1@gmail.com';
+
   const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
+
+  function dateValue(value) {
+    if (!value) return null;
+    if (typeof value.toDate === 'function') return value.toDate();
+    if (typeof value.toMillis === 'function') return new Date(value.toMillis());
+    if (value instanceof Date) return value;
+    if (typeof value === 'number') return new Date(value);
+    if (typeof value === 'string') {
+      const parsed = new Date(value);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+    if (typeof value === 'object' && Number.isFinite(value.seconds)) {
+      return new Date(value.seconds * 1000);
+    }
+    return null;
+  }
+
+  function getLastLogin(user) {
+    const candidates = [
+      user.lastLoginAt,
+      user.lastSignInAt,
+      user.lastLogin,
+      user.lastSignIn,
+      user.updatedAt,
+      user.createdAt
+    ];
+    for (const candidate of candidates) {
+      const date = dateValue(candidate);
+      if (date && !Number.isNaN(date.getTime())) return date.toLocaleString();
+    }
+    return '—';
+  }
 
   async function render(root) {
     if (!root) return;
@@ -44,18 +77,25 @@
         if (String(user.email || '').toLowerCase() !== ADMIN_EMAIL) {
           throw new Error('Access denied. This page is reserved for the administrator account.');
         }
+
         const users = await window.JAMAL.getLoginUsers();
-        users.sort((a, b) => String(a.displayName || a.email || '').localeCompare(String(b.displayName || b.email || '')));
+        users.sort((a, b) => {
+          const nameA = a.displayName || a.name || a.fullName || a.email || a.googleEmail || '';
+          const nameB = b.displayName || b.name || b.fullName || b.email || b.googleEmail || '';
+          return String(nameA).localeCompare(String(nameB));
+        });
+
         tbody.innerHTML = users.map((item, index) => {
-          const lastLogin = item.lastLoginAt && typeof item.lastLoginAt.toDate === 'function'
-            ? item.lastLoginAt.toDate().toLocaleString()
-            : '—';
-          return '<tr><td>' + (index + 1) + '</td><td>' + escapeHtml(item.displayName || '—') +
-            '</td><td>' + escapeHtml(item.email || '—') + '</td><td>' + escapeHtml(lastLogin) + '</td></tr>';
+          const email = item.email || item.googleEmail || item.userEmail || '—';
+          const name = item.displayName || item.name || item.fullName || email;
+          return '<tr><td>' + (index + 1) + '</td><td>' + escapeHtml(name) +
+            '</td><td>' + escapeHtml(email) + '</td><td>' +
+            escapeHtml(getLastLogin(item)) + '</td></tr>';
         }).join('');
+
         count.textContent = users.length + (users.length === 1 ? ' account' : ' accounts');
         if (!users.length) {
-          status.textContent = 'No login accounts have been recorded yet. Accounts will appear after users sign in.';
+          status.textContent = 'No login profiles are saved in the Firestore users collection yet. A Firebase Authentication account will appear here after its user signs in to JAMAL and the profile is saved successfully.';
           return;
         }
         status.hidden = true;
@@ -70,7 +110,7 @@
     }
 
     refresh.addEventListener('click', loadUsers);
-    // Display the page structure immediately; fetch Firestore records afterwards.
+    // Render the page immediately; retrieve Firestore records in the background.
     loadUsers();
   }
 
