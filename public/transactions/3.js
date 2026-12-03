@@ -25,11 +25,7 @@
               <h2 id="transaction-contra-title">CONTRA</h2>
               <div class="transaction-group__buttons">
                 <button class="jamal-action-card" data-transaction-group="CONTRA" data-transaction-category="DEPOSIT" type="button"><span>🏦 Deposit</span></button>
-              </div>
-            </section>
-            <section class="transaction-group" aria-label="Other transaction">
-              <div class="transaction-group__buttons">
-                <button class="jamal-action-card" data-transaction-group="CASH WITHDRAWAL" data-transaction-category="CASH WITHDRAWAL" type="button"><span>💸 Cash Withdrawal</span></button>
+                <button class="jamal-action-card" data-transaction-group="CONTRA" data-transaction-category="WITHDRAWAL" type="button"><span>💸 Withdraw</span></button>
               </div>
             </section>
           </section>
