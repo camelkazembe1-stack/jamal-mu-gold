@@ -27,6 +27,9 @@ const browserLinker = `(() => {
       const db = firestoreSdk.getFirestore(app);
       const authSdk = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
       const auth = authSdk.getAuth(app);
+      // Firebase may restore a previous login after getAuth() returns.
+      // Wait for that first auth decision before checking or saving transactions.
+      const authStateReady = auth.authStateReady();
       const googleProvider = new authSdk.GoogleAuthProvider();
       authSdk.onAuthStateChanged(auth, (user) => {
         window.dispatchEvent(new CustomEvent('jamal:auth-state', { detail: { user } }));
@@ -44,7 +47,7 @@ const browserLinker = `(() => {
 
       const status = document.getElementById('system-status');
       if (status) status.textContent = 'JAMAL services connected.';
-      return { app, db, firestoreSdk, authSdk, auth, googleProvider, analytics, server: result };
+      return { app, db, firestoreSdk, authSdk, auth, authStateReady, googleProvider, analytics, server: result };
     })
     .catch((error) => {
       const status = document.getElementById('system-status');
@@ -55,6 +58,7 @@ const browserLinker = `(() => {
 
   async function requireSignedInServices() {
     const services = await ready;
+    await services.authStateReady;
     const user = services.auth.currentUser;
     if (!user) throw new Error('Please sign in with Google to manage transactions.');
     return { services, user };
@@ -70,16 +74,38 @@ const browserLinker = `(() => {
     if (!Array.isArray(records) || records.length === 0) {
       throw new Error('No transaction details were provided.');
     }
+    // Firestore write batches are limited to 500 writes. Keep a related
+    // multi-record transaction atomic rather than silently splitting it.
+    if (records.length > 500) {
+      throw new Error('A transaction batch cannot contain more than 500 records.');
+    }
+    const normalizedRecords = records.map((record, index) => {
+      if (!record || typeof record !== 'object' || Array.isArray(record)) {
+        throw new Error('Transaction ' + (index + 1) + ' has invalid details.');
+      }
+      const group = String(record.group || '').trim().toUpperCase();
+      const category = String(record.category || '').trim().toUpperCase();
+      const amount = Number(record.amount);
+      if (!['IN', 'OUT', 'CONTRA'].includes(group)) {
+        throw new Error('Transaction ' + (index + 1) + ' has an invalid group.');
+      }
+      if (!category) {
+        throw new Error('Transaction ' + (index + 1) + ' is missing its category.');
+      }
+      if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error('Transaction ' + (index + 1) + ' must have an amount greater than zero.');
+      }
+      return { ...record, group, category, amount };
+    });
     const { services, user } = await requireSignedInServices();
     const batch = services.firestoreSdk.writeBatch(services.db);
     const savedIds = [];
-    records.forEach((record) => {
+    normalizedRecords.forEach((record) => {
       const reference = services.firestoreSdk.doc(
         services.firestoreSdk.collection(services.db, 'transactions')
       );
       batch.set(reference, {
         ...record,
-        amount: Number(record.amount),
         businessId: BUSINESS_ID,
         ownerId: user.uid,
         createdAt: services.firestoreSdk.serverTimestamp()
@@ -161,10 +187,16 @@ const browserLinker = `(() => {
     updateBusinessTransaction,
     deleteBusinessTransactions,
     get currentUser() {
-      return ready.then((services) => services.auth.currentUser);
+      return ready.then(async (services) => {
+        await services.authStateReady;
+        return services.auth.currentUser;
+      });
     },
     get isAuthenticated() {
-      return ready.then((services) => Boolean(services.auth.currentUser));
+      return ready.then(async (services) => {
+        await services.authStateReady;
+        return Boolean(services.auth.currentUser);
+      });
     }
   });
 })();`;
