@@ -8,6 +8,7 @@
     { "src": "^/linker\\.js$", "dest": "/server/linker.js" },
     { "src": "^/server\\.js$", "dest": "/server/server.js" },
     { "src": "^/$", "dest": "/public/index.html" },
+    { "src": "^/sadjamal/8\\.html$", "dest": "/public/sadjamal/8.html" },
     { "src": "^/.*\\.html$", "status": 404 },
     { "src": "^/(.*)$", "dest": "/public/$1" }
   ]
