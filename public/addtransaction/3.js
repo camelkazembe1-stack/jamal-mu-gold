@@ -10,15 +10,31 @@
             <section class="transaction-group" aria-labelledby="transaction-in-title">
               <h2 id="transaction-in-title">IN</h2>
               <div class="transaction-group__buttons">
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="CAPITAL" type="button"><span>🏛️ Capital</span></button>
                 <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="SALES" type="button"><span>💰 Sales</span></button>
                 <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="COMMISSION RECEIVED" type="button"><span>🤝 Commission Received</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="DISCOUNT RECEIVED" type="button"><span>🏷️ Discount Received</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="RENT RECEIVED" type="button"><span>🏠 Rent Received</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="INTEREST RECEIVED" type="button"><span>📈 Interest Received</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="LOAN RECEIVED" type="button"><span>🏦 Loan Received</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="DEBTORS" type="button"><span>👥 Debtors</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="OTHER INCOME" type="button"><span>💵 Other Income</span></button>
               </div>
             </section>
             <section class="transaction-group" aria-labelledby="transaction-out-title">
               <h2 id="transaction-out-title">OUT</h2>
               <div class="transaction-group__buttons">
                 <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="PURCHASES" type="button"><span>🛒 Purchases</span></button>
-                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="RENT" type="button"><span>🏠 Rent</span></button>
+                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="RENT PAID" type="button"><span>🏠 Rent Paid</span></button>
+                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="COMMISSION PAID" type="button"><span>🤝 Commission Paid</span></button>
+                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="DISCOUNT ALLOWED" type="button"><span>🏷️ Discount Allowed</span></button>
+                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="SALARIES" type="button"><span>👔 Salaries</span></button>
+                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="WAGES" type="button"><span>🧰 Wages</span></button>
+                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="ELECTRICITY" type="button"><span>💡 Electricity</span></button>
+                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="INSURANCE" type="button"><span>🛡️ Insurance</span></button>
+                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="DRAWINGS" type="button"><span>💸 Drawings</span></button>
+                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="CREDITORS" type="button"><span>👥 Creditors</span></button>
+                <button class="jamal-action-card" data-transaction-group="OUT" data-transaction-category="OTHER EXPENSES" type="button"><span>💳 Other Expenses</span></button>
               </div>
             </section>
             <section class="transaction-group" aria-labelledby="transaction-contra-title">
