@@ -18,6 +18,26 @@ document.addEventListener('DOMContentLoaded', () => {
   const main = document.querySelector('main');
   if (!main) return;
   const homeMarkup = main.innerHTML;
+  const LAST_PAGE_KEY = 'jamal:last-page';
+
+  function rememberPage(page) {
+    try {
+      sessionStorage.setItem(LAST_PAGE_KEY, page);
+    } catch (error) {
+      // Page navigation must continue even when browser storage is unavailable.
+    }
+  }
+
+  function getRememberedPage() {
+    try {
+      const page = sessionStorage.getItem(LAST_PAGE_KEY);
+      return page === 'home' || Object.prototype.hasOwnProperty.call(pages, page)
+        ? page
+        : 'home';
+    } catch (error) {
+      return 'home';
+    }
+  }
 
   function setActiveSidebarPage(page) {
     document.querySelectorAll('.jamal-sidebar__item[data-section]').forEach((button) => {
@@ -40,6 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function showPage(page) {
     const rendererKey = pages[page];
     if (page === 'home') {
+      rememberPage(page);
       setActiveSidebarPage(page);
       main.innerHTML = homeMarkup;
       main.className = 'home jamal-app-content';
@@ -53,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    rememberPage(page);
     setActiveSidebarPage(page);
     main.className = 'jamal-app-content';
     renderer.render(main, showPage);
@@ -71,4 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const businessButton = document.getElementById('business-button');
   if (businessButton) businessButton.addEventListener('click', () => showPage('business'));
+
+  // Restore the last valid page in this tab after a browser refresh.
+  showPage(getRememberedPage());
 });
