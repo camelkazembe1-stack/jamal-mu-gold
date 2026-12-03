@@ -93,14 +93,19 @@
             credit.push(cashRow(amount, 0));
           } else if (group === 'OUT' && method === 'BANK') {
             credit.push(cashRow(0, amount));
-          } else if (group === 'CONTRA' || group === 'DEPOSIT') {
-            // Deposit: cash decreases and bank increases.
-            debit.push(cashRow(0, amount));
-            credit.push(cashRow(amount, 0));
-          } else if (group === 'CASH WITHDRAWAL') {
-            // Cash withdrawal: cash increases and bank decreases.
-            debit.push(cashRow(amount, 0));
-            credit.push(cashRow(0, amount));
+          } else if (group === 'CONTRA' || group === 'DEPOSIT' || group === 'CASH WITHDRAWAL') {
+            const category = String(record.category || '').trim().toUpperCase();
+            const isWithdrawal = group === 'CASH WITHDRAWAL' ||
+              category === 'WITHDRAWAL' || category === 'CASH WITHDRAWAL';
+            if (isWithdrawal) {
+              // Withdraw: cash increases and bank decreases.
+              debit.push(cashRow(amount, 0));
+              credit.push(cashRow(0, amount));
+            } else {
+              // Deposit: cash decreases and bank increases.
+              debit.push(cashRow(0, amount));
+              credit.push(cashRow(amount, 0));
+            }
           }
         });
 
