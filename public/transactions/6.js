@@ -26,9 +26,13 @@
 
       function renderBook(records) {
         // Cash Book is a cash ledger: exclude credit, bank, and every non-cash method.
-        const cashRecords = records.filter((record) =>
-          String(record.method || '').trim().toUpperCase() === 'CASH'
-        );
+        const cashRecords = records.filter((record) => {
+          const group = String(record.group || '').trim().toUpperCase();
+          const method = String(record.method || '').trim().toUpperCase();
+          // Contra transfers always affect the cash column.
+          return method === 'CASH' || group === 'CONTRA' ||
+            group === 'DEPOSIT' || group === 'CASH WITHDRAWAL';
+        });
         const datedRecords = cashRecords.map((record) => ({ ...record, cashBookDate: toDate(record.createdAt) }))
           .sort((a, b) => (dateKey(a.cashBookDate) - dateKey(b.cashBookDate)) ||
             ((a.cashBookDate && a.cashBookDate.getTime()) || 0) - ((b.cashBookDate && b.cashBookDate.getTime()) || 0));
@@ -51,7 +55,11 @@
             amount
           };
           if (group === 'IN') debit.push(row);
-          else if (group === 'OUT' || group === 'CONTRA' || group === 'CASH WITHDRAWAL') credit.push(row);
+          else if (group === 'CONTRA' || group === 'DEPOSIT') {
+            const category = String(record.category || '').trim().toUpperCase();
+            if (category === 'WITHDRAWAL' || category === 'CASH WITHDRAWAL') debit.push(row);
+            else credit.push(row);
+          } else if (group === 'OUT' || group === 'CASH WITHDRAWAL') credit.push(row);
         });
 
         const totalDebit = debit.reduce((sum, row) => sum + row.amount, 0);
