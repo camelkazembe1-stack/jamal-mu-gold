@@ -83,7 +83,7 @@
                 <button type="button" data-loan-cancel style="min-height:44px;padding:10px 18px;border:0;border-radius:9px;background:#64748b;color:#fff;font:inherit;font-weight:750;cursor:pointer;">Cancel</button>
               </div>
             </section>
-            <form data-loan-form hidden style="margin-top:16px;padding:18px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;">
+            <form data-loan-form hidden style="margin-top:16px;padding:18px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;">
               <h3 style="grid-column:1/-1;margin:0;">Loan details</h3>
               <label style="display:grid;gap:6px;font-weight:650;">Loan amount
                 <input name="loanAmount" type="number" readonly required style="min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;">
