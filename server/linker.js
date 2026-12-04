@@ -298,9 +298,10 @@ const browserLinker = `(() => {
     const snapshot = await sdk.getDocs(sdk.collection(services.db, USER_COLLECTION));
     const profileRows = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
 
-    // Estimate existing profile + transaction-record payloads. This is not
-    // Firebase's billed storage size and intentionally does not claim to
-    // include Firestore index/document overhead or unknown subcollections.
+    // Estimate the data currently used by JAMAL's transaction views. Records
+    // may exist in the user's nested collection or in the legacy top-level
+    // collection; merge by document ID so migrated copies are counted once.
+    // This is a payload estimate, not Firestore's billed storage measurement.
     const encoder = new TextEncoder();
     const estimateBytes = (value) => {
       try {
@@ -310,19 +311,47 @@ const browserLinker = `(() => {
       }
     };
     const usersWithUsage = await Promise.all(profileRows.map(async (profile) => {
-      let storageBytes = estimateBytes(profile);
+      const transactionRecords = new Map();
+      let storageEstimateIncomplete = false;
+
       try {
-        const transactionSnapshot = await sdk.getDocs(
+        const nestedSnapshot = await sdk.getDocs(
           sdk.collection(services.db, USER_COLLECTION, profile.id, 'transactions')
         );
-        transactionSnapshot.docs.forEach((record) => {
-          storageBytes += estimateBytes({ id: record.id, ...record.data() });
+        nestedSnapshot.docs.forEach((record) => {
+          transactionRecords.set(record.id, { id: record.id, ...record.data() });
         });
       } catch (error) {
-        console.warn('JAMAL could not estimate transaction storage for user ' + profile.id, error);
-        profile.storageEstimateIncomplete = true;
+        storageEstimateIncomplete = true;
+        console.warn('JAMAL could not read nested transaction storage for user ' + profile.id, error);
       }
-      return { ...profile, storageBytes };
+
+      try {
+        const legacySnapshot = await sdk.getDocs(sdk.query(
+          sdk.collection(services.db, 'transactions'),
+          sdk.where('ownerId', '==', profile.id)
+        ));
+        legacySnapshot.docs.forEach((record) => {
+          if (!transactionRecords.has(record.id)) {
+            transactionRecords.set(record.id, { id: record.id, ...record.data() });
+          }
+        });
+      } catch (error) {
+        storageEstimateIncomplete = true;
+        console.warn('JAMAL could not read legacy transaction storage for user ' + profile.id, error);
+      }
+
+      let storageBytes = estimateBytes(profile);
+      transactionRecords.forEach((record) => {
+        storageBytes += estimateBytes(record);
+      });
+
+      return {
+        ...profile,
+        storageBytes,
+        storageRecordCount: transactionRecords.size,
+        storageEstimateIncomplete
+      };
     }));
 
     return usersWithUsage.sort((a, b) => String(a.email || '').localeCompare(String(b.email || '')));
@@ -408,6 +437,6 @@ const browserLinker = `(() => {
 module.exports = function jamalLinker(_req, res) {
   res.statusCode = 200;
   res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=86400');
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
   res.end(browserLinker);
 };

@@ -112,7 +112,10 @@
           return '<tr><td>' + (index + 1) + '</td><td>' + escapeHtml(name) +
             '</td><td>' + escapeHtml(email) + '</td><td>' + escapeHtml(getLastLogin(item)) +
             '</td><td title="Estimated profile and transaction data; not exact Firebase billed storage">' +
-            escapeHtml(formatBytes(item.storageBytes)) + (item.storageEstimateIncomplete ? ' (partial)' : '') +
+            (Number.isFinite(Number(item.storageBytes)) && Number(item.storageBytes) > 0
+              ? escapeHtml(formatBytes(item.storageBytes))
+              : item.storageEstimateIncomplete ? 'Unavailable' : '—') +
+            (item.storageEstimateIncomplete ? ' (partial)' : '') +
             '</td></tr>';
         }).join('');
 
