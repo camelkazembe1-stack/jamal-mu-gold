@@ -27,6 +27,19 @@
     return date && !Number.isNaN(date.getTime()) ? date.toLocaleString() : '—';
   }
 
+  function formatBytes(value) {
+    const bytes = Math.max(0, Number(value) || 0);
+    if (bytes < 1024) return bytes + ' B';
+    const units = ['KB', 'MB', 'GB', 'TB'];
+    let size = bytes / 1024;
+    let unit = 0;
+    while (size >= 1024 && unit < units.length - 1) {
+      size /= 1024;
+      unit += 1;
+    }
+    return size.toFixed(size >= 10 ? 1 : 2) + ' ' + units[unit];
+  }
+
   function ensureJamalLinker() {
     if (window.JAMAL) return Promise.resolve(window.JAMAL);
     if (linkerLoadPromise) return linkerLoadPromise;
@@ -57,14 +70,14 @@
     if (!root) return;
     root.innerHTML = `<section class="jamal-admin-users">
       <h1>🛡️ Admin — JAMAL Users</h1>
-      <p class="jamal-admin-users__hint">User profiles and Google accounts recorded in the <code>user</code> collection.</p>
+      <p class="jamal-admin-users__hint">User profiles and Google accounts recorded in the <code>user</code> collection. Space Used is an estimate of the profile and saved transaction data; Firestore document/index overhead and other unlisted subcollections are not included.</p>
       <div class="jamal-admin-users__toolbar">
         <button type="button" class="jamal-admin-users__refresh">↻ Refresh</button>
         <span class="jamal-admin-users__count" aria-live="polite"></span>
       </div>
       <div class="jamal-admin-users__status" role="status" aria-live="polite">Connecting to JAMAL services…</div>
       <div class="jamal-admin-users__table-wrap" hidden>
-        <table><thead><tr><th>#</th><th>User name</th><th>Google email</th><th>Last login</th></tr></thead><tbody></tbody></table>
+        <table><thead><tr><th>#</th><th>User name</th><th>Google email</th><th>Last login</th><th>Space Used</th></tr></thead><tbody></tbody></table>
       </div>
     </section>`;
 
@@ -97,7 +110,10 @@
           const email = item.email || '—';
           const name = item.displayName || email;
           return '<tr><td>' + (index + 1) + '</td><td>' + escapeHtml(name) +
-            '</td><td>' + escapeHtml(email) + '</td><td>' + escapeHtml(getLastLogin(item)) + '</td></tr>';
+            '</td><td>' + escapeHtml(email) + '</td><td>' + escapeHtml(getLastLogin(item)) +
+            '</td><td title="Estimated profile and transaction data; not exact Firebase billed storage">' +
+            escapeHtml(formatBytes(item.storageBytes)) + (item.storageEstimateIncomplete ? ' (partial)' : '') +
+            '</td></tr>';
         }).join('');
 
         count.textContent = users.length + (users.length === 1 ? ' user' : ' users');
