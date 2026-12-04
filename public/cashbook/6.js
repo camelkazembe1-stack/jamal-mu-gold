@@ -226,7 +226,14 @@
             pageNumber += 1;
           }
 
-          pdf.save('Sales-Journal.pdf');
+          const activeType = main.querySelector('[data-book-type].is-active')?.dataset.bookType || 'single';
+          const cashBookFileNames = {
+            single: 'Cash-Book',
+            double: 'Double-Cash-Book',
+            petty: 'Petty-Cash-Book',
+            triple: 'Triple-Cash-Book'
+          };
+          pdf.save((cashBookFileNames[activeType] || 'Cash-Book') + '.pdf');
         } catch (error) {
           console.error('Cash Book PDF export failed:', error);
           window.alert('Could not export the Cash Book PDF. Please try again.');
