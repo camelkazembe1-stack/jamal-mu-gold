@@ -9,11 +9,18 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'view-files', label: 'View Files', icon: '📁' },
     { id: 'all-transactions', label: 'All Transactions', icon: '📋' },
     { id: 'cash-book', label: 'Cash Book', icon: '📖' },
-    { id: 'sales-journal', label: 'Sales Journal', icon: '📒' },
-    { id: 'sales-return-journal', label: 'Sales Return Journal', icon: '↩️' },
-    { id: 'purchases-journal', label: 'Purchases Journal', icon: '🛒' },
-    { id: 'purchases-return-journal', label: 'Purchases Return Journal', icon: '↪️' },
-    { id: 'general-journal', label: 'General Journal', icon: '📚' },
+    {
+      id: 'journal-menu',
+      label: 'Journal',
+      icon: '📚',
+      children: [
+        { id: 'sales-journal', label: 'Sales Journal', icon: '📒' },
+        { id: 'sales-return-journal', label: 'Sales Return Journal', icon: '↩️' },
+        { id: 'purchases-journal', label: 'Purchases Journal', icon: '🛒' },
+        { id: 'purchases-return-journal', label: 'Purchases Return Journal', icon: '↪️' },
+        { id: 'general-journal', label: 'General Journal', icon: '📚' }
+      ]
+    },
   ];
   if (window.JAMAL_SIDEBAR && typeof window.JAMAL_SIDEBAR.mount === 'function') {
     window.JAMAL_SIDEBAR.mount({ items: navigationItems });
