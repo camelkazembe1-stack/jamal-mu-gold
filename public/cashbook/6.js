@@ -142,9 +142,6 @@
     render(main) {
       main.innerHTML = `
         <section class="cash-book-shell" aria-label="Cash Book">
-          <div class="cash-book-toolbar">
-            <button type="button" class="cash-book-export" data-export-cash-book>⬇ Download PDF</button>
-          </div>
           <nav class="cash-book-tabs" aria-label="Cash Book type">
             <button type="button" class="cash-book-tab is-active" data-book-type="single" aria-pressed="true">Single Column</button>
             <button type="button" class="cash-book-tab" data-book-type="double" aria-pressed="false">Double Column</button>
@@ -176,65 +173,6 @@
       }
       tabs.forEach((tab) => tab.addEventListener('click', () => select(tab.dataset.bookType)));
 
-      const exportButton = main.querySelector('[data-export-cash-book]');
-      exportButton.addEventListener('click', async () => {
-        const originalLabel = exportButton.textContent;
-        const target = panel.querySelector(
-          '.cash-book-page, .double-cash-book-page, .petty-cash-page, .triple-cash-book-page'
-        );
-        if (!target) {
-          window.alert('The Cash Book view is not ready to export.');
-          return;
-        }
-        if (typeof window.html2canvas !== 'function' || !window.jspdf || !window.jspdf.jsPDF) {
-          window.alert('PDF export is unavailable. Please check your internet connection and try again.');
-          return;
-        }
-
-        exportButton.disabled = true;
-        exportButton.textContent = 'Preparing PDF…';
-        try {
-          const canvas = await window.html2canvas(target, {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: '#ffffff',
-            scrollX: 0,
-            scrollY: 0,
-            windowWidth: Math.max(target.scrollWidth, target.clientWidth)
-          });
-          const orientation = canvas.width > canvas.height ? 'landscape' : 'portrait';
-          const pdf = new window.jspdf.jsPDF({ orientation, unit: 'mm', format: 'a4' });
-          const pageWidth = pdf.internal.pageSize.getWidth();
-          const pageHeight = pdf.internal.pageSize.getHeight();
-          const sourcePageHeight = Math.floor(pageHeight * canvas.width / pageWidth);
-          let sourceY = 0;
-          let pageNumber = 0;
-
-          while (sourceY < canvas.height) {
-            const sliceHeight = Math.min(sourcePageHeight, canvas.height - sourceY);
-            const pageCanvas = document.createElement('canvas');
-            pageCanvas.width = canvas.width;
-            pageCanvas.height = sliceHeight;
-            pageCanvas.getContext('2d').drawImage(
-              canvas, 0, sourceY, canvas.width, sliceHeight,
-              0, 0, canvas.width, sliceHeight
-            );
-            if (pageNumber > 0) pdf.addPage();
-            const renderedHeight = sliceHeight * pageWidth / canvas.width;
-            pdf.addImage(pageCanvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, pageWidth, renderedHeight);
-            sourceY += sliceHeight;
-            pageNumber += 1;
-          }
-
-          pdf.save('Sales-Journal.pdf');
-        } catch (error) {
-          console.error('Cash Book PDF export failed:', error);
-          window.alert('Could not export the Cash Book PDF. Please try again.');
-        } finally {
-          exportButton.disabled = false;
-          exportButton.textContent = originalLabel;
-        }
-      });
 
       select('single');
     }
