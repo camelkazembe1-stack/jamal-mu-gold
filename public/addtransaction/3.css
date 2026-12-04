@@ -404,3 +404,14 @@
   border-color: #3977e8;
   background: #dbeafe;
 }
+
+
+/* OUT buttons use a rotating palette so adjacent categories are visually distinct. */
+.transaction-group[aria-labelledby="transaction-out-title"] .transaction-group__buttons > .jamal-action-card:nth-child(8n + 1) { background: linear-gradient(145deg, #15803d, #166534); }
+.transaction-group[aria-labelledby="transaction-out-title"] .transaction-group__buttons > .jamal-action-card:nth-child(8n + 2) { background: linear-gradient(145deg, #2563eb, #1d4ed8); }
+.transaction-group[aria-labelledby="transaction-out-title"] .transaction-group__buttons > .jamal-action-card:nth-child(8n + 3) { background: linear-gradient(145deg, #ea580c, #c2410c); }
+.transaction-group[aria-labelledby="transaction-out-title"] .transaction-group__buttons > .jamal-action-card:nth-child(8n + 4) { background: linear-gradient(145deg, #0891b2, #0e7490); }
+.transaction-group[aria-labelledby="transaction-out-title"] .transaction-group__buttons > .jamal-action-card:nth-child(8n + 5) { background: linear-gradient(145deg, #7e22ce, #6b21a8); }
+.transaction-group[aria-labelledby="transaction-out-title"] .transaction-group__buttons > .jamal-action-card:nth-child(8n + 6) { background: linear-gradient(145deg, #be123c, #9f1239); }
+.transaction-group[aria-labelledby="transaction-out-title"] .transaction-group__buttons > .jamal-action-card:nth-child(8n + 7) { background: linear-gradient(145deg, #0f766e, #115e59); }
+.transaction-group[aria-labelledby="transaction-out-title"] .transaction-group__buttons > .jamal-action-card:nth-child(8n) { background: linear-gradient(145deg, #a16207, #854d0e); }

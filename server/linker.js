@@ -48,17 +48,9 @@ const browserLinker = `(() => {
         }
       });
 
-      let analytics = null;
-      try {
-        const analyticsSdk = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-analytics.js');
-        if (analyticsSdk.isSupported && await analyticsSdk.isSupported()) analytics = analyticsSdk.getAnalytics(app);
-      } catch (error) {
-        console.warn('JAMAL analytics is unavailable in this browser.', error);
-      }
-
       const status = document.getElementById('system-status');
       if (status) status.textContent = 'JAMAL services connected.';
-      return { app, db, firestoreSdk, authSdk, auth, authStateReady, googleProvider, analytics, server: result };
+      return { app, db, firestoreSdk, authSdk, auth, authStateReady, googleProvider, server: result };
     })
     .catch((error) => {
       const status = document.getElementById('system-status');
