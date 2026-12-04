@@ -177,32 +177,63 @@
       tabs.forEach((tab) => tab.addEventListener('click', () => select(tab.dataset.bookType)));
 
       const exportButton = main.querySelector('[data-export-cash-book]');
-      exportButton.addEventListener('click', () => {
-        const target = panel.querySelector('.cash-book-page, .double-cash-book-page, .petty-cash-page, .triple-cash-book-page');
+      exportButton.addEventListener('click', async () => {
+        const originalLabel = exportButton.textContent;
+        const target = panel.querySelector(
+          '.cash-book-page, .double-cash-book-page, .petty-cash-page, .triple-cash-book-page'
+        );
         if (!target) {
-          window.alert('The selected Cash Book view is not ready to export.');
+          window.alert('The Cash Book view is not ready to export.');
           return;
         }
-        const activeType = main.querySelector('[data-book-type].is-active')?.dataset.bookType || 'single';
-        const names = { single: 'Cash-Book', double: 'Double-Cash-Book', petty: 'Petty-Cash-Book', triple: 'Triple-Cash-Book' };
-        const printWindow = window.open('', '_blank');
-        if (!printWindow) {
-          window.alert('Allow pop-ups for JAMAL to export this page as PDF.');
+        if (typeof window.html2canvas !== 'function' || !window.jspdf || !window.jspdf.jsPDF) {
+          window.alert('PDF export is unavailable. Please check your internet connection and try again.');
           return;
         }
-        const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style')).map((node) => node.outerHTML).join('');
-        const page = target.cloneNode(true);
-        const html = '<!doctype html><html><head><meta charset="utf-8"><title>' + names[activeType] +
-          '</title><meta name="viewport" content="width=device-width, initial-scale=1">' + styles +
-          '<style>@page{size:A4 landscape;margin:10mm}html,body{background:#fff!important;color:#111!important;margin:0!important;padding:0!important}body{font-family:Arial,sans-serif}*{box-sizing:border-box}table{width:100%!important;border-collapse:collapse!important}th,td{break-inside:avoid;overflow-wrap:anywhere}section,div{max-width:100%!important;overflow:visible!important;max-height:none!important}button{display:none!important}@media print{thead{display:table-header-group}tfoot{display:table-footer-group}tr{break-inside:avoid}}</style></head><body>' +
-          page.outerHTML + '</body></html>';
-        printWindow.document.open();
-        printWindow.document.write(html);
-        printWindow.document.close();
-        printWindow.addEventListener('load', () => {
-          printWindow.setTimeout(() => { printWindow.focus(); printWindow.print(); }, 700);
-        }, { once: true });
-        printWindow.addEventListener('afterprint', () => printWindow.close(), { once: true });
+
+        exportButton.disabled = true;
+        exportButton.textContent = 'Preparing PDF…';
+        try {
+          const canvas = await window.html2canvas(target, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: Math.max(target.scrollWidth, target.clientWidth)
+          });
+          const orientation = canvas.width > canvas.height ? 'landscape' : 'portrait';
+          const pdf = new window.jspdf.jsPDF({ orientation, unit: 'mm', format: 'a4' });
+          const pageWidth = pdf.internal.pageSize.getWidth();
+          const pageHeight = pdf.internal.pageSize.getHeight();
+          const sourcePageHeight = Math.floor(pageHeight * canvas.width / pageWidth);
+          let sourceY = 0;
+          let pageNumber = 0;
+
+          while (sourceY < canvas.height) {
+            const sliceHeight = Math.min(sourcePageHeight, canvas.height - sourceY);
+            const pageCanvas = document.createElement('canvas');
+            pageCanvas.width = canvas.width;
+            pageCanvas.height = sliceHeight;
+            pageCanvas.getContext('2d').drawImage(
+              canvas, 0, sourceY, canvas.width, sliceHeight,
+              0, 0, canvas.width, sliceHeight
+            );
+            if (pageNumber > 0) pdf.addPage();
+            const renderedHeight = sliceHeight * pageWidth / canvas.width;
+            pdf.addImage(pageCanvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, pageWidth, renderedHeight);
+            sourceY += sliceHeight;
+            pageNumber += 1;
+          }
+
+          pdf.save('Sales-Journal.pdf');
+        } catch (error) {
+          console.error('Cash Book PDF export failed:', error);
+          window.alert('Could not export the Cash Book PDF. Please try again.');
+        } finally {
+          exportButton.disabled = false;
+          exportButton.textContent = originalLabel;
+        }
       });
 
       select('single');
