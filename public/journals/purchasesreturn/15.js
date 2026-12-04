@@ -1,1 +1,0 @@
-'use strict';window.JAMAL_JOURNAL_TYPES=window.JAMAL_JOURNAL_TYPES||{};window.JAMAL_JOURNAL_TYPES.purchasesreturn={group:'IN',category:'PURCHASE RETURN'};

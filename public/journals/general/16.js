@@ -1,1 +1,0 @@
-'use strict';window.JAMAL_JOURNAL_TYPES=window.JAMAL_JOURNAL_TYPES||{};window.JAMAL_JOURNAL_TYPES.general={group:'ALL',category:'ALL EXCEPT FOUR CREDIT JOURNALS'};

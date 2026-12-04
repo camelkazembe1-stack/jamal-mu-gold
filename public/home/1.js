@@ -9,7 +9,11 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'view-files', label: 'View Files', icon: '📁' },
     { id: 'all-transactions', label: 'All Transactions', icon: '📋' },
     { id: 'cash-book', label: 'Cash Book', icon: '📖' },
-    { id: 'journals', label: 'Journals', icon: '📚' },
+    { id: 'sales-journal', label: 'Sales Journal', icon: '📒' },
+    { id: 'sales-return-journal', label: 'Sales Return Journal', icon: '↩️' },
+    { id: 'purchases-journal', label: 'Purchases Journal', icon: '🛒' },
+    { id: 'purchases-return-journal', label: 'Purchases Return Journal', icon: '↪️' },
+    { id: 'general-journal', label: 'General Journal', icon: '📚' },
   ];
   if (window.JAMAL_SIDEBAR && typeof window.JAMAL_SIDEBAR.mount === 'function') {
     window.JAMAL_SIDEBAR.mount({ items: navigationItems });
@@ -54,7 +58,11 @@ document.addEventListener('DOMContentLoaded', () => {
     'view-files': 'viewFiles',
     'all-transactions': 'allTransactions',
     'cash-book': 'cashBook',
-    journals: 'journals',
+    'sales-journal': 'journal-sales',
+    'sales-return-journal': 'journal-salesreturn',
+    'purchases-journal': 'journal-purchases',
+    'purchases-return-journal': 'journal-purchasesreturn',
+    'general-journal': 'journal-general',
     'admin-users': 'adminUsers'
   };
 
