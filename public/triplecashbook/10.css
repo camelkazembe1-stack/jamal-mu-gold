@@ -1,0 +1,178 @@
+/* Keep the complete double-column book inside the available workspace. */
+.triple-cash-book-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 12px;
+  overflow: hidden;
+  color: #172033;
+}
+
+.triple-cash-book-heading {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin: 0 0 10px;
+}
+
+.triple-cash-book-heading h1 {
+  margin: 0;
+  font-size: clamp(1rem, 2vw, 1.45rem);
+}
+
+.triple-cash-book-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: .85rem;
+}
+
+.triple-cash-book-table-wrap {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #dbe3ee;
+  border-radius: 10px;
+  background: #fff;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
+}
+
+.triple-cash-book-table {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+}
+
+.triple-cash-book-table th,
+.triple-cash-book-table td {
+  width: 8%;
+  min-width: 0;
+  padding: clamp(3px, .45vw, 8px);
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+  font-size: clamp(.52rem, .72vw, .82rem);
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.triple-cash-book-table th:nth-child(2),
+.triple-cash-book-table td:nth-child(2),
+.triple-cash-book-table th:nth-child(7),
+.triple-cash-book-table td:nth-child(7) {
+  width: 13%;
+}
+
+.triple-cash-book-table th:nth-child(3),
+.triple-cash-book-table td:nth-child(3),
+.triple-cash-book-table th:nth-child(8),
+.triple-cash-book-table td:nth-child(8) {
+  width: 5%;
+}
+
+.triple-cash-book-table th:nth-child(4),
+.triple-cash-book-table td:nth-child(4),
+.triple-cash-book-table th:nth-child(5),
+.triple-cash-book-table td:nth-child(5),
+.triple-cash-book-table th:nth-child(9),
+.triple-cash-book-table td:nth-child(9),
+.triple-cash-book-table th:nth-child(10),
+.triple-cash-book-table td:nth-child(10) {
+  width: 11.5%;
+}
+
+.triple-cash-book-table thead th {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: clamp(.5rem, .7vw, .8rem);
+  text-align: center;
+}
+
+.triple-cash-book-table thead tr:first-child th {
+  top: 0;
+  height: 36px;
+}
+
+.triple-cash-book-table thead tr:nth-child(2) th {
+  top: 36px;
+  height: 38px;
+}
+
+.triple-cash-book-table .triple-side-heading {
+  font-size: clamp(.62rem, .9vw, .95rem);
+  letter-spacing: .02em;
+}
+
+.triple-cash-book-table .triple-dr { background: #e0f2fe; color: #075985; }
+.triple-cash-book-table .triple-cr { background: #ffedd5; color: #9a3412; }
+.triple-folio { text-align: center; }
+.triple-money {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.triple-total td { border-top: 2px solid #334155; background: #f8fafc; }
+.triple-balance td { background: #f8fafc; }
+.triple-empty { padding: 28px !important; color: #64748b; text-align: center; }
+
+@media (max-width: 767px) {
+  .triple-cash-book-page {
+    height: 100%;
+    padding: 58px 4px 6px;
+  }
+
+  .triple-cash-book-heading {
+    gap: 4px 8px;
+    margin-bottom: 6px;
+  }
+
+  .triple-cash-book-heading h1 {
+    font-size: .95rem;
+  }
+
+  .triple-cash-book-heading p {
+    font-size: .7rem;
+  }
+
+  .triple-cash-book-table th,
+  .triple-cash-book-table td {
+    padding: 3px 2px;
+    font-size: clamp(.43rem, 1.65vw, .65rem);
+    line-height: 1.15;
+  }
+
+  .triple-cash-book-table thead tr:first-child th {
+    height: 32px;
+  }
+
+  .triple-cash-book-table thead tr:nth-child(2) th {
+    top: 32px;
+    height: 34px;
+  }
+}
+
+.triple-cash-book-table th:nth-child(2),.triple-cash-book-table td:nth-child(2),.triple-cash-book-table th:nth-child(8),.triple-cash-book-table td:nth-child(8){width:11%}
+.triple-cash-book-table th:nth-child(3),.triple-cash-book-table td:nth-child(3),.triple-cash-book-table th:nth-child(9),.triple-cash-book-table td:nth-child(9){width:4%}
+.triple-cash-book-table th:nth-child(4),.triple-cash-book-table td:nth-child(4),.triple-cash-book-table th:nth-child(5),.triple-cash-book-table td:nth-child(5),.triple-cash-book-table th:nth-child(6),.triple-cash-book-table td:nth-child(6),.triple-cash-book-table th:nth-child(10),.triple-cash-book-table td:nth-child(10),.triple-cash-book-table th:nth-child(11),.triple-cash-book-table td:nth-child(11),.triple-cash-book-table th:nth-child(12),.triple-cash-book-table td:nth-child(12){width:9%}
+.triple-cash-book-table .triple-dr{background:#e0f2fe;color:#075985}.triple-cash-book-table .triple-cr{background:#ffedd5;color:#9a3412}
+.triple-folio{text-align:center}.triple-money{text-align:right;font-variant-numeric:tabular-nums}.triple-total td{border-top:2px solid #334155;background:#f8fafc}.triple-balance td{background:#f8fafc}.triple-empty{padding:28px!important;color:#64748b;text-align:center}
