@@ -296,8 +296,36 @@ const browserLinker = `(() => {
       console.warn('JAMAL legacy user profile migration will retry later:', error);
     }
     const snapshot = await sdk.getDocs(sdk.collection(services.db, USER_COLLECTION));
-    return snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))
-      .sort((a, b) => String(a.email || '').localeCompare(String(b.email || '')));
+    const profileRows = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+
+    // Estimate existing profile + transaction-record payloads. This is not
+    // Firebase's billed storage size and intentionally does not claim to
+    // include Firestore index/document overhead or unknown subcollections.
+    const encoder = new TextEncoder();
+    const estimateBytes = (value) => {
+      try {
+        return encoder.encode(JSON.stringify(value) || '').length;
+      } catch (_error) {
+        return 0;
+      }
+    };
+    const usersWithUsage = await Promise.all(profileRows.map(async (profile) => {
+      let storageBytes = estimateBytes(profile);
+      try {
+        const transactionSnapshot = await sdk.getDocs(
+          sdk.collection(services.db, USER_COLLECTION, profile.id, 'transactions')
+        );
+        transactionSnapshot.docs.forEach((record) => {
+          storageBytes += estimateBytes({ id: record.id, ...record.data() });
+        });
+      } catch (error) {
+        console.warn('JAMAL could not estimate transaction storage for user ' + profile.id, error);
+        profile.storageEstimateIncomplete = true;
+      }
+      return { ...profile, storageBytes };
+    }));
+
+    return usersWithUsage.sort((a, b) => String(a.email || '').localeCompare(String(b.email || '')));
   }
 
   async function updateBusinessTransaction(id, changes) {
