@@ -1,5 +1,7 @@
 'use strict';
 
+// Consolidated Admin Users page: this file is the single source for the admin-users route.
+
 (() => {
   const ADMIN_EMAIL = 'camelkazembe1@gmail.com';
   let linkerLoadPromise = null;
