@@ -2,7 +2,7 @@
 
 (() => {
   window.JAMAL_PAGES = window.JAMAL_PAGES || {};
-  window.JAMAL_PAGES.cashBook = {
+  window.JAMAL_PAGES.cashBookSingle = {
     render(main) {
       main.innerHTML = "<section class=\"cash-book-page\" aria-label=\"Cash Book\">\n  <div class=\"cash-book-heading\">\n    <h1>Cash Book</h1>\n    <p class=\"cash-book-status\" data-cash-book-status role=\"status\" aria-live=\"polite\"></p>\n  </div>\n  <div class=\"cash-book-table-wrap\">\n    <table class=\"cash-book-table\">\n      <thead>\n        <tr>\n          <th colspan=\"4\" class=\"cash-book-side-heading cash-book-dr-heading\">DR — MONEY IN</th>\n          <th colspan=\"4\" class=\"cash-book-side-heading cash-book-cr-heading\">CR — MONEY OUT</th>\n        </tr>\n        <tr>\n          <th>Date</th><th>Details</th><th>Folio</th><th>Amount</th>\n          <th>Date</th><th>Details</th><th>Folio</th><th>Amount</th>\n        </tr>\n      </thead>\n      <tbody data-cash-book-body>\n        <tr><td colspan=\"8\" class=\"cash-book-empty\">No transactions yet.</td></tr>\n      </tbody>\n      <tfoot data-cash-book-foot></tfoot>\n    </table>\n  </div>\n</section>";
 
@@ -137,4 +137,41 @@
       load();
     }
   };
+
+  window.JAMAL_PAGES.cashBook = {
+    render(main) {
+      main.innerHTML = `
+        <section class="cash-book-shell" aria-label="Cash Book">
+          <nav class="cash-book-tabs" aria-label="Cash Book type">
+            <button type="button" class="cash-book-tab is-active" data-book-type="single" aria-pressed="true">Single Column</button>
+            <button type="button" class="cash-book-tab" data-book-type="double" aria-pressed="false">Double Column</button>
+            <button type="button" class="cash-book-tab" data-book-type="petty" aria-pressed="false">Petty Cash Book</button>
+          </nav>
+          <div class="cash-book-view" data-cash-book-view></div>
+        </section>`;
+      const panel = main.querySelector('[data-cash-book-view]');
+      const tabs = Array.from(main.querySelectorAll('[data-book-type]'));
+      const renderers = {
+        single: window.JAMAL_PAGES.cashBookSingle,
+        double: window.JAMAL_PAGES.doubleCashBook,
+        petty: window.JAMAL_PAGES.pettyCashBook
+      };
+      function select(type) {
+        tabs.forEach((tab) => {
+          const active = tab.dataset.bookType === type;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-pressed', String(active));
+        });
+        const renderer = renderers[type];
+        if (!renderer || typeof renderer.render !== 'function') {
+          panel.innerHTML = '<p class="cash-book-inline-error" role="alert">This Cash Book view is not available.</p>';
+          return;
+        }
+        renderer.render(panel);
+      }
+      tabs.forEach((tab) => tab.addEventListener('click', () => select(tab.dataset.bookType)));
+      select('single');
+    }
+  };
+
 })();

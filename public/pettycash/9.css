@@ -1,0 +1,13 @@
+.petty-cash-page{width:min(100% - 32px,1500px);margin:0 auto;padding:12px 0 32px;color:#172033}
+.petty-cash-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:12px}
+.petty-cash-heading h1{margin:0;font-size:clamp(1.2rem,2.5vw,1.6rem)}
+.petty-cash-heading p{margin:0;color:#64748b;font-size:.88rem}
+.petty-cash-table-wrap{width:100%;overflow-x:auto;border:1px solid #dbe3ee;border-radius:10px;background:#fff}
+.petty-cash-table{width:100%;min-width:760px;border-collapse:collapse;text-align:left}
+.petty-cash-table th,.petty-cash-table td{padding:9px 11px;border:1px solid #e2e8f0;vertical-align:middle}
+.petty-cash-table thead th{background:#f1f5f9;color:#334155;font-size:.84rem;white-space:nowrap}
+.petty-cash-folio{text-align:center}
+.petty-cash-money{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.petty-cash-table tfoot td{border-top:2px solid #334155;background:#f8fafc}
+.petty-cash-empty{padding:26px!important;color:#64748b;text-align:center}
+@media(max-width:767px){.petty-cash-page{width:min(100% - 20px,1500px);padding-top:8px}}

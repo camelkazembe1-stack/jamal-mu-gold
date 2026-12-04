@@ -22,3 +22,15 @@
 @media (max-width: 767px) {
   .cash-book-page { width: min(100% - 20px, 1500px); padding-top: 68px; }
 }
+
+
+/* One Cash Book entry contains all three ledger views. */
+.cash-book-shell { width: 100%; min-width: 0; }
+.cash-book-tabs { display:flex; flex-wrap:nowrap; gap:8px; width:100%; margin:0 0 12px; padding:0 0 8px; overflow-x:auto; border-bottom:1px solid #dbe3ee; scrollbar-width:thin; }
+.cash-book-tab { flex:0 0 auto; min-height:40px; padding:8px 16px; border:1px solid #d5deea; border-radius:8px; background:#fff; color:#334155; font:inherit; font-weight:650; cursor:pointer; }
+.cash-book-tab:hover { background:#eff6ff; border-color:#93c5fd; }
+.cash-book-tab.is-active { border-color:#1d4ed8; background:#1d4ed8; color:#fff; }
+.cash-book-tab:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+.cash-book-view { min-width:0; }
+.cash-book-inline-error { margin:12px 0; padding:12px; border-radius:8px; background:#fff1f2; color:#9f1239; }
+@media(max-width:767px) { .cash-book-tabs { gap:6px; } .cash-book-tab { min-height:38px; padding:7px 12px; font-size:.82rem; } }
