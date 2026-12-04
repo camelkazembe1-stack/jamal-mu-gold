@@ -70,7 +70,6 @@
     if (!root) return;
     root.innerHTML = `<section class="jamal-admin-users">
       <h1>🛡️ Admin — JAMAL Users</h1>
-      <p class="jamal-admin-users__hint">User profiles and Google accounts recorded in the <code>user</code> collection. Space Used is an estimate of the profile and saved transaction data; Firestore document/index overhead and other unlisted subcollections are not included.</p>
       <div class="jamal-admin-users__toolbar">
         <button type="button" class="jamal-admin-users__refresh">↻ Refresh</button>
         <span class="jamal-admin-users__count" aria-live="polite"></span>
