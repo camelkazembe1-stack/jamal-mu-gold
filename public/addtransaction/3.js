@@ -37,6 +37,7 @@
           </section>
           <section class="transaction-workflow" hidden aria-live="polite">
             <h2 class="transaction-step-title"></h2>
+            <p class="transaction-feedback" role="status" aria-live="polite"></p>
             <section class="transaction-debtor-picker" data-debtor-picker hidden>
               <p class="transaction-instruction" data-debtor-status>Searching debtors...</p>
               <div class="transaction-debtor-list" data-debtor-list></div>
