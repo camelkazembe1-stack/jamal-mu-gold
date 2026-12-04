@@ -415,3 +415,24 @@
 .transaction-group[aria-labelledby="transaction-out-title"] .transaction-group__buttons > .jamal-action-card:nth-child(8n + 6) { background: linear-gradient(145deg, #be123c, #9f1239); }
 .transaction-group[aria-labelledby="transaction-out-title"] .transaction-group__buttons > .jamal-action-card:nth-child(8n + 7) { background: linear-gradient(145deg, #0f766e, #115e59); }
 .transaction-group[aria-labelledby="transaction-out-title"] .transaction-group__buttons > .jamal-action-card:nth-child(8n) { background: linear-gradient(145deg, #a16207, #854d0e); }
+
+/* Every IN category uses its own colour so no row or column repeats a colour. */
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(1) { background: linear-gradient(145deg, #15803d, #166534); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(2) { background: linear-gradient(145deg, #2563eb, #1d4ed8); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(3) { background: linear-gradient(145deg, #ea580c, #c2410c); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(4) { background: linear-gradient(145deg, #0891b2, #0e7490); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(5) { background: linear-gradient(145deg, #7e22ce, #6b21a8); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(6) { background: linear-gradient(145deg, #be123c, #9f1239); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(7) { background: linear-gradient(145deg, #0f766e, #115e59); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(8) { background: linear-gradient(145deg, #a16207, #854d0e); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(9) { background: linear-gradient(145deg, #4f46e5, #3730a3); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(10) { background: linear-gradient(145deg, #c026d3, #a21caf); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(11) { background: linear-gradient(145deg, #65a30d, #4d7c0f); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(12) { background: linear-gradient(145deg, #0369a1, #075985); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(13) { background: linear-gradient(145deg, #b91c1c, #991b1b); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(14) { background: linear-gradient(145deg, #0d9488, #115e59); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(15) { background: linear-gradient(145deg, #9333ea, #7e22ce); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(16) { background: linear-gradient(145deg, #475569, #334155); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(17) { background: linear-gradient(145deg, #a21caf, #86198f); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(18) { background: linear-gradient(145deg, #ca8a04, #a16207); }
+.transaction-group[aria-labelledby="transaction-in-title"] .transaction-group__buttons > .jamal-action-card:nth-child(19) { background: linear-gradient(145deg, #1e40af, #1e3a8a); }
