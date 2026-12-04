@@ -108,98 +108,45 @@ document.addEventListener('DOMContentLoaded', () => {
     'general-journal': 'General-Journal'
   };
 
+  function openPagePdf(target, fileName) {
+    if (!target) return;
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      window.alert('Allow pop-ups for JAMAL to export this page as PDF.');
+      return;
+    }
+    const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style')).map((node) => node.outerHTML).join('');
+    const page = target.cloneNode(true);
+    page.querySelectorAll('.jamal-page-export-toolbar, [data-export-cash-book]').forEach((node) => node.remove());
+    const html = '<!doctype html><html><head><meta charset="utf-8"><title>' + fileName +
+      '</title><meta name="viewport" content="width=device-width, initial-scale=1">' + styles +
+      '<style>@page{size:A4;margin:12mm}html,body{background:#fff!important;color:#111!important;margin:0!important;padding:0!important}body{font-family:Arial,sans-serif}*{box-sizing:border-box}table{width:100%!important;max-width:100%!important;border-collapse:collapse!important}th,td{break-inside:avoid;overflow-wrap:anywhere}section,div{max-width:100%!important;overflow:visible!important;max-height:none!important}.jamal-sidebar,.jamal-page-export-toolbar,button{display:none!important}@media print{thead{display:table-header-group}tfoot{display:table-footer-group}tr{break-inside:avoid}}</style></head><body>' +
+      page.outerHTML + '</body></html>';
+    printWindow.document.open();
+    printWindow.document.write(html);
+    printWindow.document.close();
+    printWindow.addEventListener('load', () => {
+      printWindow.setTimeout(() => { printWindow.focus(); printWindow.print(); }, 700);
+    }, { once: true });
+    printWindow.addEventListener('afterprint', () => printWindow.close(), { once: true });
+  }
+
   function installPagePdfExport(page) {
     const fileName = pdfExportNames[page];
     if (!fileName) return;
-
     const target = main.firstElementChild;
     if (!target) return;
-    const previousToolbar = main.querySelector('.jamal-page-export-toolbar');
-    if (previousToolbar) previousToolbar.remove();
-
-    target.dataset.pdfCaptureTarget = 'true';
+    main.querySelector('.jamal-page-export-toolbar')?.remove();
     const toolbar = document.createElement('div');
     toolbar.className = 'jamal-page-export-toolbar';
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'jamal-page-export-button';
     button.textContent = '⬇ Download PDF';
-    button.setAttribute('aria-label', 'Download this page as a PDF');
+    button.setAttribute('aria-label', 'Export this page as PDF');
     toolbar.appendChild(button);
     main.insertBefore(toolbar, target);
-
-    button.addEventListener('click', async () => {
-      if (typeof window.html2canvas !== 'function' || !window.jspdf || !window.jspdf.jsPDF) {
-        window.alert('PDF export is unavailable. Please refresh the page and try again.');
-        return;
-      }
-      const originalText = button.textContent;
-      button.disabled = true;
-      button.textContent = 'Preparing PDF…';
-      try {
-        const captureWidth = Math.max(target.scrollWidth, target.clientWidth);
-        const canvas = await window.html2canvas(target, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: '#ffffff',
-          scrollX: 0,
-          scrollY: 0,
-          windowWidth: captureWidth,
-          windowHeight: Math.max(target.scrollHeight, target.clientHeight),
-          onclone(documentClone) {
-            const clone = documentClone.querySelector('[data-pdf-capture-target="true"]');
-            if (!clone) return;
-            clone.style.width = captureWidth + 'px';
-            clone.style.maxWidth = 'none';
-            clone.style.height = 'auto';
-            clone.style.maxHeight = 'none';
-            clone.style.overflow = 'visible';
-            clone.querySelectorAll('*').forEach((element) => {
-              const style = documentClone.defaultView.getComputedStyle(element);
-              if (/(auto|scroll|hidden)/.test(style.overflow + style.overflowX + style.overflowY)) {
-                element.style.overflow = 'visible';
-                element.style.overflowX = 'visible';
-                element.style.overflowY = 'visible';
-                element.style.maxHeight = 'none';
-                if (element.scrollHeight > element.clientHeight) element.style.height = 'auto';
-              }
-              if (style.position === 'sticky') element.style.position = 'static';
-            });
-          }
-        });
-        const orientation = canvas.width > canvas.height ? 'landscape' : 'portrait';
-        const pdf = new window.jspdf.jsPDF({ orientation, unit: 'mm', format: 'a4' });
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
-        const sourcePageHeight = Math.max(1, Math.floor(pageHeight * canvas.width / pageWidth));
-        let sourceY = 0;
-        let pageNumber = 0;
-        while (sourceY < canvas.height) {
-          const sliceHeight = Math.min(sourcePageHeight, canvas.height - sourceY);
-          const pageCanvas = document.createElement('canvas');
-          pageCanvas.width = canvas.width;
-          pageCanvas.height = sliceHeight;
-          pageCanvas.getContext('2d').drawImage(
-            canvas, 0, sourceY, canvas.width, sliceHeight,
-            0, 0, canvas.width, sliceHeight
-          );
-          if (pageNumber > 0) pdf.addPage();
-          pdf.addImage(
-            pageCanvas.toDataURL('image/jpeg', 0.96),
-            'JPEG', 0, 0, pageWidth, sliceHeight * pageWidth / canvas.width
-          );
-          sourceY += sliceHeight;
-          pageNumber += 1;
-        }
-        pdf.save(fileName + '.pdf');
-      } catch (error) {
-        console.error('Page PDF export failed:', error);
-        window.alert('Could not download this page as a PDF. Please try again.');
-      } finally {
-        button.disabled = false;
-        button.textContent = originalText;
-      }
-    });
+    button.addEventListener('click', () => openPagePdf(target, fileName));
   }
 
   function syncAdminNavigation(user) {
