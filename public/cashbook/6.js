@@ -146,6 +146,7 @@
             <button type="button" class="cash-book-tab is-active" data-book-type="single" aria-pressed="true">Single Column</button>
             <button type="button" class="cash-book-tab" data-book-type="double" aria-pressed="false">Double Column</button>
             <button type="button" class="cash-book-tab" data-book-type="petty" aria-pressed="false">Petty Cash Book</button>
+            <button type="button" class="cash-book-tab" data-book-type="triple" aria-pressed="false">Triple Column</button>
           </nav>
           <div class="cash-book-view" data-cash-book-view></div>
         </section>`;
@@ -154,7 +155,8 @@
       const renderers = {
         single: window.JAMAL_PAGES.cashBookSingle,
         double: window.JAMAL_PAGES.doubleCashBook,
-        petty: window.JAMAL_PAGES.pettyCashBook
+        petty: window.JAMAL_PAGES.pettyCashBook,
+        triple: window.JAMAL_PAGES.tripleCashBook
       };
       function select(type) {
         tabs.forEach((tab) => {
