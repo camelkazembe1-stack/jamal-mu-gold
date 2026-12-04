@@ -1,0 +1,1 @@
+'use strict';window.JAMAL_JOURNAL_TYPES=window.JAMAL_JOURNAL_TYPES||{};window.JAMAL_JOURNAL_TYPES.sales={group:'IN',category:'SALES'};

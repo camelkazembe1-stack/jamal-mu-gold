@@ -27,3 +27,6 @@
   box-shadow: 0 8px 22px rgb(67 56 202 / 22%);
 }
 .business-page .view-files-double-cash-book:hover { filter: brightness(.94); }
+
+.business-page .view-files-journals{width:min(100%,132px);justify-self:start;border:0;background:linear-gradient(145deg,#b45309,#d97706);color:#fff;box-shadow:0 8px 22px rgb(217 119 6 / 22%)}
+.business-page .view-files-journals:hover{filter:brightness(.94)}

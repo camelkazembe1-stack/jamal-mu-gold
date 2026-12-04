@@ -53,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'view-files': 'viewFiles',
     'all-transactions': 'allTransactions',
     'cash-book': 'cashBook',
+    journals: 'journals',
     'admin-users': 'adminUsers'
   };
 
