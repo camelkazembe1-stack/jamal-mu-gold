@@ -82,6 +82,28 @@
       place-items: center;
       font-size: .9rem;
     }
+    .jamal-sidebar__group { min-width: 0; }
+    .jamal-sidebar__group-toggle { justify-content: flex-start; }
+    .jamal-sidebar__chevron {
+      margin-left: auto;
+      font-size: .7rem;
+      transition: transform 150ms ease;
+    }
+    .jamal-sidebar__group-toggle[aria-expanded="true"] .jamal-sidebar__chevron {
+      transform: rotate(180deg);
+    }
+    .jamal-sidebar__submenu {
+      display: none;
+      gap: 1px;
+      padding: 2px 0 3px 14px;
+    }
+    .jamal-sidebar__group.is-expanded .jamal-sidebar__submenu { display: grid; }
+    .jamal-sidebar__submenu .jamal-sidebar__item {
+      min-height: 26px;
+      height: auto;
+      padding: 5px 8px;
+      font-size: .8rem;
+    }
 
     .jamal-sidebar__login {
       display: flex;
@@ -198,7 +220,8 @@
   nav.setAttribute('aria-label', 'Main navigation');
 
   const current = document.body.dataset.jamalSection || 'home';
-  items.forEach((item) => {
+
+  function createNavigationButton(item, parent) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'jamal-sidebar__item';
@@ -214,17 +237,50 @@
     label.textContent = item.label;
     button.append(icon, label);
 
+    if (Array.isArray(item.children) && item.children.length) {
+      const group = document.createElement('div');
+      group.className = 'jamal-sidebar__group';
+      const submenu = document.createElement('div');
+      submenu.className = 'jamal-sidebar__submenu';
+      submenu.id = 'jamal-sidebar-submenu-' + item.id;
+      submenu.setAttribute('aria-label', item.label + ' options');
+
+      button.classList.add('jamal-sidebar__group-toggle');
+      button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-controls', submenu.id);
+      const chevron = document.createElement('span');
+      chevron.className = 'jamal-sidebar__chevron';
+      chevron.setAttribute('aria-hidden', 'true');
+      chevron.textContent = '▼';
+      button.appendChild(chevron);
+
+      button.addEventListener('click', () => {
+        const expanded = group.classList.toggle('is-expanded');
+        button.setAttribute('aria-expanded', String(expanded));
+      });
+
+      item.children.forEach((child) => submenu.appendChild(createNavigationButton(child, item)));
+      group.append(button, submenu);
+      if (item.children.some((child) => child.id === current)) {
+        group.classList.add('is-expanded');
+        button.setAttribute('aria-expanded', 'true');
+      }
+      return group;
+    }
+
     button.addEventListener('click', () => {
-      nav.querySelectorAll('.jamal-sidebar__item').forEach((entry) => {
-        entry.setAttribute('aria-current', entry === button ? 'page' : 'false');
+      nav.querySelectorAll('.jamal-sidebar__item[data-section]').forEach((entry) => {
+        entry.setAttribute('aria-current', entry.dataset.section === item.id ? 'page' : 'false');
       });
       window.dispatchEvent(new CustomEvent('jamal:navigate', {
         detail: { section: item.id }
       }));
       closeSidebar();
     });
-    nav.appendChild(button);
-  });
+    return button;
+  }
+
+  items.forEach((item) => nav.appendChild(createNavigationButton(item)));
 
 
   sidebar.appendChild(nav);
