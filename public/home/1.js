@@ -73,6 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
       setActiveSidebarPage(page);
       main.innerHTML = homeMarkup;
       main.className = 'home jamal-app-content';
+      installPagePdfExport(page);
       return;
     }
     if (!rendererKey) return;
@@ -100,53 +101,139 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const pdfExportNames = {
+    home: 'Home',
+    business: 'Business',
+    transactions: 'Add-Transaction',
     'view-files': 'View-Files',
     'all-transactions': 'All-Transactions',
+    'cash-book': 'Cash-Book',
     'sales-journal': 'Sales-Journal',
     'sales-return-journal': 'Sales-Return-Journal',
     'purchases-journal': 'Purchases-Journal',
-    'general-journal': 'General-Journal'
+    'purchases-return-journal': 'Purchases-Return-Journal',
+    'general-journal': 'General-Journal',
+    'admin-users': 'Admin'
   };
 
-  function openPagePdf(target, fileName) {
-    if (!target) return;
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) {
-      window.alert('Allow pop-ups for JAMAL to export this page as PDF.');
-      return;
+  function ensurePdfExportStyles() {
+    if (document.getElementById('jamal-pdf-export-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'jamal-pdf-export-styles';
+    style.textContent = `
+      .jamal-page-export-toolbar {
+        display: flex;
+        justify-content: flex-end;
+        width: min(100% - 32px, 1400px);
+        margin: 12px auto;
+      }
+      .jamal-page-export-button {
+        display: inline-flex;
+        min-height: 40px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border: 0;
+        border-radius: 9px;
+        background: #166534;
+        color: #fff;
+        font: inherit;
+        font-weight: 750;
+        cursor: pointer;
+      }
+      .jamal-page-export-button:hover { background: #14532d; }
+      .jamal-page-export-button:disabled { opacity: .65; cursor: wait; }
+      @media (max-width: 767px) {
+        .jamal-page-export-toolbar { width: calc(100% - 20px); }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  async function openPagePdf(fileName, button) {
+    const originalLabel = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Preparing PDF...';
+
+    try {
+      if (typeof window.html2pdf !== 'function') {
+        throw new Error('The PDF service is not available. Check your internet connection and try again.');
+      }
+
+      // Export the complete page region, not only the first visible panel.
+      const exportContent = main.cloneNode(true);
+      exportContent.querySelectorAll('.jamal-page-export-toolbar, [data-pdf-exclude]').forEach((node) => node.remove());
+      exportContent.classList.remove('jamal-app-content');
+      exportContent.style.cssText += ';width:100%;max-width:none;margin:0;padding:12px;background:#fff;color:#111;overflow:visible';
+
+      // Expand scrollable containers so table rows and other off-screen content
+      // are included in the generated document.
+      exportContent.querySelectorAll('*').forEach((element) => {
+        const computed = window.getComputedStyle(element);
+        if (/(auto|scroll|hidden)/.test(computed.overflowY) || /(auto|scroll|hidden)/.test(computed.overflowX)) {
+          element.style.overflow = 'visible';
+          element.style.maxHeight = 'none';
+          element.style.height = 'auto';
+        }
+      });
+
+      const imagePromises = Array.from(exportContent.querySelectorAll('img')).map((image) => {
+        if (image.complete) return Promise.resolve();
+        return new Promise((resolve) => {
+          image.addEventListener('load', resolve, { once: true });
+          image.addEventListener('error', resolve, { once: true });
+        });
+      });
+      await Promise.all(imagePromises);
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+      await window.html2pdf().set({
+        margin: [10, 10, 12, 10],
+        filename: fileName,
+        image: { type: 'jpeg', quality: 0.96 },
+        html2canvas: {
+          scale: 1.6,
+          useCORS: true,
+          allowTaint: false,
+          backgroundColor: '#ffffff',
+          scrollX: 0,
+          scrollY: 0,
+          windowWidth: Math.max(document.documentElement.clientWidth, main.scrollWidth),
+          logging: false
+        },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'img', 'canvas'] }
+      }).from(exportContent).save();
+    } catch (error) {
+      console.error('JAMAL PDF export failed:', error);
+      window.alert(error.message || 'JAMAL could not create the PDF. Please try again.');
+    } finally {
+      button.disabled = false;
+      button.textContent = originalLabel;
     }
-    const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style')).map((node) => node.outerHTML).join('');
-    const page = target.cloneNode(true);
-    page.querySelectorAll('.jamal-page-export-toolbar, [data-export-cash-book]').forEach((node) => node.remove());
-    const html = '<!doctype html><html><head><meta charset="utf-8"><title>' + fileName +
-      '</title><meta name="viewport" content="width=device-width, initial-scale=1">' + styles +
-      '<style>@page{size:A4;margin:12mm}html,body{background:#fff!important;color:#111!important;margin:0!important;padding:0!important}body{font-family:Arial,sans-serif}*{box-sizing:border-box}table{width:100%!important;max-width:100%!important;border-collapse:collapse!important}th,td{break-inside:avoid;overflow-wrap:anywhere}section,div{max-width:100%!important;overflow:visible!important;max-height:none!important}.jamal-sidebar,.jamal-page-export-toolbar,button{display:none!important}@media print{thead{display:table-header-group}tfoot{display:table-footer-group}tr{break-inside:avoid}}</style></head><body>' +
-      page.outerHTML + '</body></html>';
-    printWindow.document.open();
-    printWindow.document.write(html);
-    printWindow.document.close();
-    printWindow.addEventListener('load', () => {
-      printWindow.setTimeout(() => { printWindow.focus(); printWindow.print(); }, 700);
-    }, { once: true });
-    printWindow.addEventListener('afterprint', () => printWindow.close(), { once: true });
   }
 
   function installPagePdfExport(page) {
-    const fileName = pdfExportNames[page];
-    if (!fileName) return;
-    const target = main.firstElementChild;
-    if (!target) return;
+    if (!main) return;
+    ensurePdfExportStyles();
     main.querySelector('.jamal-page-export-toolbar')?.remove();
+
+    const label = pdfExportNames[page] || String(page || 'Page')
+      .replace(/[^a-z0-9]+/gi, '-')
+      .replace(/^-|-$/g, '');
+    const date = new Date().toISOString().slice(0, 10);
+    const fileName = 'JAMAL-' + label + '-' + date + '.pdf';
+
     const toolbar = document.createElement('div');
     toolbar.className = 'jamal-page-export-toolbar';
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'jamal-page-export-button';
     button.textContent = '⬇ Download PDF';
-    button.setAttribute('aria-label', 'Export this page as PDF');
+    button.setAttribute('aria-label', 'Download the complete page as a PDF');
+    button.addEventListener('click', () => openPagePdf(fileName, button));
     toolbar.appendChild(button);
-    main.insertBefore(toolbar, target);
-    button.addEventListener('click', () => openPagePdf(target, fileName));
+    main.prepend(toolbar);
   }
 
   function syncAdminNavigation(user) {
