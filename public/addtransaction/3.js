@@ -75,29 +75,31 @@
               </label>
               <button class="transaction-submit" type="submit">Save transaction</button>
             </form>
-            <p class="transaction-feedback" role="status" aria-live="polite"></p>
-            <div data-loan-dialog hidden style="position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.62);padding:20px;display:flex;align-items:center;justify-content:center;">
-              <section role="dialog" aria-modal="true" aria-labelledby="transaction-loan-title" style="width:min(100%,480px);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.25);">
-                <h2 id="transaction-loan-title" style="margin:0 0 12px;">Insufficient balance</h2>
-                <p data-loan-warning role="status" style="margin:0 0 18px;color:#b45309;font-weight:700;"></p>
-                <form data-loan-form style="display:grid;gap:14px;">
-                  <label style="display:grid;gap:6px;font-weight:650;">Loan amount
-                    <input name="loanAmount" type="number" readonly required style="min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;">
-                  </label>
-                  <label style="display:grid;gap:6px;font-weight:650;">Lender name
-                    <input name="loanLender" type="text" maxlength="120" required placeholder="Enter lender name" style="min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;">
-                  </label>
-                  <label style="display:grid;gap:6px;font-weight:650;">Total amount to repay
-                    <input name="loanRepayment" type="number" min="0.01" step="0.01" required placeholder="Enter total repayment amount" style="min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;">
-                  </label>
-                  <p style="margin:0;">Transaction method: <strong data-loan-method></strong></p>
-                  <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                    <button type="submit" style="flex:1;min-height:46px;border:0;border-radius:9px;background:#15803d;color:#fff;font:inherit;font-weight:750;cursor:pointer;">Take a Loan</button>
-                    <button type="button" data-loan-cancel style="flex:1;min-height:46px;border:0;border-radius:9px;background:#64748b;color:#fff;font:inherit;font-weight:750;cursor:pointer;">Cancel</button>
-                  </div>
-                </form>
-              </section>
-            </div>
+            <section data-loan-prompt hidden style="margin-top:18px;padding:18px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;">
+              <h3 style="margin:0 0 8px;">Insufficient balance</h3>
+              <p data-loan-warning role="status" style="margin:0 0 14px;color:#92400e;font-weight:700;"></p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" data-loan-open style="min-height:44px;padding:10px 18px;border:0;border-radius:9px;background:#15803d;color:#fff;font:inherit;font-weight:750;cursor:pointer;">Take a Loan</button>
+                <button type="button" data-loan-cancel style="min-height:44px;padding:10px 18px;border:0;border-radius:9px;background:#64748b;color:#fff;font:inherit;font-weight:750;cursor:pointer;">Cancel</button>
+              </div>
+            </section>
+            <form data-loan-form hidden style="margin-top:16px;padding:18px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;">
+              <h3 style="grid-column:1/-1;margin:0;">Loan details</h3>
+              <label style="display:grid;gap:6px;font-weight:650;">Loan amount
+                <input name="loanAmount" type="number" readonly required style="min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;">
+              </label>
+              <label style="display:grid;gap:6px;font-weight:650;">Lender name
+                <input name="loanLender" type="text" maxlength="120" required placeholder="Enter lender name" style="min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;">
+              </label>
+              <label style="display:grid;gap:6px;font-weight:650;">Total amount to repay
+                <input name="loanRepayment" type="number" min="0.01" step="0.01" required placeholder="Enter total repayment amount" style="min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;">
+              </label>
+              <p style="align-self:end;margin:0;">Payment method: <strong data-loan-method></strong></p>
+              <div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="submit" style="flex:1;min-height:46px;border:0;border-radius:9px;background:#15803d;color:#fff;font:inherit;font-weight:750;cursor:pointer;">Save loan and transaction</button>
+                <button type="button" data-loan-cancel style="flex:1;min-height:46px;border:0;border-radius:9px;background:#64748b;color:#fff;font:inherit;font-weight:750;cursor:pointer;">Cancel</button>
+              </div>
+            </form>
           </section>
         </section>`;
 
@@ -106,11 +108,12 @@
       const title = main.querySelector('.transaction-step-title');
       const form = main.querySelector('[data-transaction-form]');
       const feedback = main.querySelector('.transaction-feedback');
-      const loanDialog = main.querySelector('[data-loan-dialog]');
+      const loanPrompt = main.querySelector('[data-loan-prompt]');
+      const loanOpen = main.querySelector('[data-loan-open]');
       const loanForm = main.querySelector('[data-loan-form]');
       const loanWarning = main.querySelector('[data-loan-warning]');
       const loanMethodLabel = main.querySelector('[data-loan-method]');
-      const loanCancel = main.querySelector('[data-loan-cancel]');
+      const loanCancelButtons = main.querySelectorAll('[data-loan-cancel]');
       let pendingLoanRecords = null;
       let pendingLoanAmount = 0;
       let pendingLoanMethod = '';
@@ -197,6 +200,11 @@
           paymentSection.hidden = !(group === 'IN' || group === 'OUT');
           updateConditionalFields();
           feedback.textContent = '';
+          pendingLoanRecords = null;
+          pendingLoanAmount = 0;
+          pendingLoanMethod = '';
+          loanPrompt.hidden = true;
+          loanForm.hidden = true;
           workflow.hidden = false;
           groups.hidden = true;
           if (isRecovery) {
@@ -439,26 +447,36 @@
         return Math.round(balance * 100) / 100;
       }
 
-      function openLoanDialog(records, amount, paymentMethod) {
+      function openLoanPrompt(records, amount, paymentMethod) {
         pendingLoanRecords = records;
         pendingLoanAmount = Math.round(amount * 100) / 100;
         pendingLoanMethod = paymentMethod;
-        loanWarning.textContent = 'You exceed the available ' +
-          (paymentMethod === 'CASH' ? 'cash' : 'bank') + ' balance by ' + money(pendingLoanAmount) + '.';
+        loanWarning.textContent = 'Your ' + paymentMethod.toLowerCase() +
+          ' balance is short by ' + money(pendingLoanAmount) + '. Choose Take a Loan to enter the loan details.';
         loanForm.elements.loanAmount.value = pendingLoanAmount.toFixed(2);
         loanForm.elements.loanRepayment.value = '';
         loanForm.elements.loanLender.value = '';
         loanMethodLabel.textContent = paymentMethod;
-        loanDialog.hidden = false;
-        loanForm.elements.loanLender.focus();
+        loanPrompt.hidden = false;
+        loanForm.hidden = true;
       }
 
-      loanCancel.addEventListener('click', () => {
-        pendingLoanRecords = null;
-        pendingLoanAmount = 0;
-        pendingLoanMethod = '';
-        loanDialog.hidden = true;
-        feedback.textContent = 'Transaction cancelled. Nothing was saved.';
+      loanOpen.addEventListener('click', () => {
+        if (!pendingLoanRecords || !pendingLoanAmount || !pendingLoanMethod) return;
+        loanPrompt.hidden = true;
+        loanForm.hidden = false;
+        loanForm.elements.loanLender.focus();
+      });
+
+      loanCancelButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          pendingLoanRecords = null;
+          pendingLoanAmount = 0;
+          pendingLoanMethod = '';
+          loanPrompt.hidden = true;
+          loanForm.hidden = true;
+          feedback.textContent = 'Transaction cancelled. Nothing was saved.';
+        });
       });
 
       loanForm.addEventListener('submit', async (event) => {
@@ -482,7 +500,8 @@
         pendingLoanRecords = null;
         pendingLoanAmount = 0;
         pendingLoanMethod = '';
-        loanDialog.hidden = true;
+        loanPrompt.hidden = true;
+        loanForm.hidden = true;
         await saveRecords(recordsToSave, true);
       });
 
@@ -515,7 +534,7 @@
                 const shortage = Math.round((outgoingAmount - available) * 100) / 100;
                 if (shortage > 0.009) {
                   buttons.forEach((button) => { button.disabled = false; });
-                  openLoanDialog(records, shortage, paymentMethod);
+                  openLoanPrompt(records, shortage, paymentMethod);
                   feedback.textContent = 'You have insufficient ' +
                     (paymentMethod === 'CASH' ? 'cash' : 'bank') + ' balance.';
                   return;
