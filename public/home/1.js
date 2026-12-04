@@ -54,6 +54,13 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.jamal-sidebar__item[data-section]').forEach((button) => {
       button.setAttribute('aria-current', button.dataset.section === page ? 'page' : 'false');
     });
+    const activeChild = document.querySelector('.jamal-sidebar__submenu .jamal-sidebar__item[aria-current="page"]');
+    const group = activeChild && activeChild.closest('.jamal-sidebar__group');
+    if (group) {
+      group.classList.add('is-expanded');
+      const toggle = group.querySelector('.jamal-sidebar__group-toggle');
+      if (toggle) toggle.setAttribute('aria-expanded', 'true');
+    }
   }
 
   // All page scripts and styles are included by the entry HTML before this controller.
