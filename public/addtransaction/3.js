@@ -18,7 +18,19 @@
                 <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="INTEREST RECEIVED" type="button"><span>📈 Interest Received</span></button>
                 <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="LOAN RECEIVED" type="button"><span>🤝 Loan Received</span></button>
                 <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="DEBTORS RECOVER" type="button"><span>💳 Debtors Recover</span></button>
-              </div>
+              
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="DELIVERY FEES RECEIVED" type="button"><span>🚚 Delivery Fees Received</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="TRANSPORT CHARGES RECEIVED" type="button"><span>🚕 Transport Charges Received</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="SERVICE CHARGES RECEIVED" type="button"><span>🛠️ Service Charges Received</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="REBATES RECEIVED" type="button"><span>🎉 Rebates Received</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="REFUNDS RECEIVED" type="button"><span>↩️ Refunds Received</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="SCRAP SALES" type="button"><span>♻️ Scrap Sales</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="PACKAGING CHARGES RECEIVED" type="button"><span>📦 Packaging Charges Received</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="REPAIR SERVICES INCOME" type="button"><span>🔧 Repair Services Income</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="EQUIPMENT HIRE INCOME" type="button"><span>🧰 Equipment Hire Income</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="PENALTIES RECEIVED" type="button"><span>⚠️ Penalties Received</span></button>
+                <button class="jamal-action-card" data-transaction-group="IN" data-transaction-category="OTHER INCOME" type="button"><span>✨ Other Income</span></button>
+</div>
             </section>
             <section class="transaction-group" aria-labelledby="transaction-out-title">
               <h2 id="transaction-out-title">OUT</h2>
