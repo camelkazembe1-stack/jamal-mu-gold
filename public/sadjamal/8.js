@@ -2,6 +2,8 @@
 
 (() => {
   const ADMIN_EMAIL = 'camelkazembe1@gmail.com';
+  let linkerLoadPromise = null;
+
   const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
@@ -25,6 +27,32 @@
     return date && !Number.isNaN(date.getTime()) ? date.toLocaleString() : '—';
   }
 
+  function ensureJamalLinker() {
+    if (window.JAMAL) return Promise.resolve(window.JAMAL);
+    if (linkerLoadPromise) return linkerLoadPromise;
+
+    linkerLoadPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = '/linker.js';
+      script.async = true;
+      script.onload = () => {
+        if (window.JAMAL) {
+          resolve(window.JAMAL);
+          return;
+        }
+        linkerLoadPromise = null;
+        reject(new Error('/linker.js loaded, but the JAMAL service did not initialize. Check the browser console for a script error.'));
+      };
+      script.onerror = () => {
+        linkerLoadPromise = null;
+        reject(new Error('Could not load /linker.js. Check the deployment route and try refreshing the page.'));
+      };
+      document.head.appendChild(script);
+    });
+
+    return linkerLoadPromise;
+  }
+
   async function render(root) {
     if (!root) return;
     root.innerHTML = `<section class="jamal-admin-users">
@@ -34,7 +62,7 @@
         <button type="button" class="jamal-admin-users__refresh">↻ Refresh</button>
         <span class="jamal-admin-users__count" aria-live="polite"></span>
       </div>
-      <div class="jamal-admin-users__status" role="status" aria-live="polite">Checking administrator access…</div>
+      <div class="jamal-admin-users__status" role="status" aria-live="polite">Connecting to JAMAL services…</div>
       <div class="jamal-admin-users__table-wrap" hidden>
         <table><thead><tr><th>#</th><th>User name</th><th>Google email</th><th>Last login</th></tr></thead><tbody></tbody></table>
       </div>
@@ -49,27 +77,29 @@
     async function loadUsers() {
       status.hidden = false;
       status.classList.remove('jamal-admin-users__error');
-      status.textContent = 'Retrieving JAMAL user profiles…';
+      status.textContent = 'Connecting to JAMAL services…';
       tableWrap.hidden = true;
       count.textContent = '';
       refresh.disabled = true;
+
       try {
-        if (!window.JAMAL || !window.JAMAL.ready) {
-          throw new Error('JAMAL Firebase service is unavailable. Check that /linker.js loaded successfully.');
-        }
-        await window.JAMAL.ready;
-        const user = await window.JAMAL.currentUser;
+        const jamal = await ensureJamalLinker();
+        await jamal.ready;
+
+        const user = await jamal.currentUser;
         if (!user) throw new Error('Please sign in with the administrator Google account first.');
         if (String(user.email || '').toLowerCase() !== ADMIN_EMAIL) {
           throw new Error('Access denied. This page is reserved for the administrator account.');
         }
-        const users = await window.JAMAL.getLoginUsers();
+
+        const users = await jamal.getLoginUsers();
         tbody.innerHTML = users.map((item, index) => {
           const email = item.email || '—';
           const name = item.displayName || email;
           return '<tr><td>' + (index + 1) + '</td><td>' + escapeHtml(name) +
             '</td><td>' + escapeHtml(email) + '</td><td>' + escapeHtml(getLastLogin(item)) + '</td></tr>';
         }).join('');
+
         count.textContent = users.length + (users.length === 1 ? ' user' : ' users');
         if (!users.length) {
           status.textContent = 'No JAMAL user profiles have been recorded yet.';
@@ -78,7 +108,9 @@
         status.hidden = true;
         tableWrap.hidden = false;
       } catch (error) {
-        status.textContent = error && error.message ? error.message : 'Could not retrieve JAMAL user profiles.';
+        status.textContent = error && error.message
+          ? error.message
+          : 'Could not retrieve JAMAL user profiles.';
         status.classList.add('jamal-admin-users__error');
         console.error('JAMAL Admin user directory failed:', error);
       } finally {
