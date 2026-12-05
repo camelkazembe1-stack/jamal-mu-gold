@@ -175,6 +175,56 @@ const browserLinker = `(() => {
     return { deleted: snapshots.length };
   }
 
+  async function deleteAllMyData() {
+    const { services, user } = await requireSignedInServices();
+    const sdk = services.firestoreSdk;
+    const ownedDocuments = new Map();
+    const moduleCollections = [
+      'transactions','business','addtransaction','viewfiles','alltransactions','cashbook',
+      'sales','salesreturn','purchases','purchasesreturn','general','pettycash',
+      'doublecashbook','triplecashbook','sadjamal'
+    ];
+
+    // Read all records in the user's known JAMAL module collections before deleting anything.
+    const snapshots = await Promise.all(moduleCollections.map(async (name) => {
+      try {
+        return await sdk.getDocs(sdk.query(
+          sdk.collectionGroup(services.db, name),
+          sdk.where('ownerId', '==', user.uid)
+        ));
+      } catch (_error) {
+        throw new Error('Could not safely inspect ' + name + ' data. Nothing was deleted.');
+      }
+    }));
+    snapshots.forEach((snapshot) => {
+      snapshot.docs.forEach((record) => ownedDocuments.set(record.ref.path, record));
+    });
+
+    // Include legacy top-level transactions owned by this account.
+    const legacy = await sdk.getDocs(sdk.query(
+      sdk.collection(services.db, 'transactions'),
+      sdk.where('ownerId', '==', user.uid)
+    ));
+    legacy.docs.forEach((record) => ownedDocuments.set(record.ref.path, record));
+
+    const records = [...ownedDocuments.values()];
+    for (let start = 0; start < records.length; start += 450) {
+      const batch = sdk.writeBatch(services.db);
+      records.slice(start, start + 450).forEach((record) => batch.delete(record.ref));
+      await batch.commit();
+    }
+
+    // Remove current and legacy profile documents last, after owned records succeed.
+    for (const reference of [
+      sdk.doc(services.db, USER_COLLECTION, user.uid),
+      sdk.doc(services.db, 'users', user.uid)
+    ]) {
+      const profile = await sdk.getDoc(reference);
+      if (profile.exists()) await sdk.deleteDoc(reference);
+    }
+    return { deleted: records.length };
+  }
+
   async function saveTransactionGroup(records) {
     if (!Array.isArray(records) || records.length === 0) throw new Error('No transaction details were provided.');
     if (records.length > 500) throw new Error('A transaction batch cannot contain more than 500 records.');
@@ -406,6 +456,7 @@ const browserLinker = `(() => {
     getUserRecords,
     updateUserRecord,
     deleteUserRecords,
+    deleteAllMyData,
     saveTransactionGroup,
     getBusinessTransactions,
     getLoginUsers,
