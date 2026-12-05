@@ -93,6 +93,11 @@ document.addEventListener('DOMContentLoaded', () => {
           '</button>'
         ).join('') +
         '</div></section>';
+      if (typeof navigate === 'function') {
+        container.querySelectorAll('[data-journal-route]').forEach((tile) => {
+          tile.addEventListener('click', () => navigate(tile.dataset.journalRoute));
+        });
+      }
     }
   };
 
