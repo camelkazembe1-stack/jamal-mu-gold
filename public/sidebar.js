@@ -157,17 +157,51 @@
     .jamal-sidebar__settings:hover,
     .jamal-sidebar__settings[aria-expanded="true"] { background: #334966; }
     .jamal-settings-panel {
-      position: absolute;
-      right: 0;
-      bottom: 52px;
-      left: 0;
-      z-index: 1005;
-      padding: 12px;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      background: #172438;
-      color: #fff;
-      box-shadow: 0 8px 25px rgb(0 0 0 / 32%);
+      position: fixed;
+      inset: 0;
+      z-index: 2100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-sizing: border-box;
+      padding: clamp(24px, 6vh, 64px) 20px 32px;
+      overflow-y: auto;
+      background: #f8fafc;
+      color: #172033;
+    }
+    .jamal-settings-panel[hidden] { display: none; }
+    .jamal-settings-title {
+      width: min(100%, 760px);
+      margin: 0 auto 12px;
+      color: #172033;
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+    .jamal-settings-action {
+      display: flex;
+      align-items: center;
+      width: min(100%, 760px);
+      min-height: 64px;
+      box-sizing: border-box;
+      padding: 14px 18px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #fff;
+      color: #172033;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+    .jamal-settings-action:hover { border-color: #2563eb; background: #eff6ff; }
+    .jamal-settings-action--danger { color: #b91c1c; }
+    .jamal-settings-status {
+      width: min(100%, 760px);
+      margin: 4px auto;
+      color: #475569;
+      font-size: .9rem;
     }
     .jamal-settings-panel[hidden],
     .jamal-language-panel[hidden] { display: none; }
@@ -481,8 +515,10 @@
   settingsPanel.className = 'jamal-settings-panel';
   settingsPanel.hidden = true;
   settingsPanel.innerHTML = `
-    <div class="jamal-settings-title">Settings</div>
-    <button type="button" class="jamal-language-button">🌐 Language</button>
+    <h1 class="jamal-settings-title">Settings</h1>
+    <button type="button" class="jamal-settings-action jamal-language-button">🌐 Language</button>
+    <button type="button" class="jamal-settings-action jamal-settings-action--danger jamal-delete-data-button">🗑️ Delete Data</button>
+    <p class="jamal-settings-status" aria-live="polite"></p>
   `;
 
   const languagePage = document.createElement('section');
@@ -514,6 +550,28 @@
   });
 
   const languageButton = settingsPanel.querySelector('.jamal-language-button');
+  const deleteDataButton = settingsPanel.querySelector('.jamal-delete-data-button');
+  const settingsStatus = settingsPanel.querySelector('.jamal-settings-status');
+
+  deleteDataButton.addEventListener('click', async () => {
+    const confirmed = window.confirm(
+      'Permanently delete all JAMAL data saved under your account? This cannot be undone.'
+    );
+    if (!confirmed) return;
+    deleteDataButton.disabled = true;
+    settingsStatus.textContent = 'Deleting your account data...';
+    try {
+      if (!window.JAMAL || typeof window.JAMAL.deleteAllMyData !== 'function') {
+        throw new Error('The data deletion service is not ready. Please try again.');
+      }
+      const result = await window.JAMAL.deleteAllMyData();
+      settingsStatus.textContent = 'Your account data has been deleted (' + result.deleted + ' records).';
+    } catch (error) {
+      settingsStatus.textContent = error.message || 'Data deletion failed. No success was reported.';
+    } finally {
+      deleteDataButton.disabled = false;
+    }
+  });
   const languageBackButton = languagePage.querySelector('.jamal-language-page__back');
   const languageSearch = languagePage.querySelector('.jamal-language-page__search');
   const languageList = languagePage.querySelector('.jamal-language-list');
