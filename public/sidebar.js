@@ -245,19 +245,34 @@
       submenu.id = 'jamal-sidebar-submenu-' + item.id;
       submenu.setAttribute('aria-label', item.label + ' options');
 
-      button.classList.add('jamal-sidebar__group-toggle');
-      button.setAttribute('aria-expanded', 'false');
       button.setAttribute('aria-controls', submenu.id);
-      const chevron = document.createElement('span');
-      chevron.className = 'jamal-sidebar__chevron';
-      chevron.setAttribute('aria-hidden', 'true');
-      chevron.textContent = '▼';
-      button.appendChild(chevron);
 
-      button.addEventListener('click', () => {
-        const expanded = group.classList.toggle('is-expanded');
-        button.setAttribute('aria-expanded', String(expanded));
-      });
+      if (item.navigateTo) {
+        // This group heading is also a real page link. Keep its child links visible,
+        // but do not render a dropdown chevron or make the heading toggle the group.
+        button.classList.add('jamal-sidebar__group-link');
+        button.setAttribute('aria-expanded', 'true');
+        group.classList.add('is-expanded');
+        button.addEventListener('click', () => {
+          window.dispatchEvent(new CustomEvent('jamal:navigate', {
+            detail: { section: item.navigateTo }
+          }));
+          closeSidebar();
+        });
+      } else {
+        button.classList.add('jamal-sidebar__group-toggle');
+        button.setAttribute('aria-expanded', 'false');
+        const chevron = document.createElement('span');
+        chevron.className = 'jamal-sidebar__chevron';
+        chevron.setAttribute('aria-hidden', 'true');
+        chevron.textContent = '▼';
+        button.appendChild(chevron);
+
+        button.addEventListener('click', () => {
+          const expanded = group.classList.toggle('is-expanded');
+          button.setAttribute('aria-expanded', String(expanded));
+        });
+      }
 
       item.children.forEach((child) => submenu.appendChild(createNavigationButton(child, item)));
       group.append(button, submenu);
