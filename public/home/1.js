@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'view-files', label: 'View Files', icon: '📁' },
     { id: 'all-transactions', label: 'All Transactions', icon: '📋' },
     { id: 'cash-book', label: 'Cash Book', icon: '📖' },
-    { id: 'general-journal', label: 'Journal', icon: '📚' },
+    { id: 'journals', label: 'Journal', icon: '📚' },
   ];
   if (window.JAMAL_SIDEBAR && typeof window.JAMAL_SIDEBAR.mount === 'function') {
     window.JAMAL_SIDEBAR.mount({ items: navigationItems });
@@ -61,12 +61,39 @@ document.addEventListener('DOMContentLoaded', () => {
     'view-files': 'viewFiles',
     'all-transactions': 'allTransactions',
     'cash-book': 'cashBook',
+    journals: 'journals',
     'sales-journal': 'journal-sales',
     'sales-return-journal': 'journal-salesreturn',
     'purchases-journal': 'journal-purchases',
     'purchases-return-journal': 'journal-purchasesreturn',
     'general-journal': 'journal-general',
     'admin-users': 'adminUsers'
+  };
+
+  
+  // Journal landing page: keep the five existing journal renderers intact and
+  // route each square tile through this page controller.
+  window.JAMAL_PAGES = window.JAMAL_PAGES || {};
+  window.JAMAL_PAGES.journals = {
+    render(container, navigate) {
+      const journalTiles = [
+        { route: 'sales-journal', label: 'Sales Journal', icon: '🧾', tone: 'sales' },
+        { route: 'sales-return-journal', label: 'Sales Return Journal', icon: '↩️', tone: 'sales-return' },
+        { route: 'purchases-journal', label: 'Purchases Journal', icon: '🛒', tone: 'purchases' },
+        { route: 'purchases-return-journal', label: 'Purchases Return Journal', icon: '📦', tone: 'purchases-return' },
+        { route: 'general-journal', label: 'General Journal', icon: '📚', tone: 'general' }
+      ];
+      container.innerHTML = '<section class="journal-menu" aria-label="Journals">' +
+        '<div class="journal-menu__grid">' +
+        journalTiles.map((tile) =>
+          '<button type="button" class="journal-menu__tile journal-menu__tile--' + tile.tone +
+          '" data-journal-route="' + tile.route + '" aria-label="' + tile.label + '">' +
+          '<span class="journal-menu__icon" aria-hidden="true">' + tile.icon + '</span>' +
+          '<span class="journal-menu__label">' + tile.label + '</span>' +
+          '</button>'
+        ).join('') +
+        '</div></section>';
+    }
   };
 
   function showPage(page) {
@@ -149,6 +176,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const businessButton = event.target.closest('#business-button');
     if (businessButton && main.contains(businessButton)) {
       showPage('business');
+      return;
+    }
+    const journalTile = event.target.closest('[data-journal-route]');
+    if (journalTile && main.contains(journalTile)) {
+      showPage(journalTile.dataset.journalRoute);
     }
   });
 

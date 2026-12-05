@@ -125,3 +125,58 @@ body {
   width: min(100%, 132px);
   justify-self: start;
 }
+
+
+/* Journal landing tiles use the same compact square action-grid layout as JAMAL modules. */
+.journal-menu { width: 100%; padding: 8px 0 28px; }
+.journal-menu__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.journal-menu__tile {
+  display: flex;
+  width: min(100%, 132px);
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  justify-self: start;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 9px;
+  padding: 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgb(15 23 42 / 14%);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+  container-type: inline-size;
+}
+.journal-menu__tile:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgb(15 23 42 / 20%); }
+.journal-menu__tile:focus-visible { outline: 3px solid #3977e8; outline-offset: 3px; }
+.journal-menu__icon { font-size: clamp(1.35rem, 25cqi, 2rem); line-height: 1; }
+.journal-menu__label {
+  display: block;
+  max-width: 100%;
+  font-size: clamp(.62rem, 12cqi, .95rem);
+  font-weight: 750;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.journal-menu__tile--sales { background: linear-gradient(145deg, #2563eb, #1d4ed8); }
+.journal-menu__tile--sales-return { background: linear-gradient(145deg, #0f766e, #115e59); }
+.journal-menu__tile--purchases { background: linear-gradient(145deg, #7c3aed, #5b21b6); }
+.journal-menu__tile--purchases-return { background: linear-gradient(145deg, #c2410c, #9a3412); }
+.journal-menu__tile--general { background: linear-gradient(145deg, #475569, #1e293b); }
+@media (min-width: 768px) {
+  .journal-menu__grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px; }
+}
+@media (max-width: 480px) {
+  .journal-menu { padding-top: 76px; }
+}
