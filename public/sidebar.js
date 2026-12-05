@@ -171,6 +171,25 @@
       color: #172033;
     }
     .jamal-settings-panel[hidden] { display: none; }
+    .jamal-settings-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: min(100%, 760px);
+      margin: 0 auto 12px;
+    }
+    .jamal-settings-back {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      border: 0;
+      border-radius: 9px;
+      background: #e2e8f0;
+      color: #172033;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .jamal-settings-back:hover { background: #cbd5e1; }
     .jamal-settings-title {
       width: min(100%, 760px);
       margin: 0 auto 12px;
@@ -515,7 +534,10 @@
   settingsPanel.className = 'jamal-settings-panel';
   settingsPanel.hidden = true;
   settingsPanel.innerHTML = `
-    <h1 class="jamal-settings-title">Settings</h1>
+    <header class="jamal-settings-header">
+      <button type="button" class="jamal-settings-back" aria-label="Close Settings">←</button>
+      <h1 class="jamal-settings-title">Settings</h1>
+    </header>
     <button type="button" class="jamal-settings-action jamal-language-button">🌐 Language</button>
     <button type="button" class="jamal-settings-action jamal-settings-action--danger jamal-delete-data-button">🗑️ Delete Data</button>
     <p class="jamal-settings-status" aria-live="polite"></p>
@@ -544,9 +566,13 @@
   sidebar.appendChild(footer);
 
   settingsButton.addEventListener('click', () => {
-    const shouldOpen = settingsPanel.hidden;
-    settingsPanel.hidden = !shouldOpen;
-    settingsButton.setAttribute('aria-expanded', String(shouldOpen));
+    settingsPanel.hidden = false;
+    settingsButton.setAttribute('aria-expanded', 'true');
+  });
+
+  settingsPanel.querySelector('.jamal-settings-back').addEventListener('click', () => {
+    settingsPanel.hidden = true;
+    settingsButton.setAttribute('aria-expanded', 'false');
   });
 
   const languageButton = settingsPanel.querySelector('.jamal-language-button');
@@ -673,7 +699,11 @@
         });
         try { localStorage.setItem('jamal-language', code); } catch (_) {}
         languageStatus.textContent = name + ' selected.';
-        window.setTimeout(() => { languagePage.hidden = true; }, 350);
+        window.setTimeout(() => {
+          languagePage.hidden = true;
+          settingsPanel.hidden = false;
+          settingsButton.setAttribute('aria-expanded', 'true');
+        }, 350);
         return;
       }
       if (Date.now() - startedAt < 12000) {
