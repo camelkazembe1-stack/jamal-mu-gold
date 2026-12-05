@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
       id: 'journal-menu',
       label: 'Journal',
       icon: '📚',
+      navigateTo: 'general-journal',
       children: [
         { id: 'sales-journal', label: 'Sales Journal', icon: '📒' },
         { id: 'sales-return-journal', label: 'Sales Return Journal', icon: '↩️' },
