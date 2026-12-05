@@ -108,16 +108,28 @@
       font-size: .8rem;
     }
 
+    .jamal-sidebar__footer {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+      gap: 6px;
+      width: 100%;
+      flex: 0 0 auto;
+      box-sizing: border-box;
+      margin-top: auto;
+      padding-top: 8px;
+    }
     .jamal-sidebar__login {
       display: flex;
-      flex: 0 0 auto;
+      min-width: 0;
       width: 100%;
       min-height: 42px;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       gap: 8px;
-      margin-top: auto;
-      padding: 9px 12px;
+      margin: 0;
+      padding: 8px 10px;
+      overflow: hidden;
       border: 0;
       border-radius: 8px;
       background: #16a34a;
@@ -125,9 +137,74 @@
       font: inherit;
       font-size: .9rem;
       font-weight: 750;
+      white-space: nowrap;
+      text-overflow: ellipsis;
       cursor: pointer;
     }
     .jamal-sidebar__login:hover { background: #15803d; }
+    .jamal-sidebar__settings {
+      display: grid;
+      min-width: 0;
+      min-height: 42px;
+      place-items: center;
+      border: 0;
+      border-radius: 8px;
+      background: #26364e;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .jamal-sidebar__settings:hover,
+    .jamal-sidebar__settings[aria-expanded="true"] { background: #334966; }
+    .jamal-settings-panel {
+      position: absolute;
+      right: 0;
+      bottom: 52px;
+      left: 0;
+      z-index: 1005;
+      padding: 12px;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      background: #172438;
+      color: #fff;
+      box-shadow: 0 8px 25px rgb(0 0 0 / 32%);
+    }
+    .jamal-settings-panel[hidden],
+    .jamal-language-panel[hidden] { display: none; }
+    .jamal-settings-title {
+      margin: 0 0 10px;
+      font-size: .95rem;
+      font-weight: 700;
+    }
+    .jamal-language-button {
+      width: 100%;
+      min-height: 38px;
+      padding: 9px 10px;
+      border: 0;
+      border-radius: 7px;
+      background: #26364e;
+      color: #fff;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .jamal-language-button:hover { background: #334966; }
+    .jamal-language-panel { margin-top: 10px; }
+    #google_translate_element { min-height: 35px; }
+    #google_translate_element select {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      color: #172033;
+    }
+    .goog-te-gadget { color: #fff !important; font-size: 0 !important; }
+    .goog-te-gadget .goog-te-combo {
+      max-width: 100%;
+      font-size: 14px;
+    }
     /* Keep the sign-in dialog hidden until a save action explicitly requests login. */
     .jamal-auth-overlay[hidden] { display: none; }
     .jamal-auth-overlay {
@@ -303,11 +380,89 @@
 
   sidebar.appendChild(nav);
 
+  // Keep the account action and Settings gear together at the bottom of the sidebar.
+  const footer = document.createElement('div');
+  footer.className = 'jamal-sidebar__footer';
+
   const loginButton = document.createElement('button');
   loginButton.type = 'button';
   loginButton.className = 'jamal-sidebar__login';
   loginButton.textContent = '🔐 Login';
-  sidebar.appendChild(loginButton);
+  loginButton.title = 'Sign in with Google';
+
+  const settingsButton = document.createElement('button');
+  settingsButton.type = 'button';
+  settingsButton.className = 'jamal-sidebar__settings';
+  settingsButton.textContent = '⚙';
+  settingsButton.title = 'Settings';
+  settingsButton.setAttribute('aria-label', 'Open Settings');
+  settingsButton.setAttribute('aria-expanded', 'false');
+
+  const settingsPanel = document.createElement('section');
+  settingsPanel.className = 'jamal-settings-panel';
+  settingsPanel.hidden = true;
+  settingsPanel.innerHTML = `
+    <div class="jamal-settings-title">Settings</div>
+    <button type="button" class="jamal-language-button">🌐 Language</button>
+    <div class="jamal-language-panel" hidden>
+      <div id="google_translate_element"></div>
+    </div>
+  `;
+
+  footer.append(loginButton, settingsButton, settingsPanel);
+  sidebar.appendChild(footer);
+
+  settingsButton.addEventListener('click', () => {
+    const shouldOpen = settingsPanel.hidden;
+    settingsPanel.hidden = !shouldOpen;
+    settingsButton.setAttribute('aria-expanded', String(shouldOpen));
+  });
+
+  const languageButton = settingsPanel.querySelector('.jamal-language-button');
+  const languagePanel = settingsPanel.querySelector('.jamal-language-panel');
+  let googleTranslateRequested = false;
+
+  function loadGoogleTranslate() {
+    if (googleTranslateRequested || window.google?.translate?.TranslateElement) return;
+    googleTranslateRequested = true;
+
+    window.googleTranslateElementInit = function googleTranslateElementInit() {
+      const target = document.getElementById('google_translate_element');
+      if (!target || !window.google?.translate?.TranslateElement) return;
+      target.replaceChildren();
+      new window.google.translate.TranslateElement(
+        { pageLanguage: 'en', autoDisplay: false },
+        'google_translate_element'
+      );
+    };
+
+    const existingScript = document.getElementById('jamal-google-translate');
+    if (existingScript) return;
+
+    const script = document.createElement('script');
+    script.id = 'jamal-google-translate';
+    script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+    script.async = true;
+    script.onerror = () => {
+      googleTranslateRequested = false;
+      const target = document.getElementById('google_translate_element');
+      if (target) target.textContent = 'Language service is unavailable. Please try again.';
+    };
+    document.head.appendChild(script);
+  }
+
+  languageButton.addEventListener('click', () => {
+    const shouldOpen = languagePanel.hidden;
+    languagePanel.hidden = !shouldOpen;
+    if (shouldOpen) loadGoogleTranslate();
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!footer.contains(event.target)) {
+      settingsPanel.hidden = true;
+      settingsButton.setAttribute('aria-expanded', 'false');
+    }
+  });
 
   const authOverlay = document.createElement('div');
   authOverlay.className = 'jamal-auth-overlay';
