@@ -43,11 +43,13 @@
       letter-spacing: .04em;
     }
     .jamal-sidebar__nav {
-      display: grid;
-      grid-auto-rows: max(18px, calc((100vh - 90px) / 20));
-      align-content: start;
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      align-content: stretch;
       gap: 1px;
       min-height: 0;
+      overflow-x: hidden;
       overflow-y: auto;
       scrollbar-width: thin;
     }
@@ -55,8 +57,9 @@
       display: flex;
       box-sizing: border-box;
       width: 100%;
-      height: 100%;
-      min-height: 0;
+      flex: 0 0 32px;
+      height: 32px;
+      min-height: 32px;
       align-items: center;
       gap: 8px;
       padding: 2px 10px;
