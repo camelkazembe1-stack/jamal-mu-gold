@@ -44,3 +44,5 @@
 
 .business-page .view-files-trial-balance{width:min(100%,148px);justify-self:start;border:0;background:linear-gradient(145deg,#047857,#059669);color:#fff;box-shadow:0 8px 22px rgb(5 150 105 / 22%)}
 .business-page .view-files-trial-balance:hover{filter:brightness(.94)}
+
+.business-page .view-files-income-statement{width:min(100%,148px);justify-self:start;border:0;background:linear-gradient(145deg,#7c2d12,#c2410c);color:#fff;box-shadow:0 8px 22px rgb(194 65 12 / 22%)}.business-page .view-files-income-statement:hover{filter:brightness(.94)}
