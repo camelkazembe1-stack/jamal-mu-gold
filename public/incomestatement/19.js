@@ -8,7 +8,7 @@
   const money = value => Number(value || 0).toLocaleString(undefined, {
     minimumFractionDigits: 2, maximumFractionDigits: 2
   });
-  const clean = value => String(value || '').replace(/\\s*A\\/C\\s*$/i, '').trim().toUpperCase();
+  const clean = value => String(value || '').replace(/\s*A\/C\s*$/i, '').trim().toUpperCase();
   const EPSILON = 0.000001;
 
   const groups = [
