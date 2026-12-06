@@ -194,7 +194,7 @@
         if (nonZero(netPurchases)) cogsRows.push(`<tr class="total"><td></td><td>NET PURCHASES</td><td></td><td></td><td class="num">${money(netPurchases)}</td></tr>`);
         if (nonZero(goodsAvailable)) cogsRows.push(`<tr class="total"><td></td><td>GOODS AVAILABLE FOR SALE</td><td></td><td></td><td class="num">${money(goodsAvailable)}</td></tr>`);
         if (nonZero(costOfGoodsSold)) cogsRows.push(`<tr class="total"><td></td><td>COST OF GOODS SOLD</td><td></td><td></td><td class="num">${money(costOfGoodsSold)}</td></tr>`);
-        if (nonZero(grossProfit)) cogsRows.push(`<tr class="grand"><td></td><td>GROSS PROFIT</td><td></td><td></td><td class="num">${money(grossProfit)}</td></tr>`);
+        if (nonZero(grossProfit)) cogsRows.push(`<tr class="grand"><td></td><td>${grossProfit >= 0 ? 'GROSS PROFIT' : 'GROSS LOSS'}</td><td></td><td></td><td class="num">${money(Math.abs(grossProfit))}</td></tr>`);
         addHeading(groups[1].title, cogsRows);
 
         const otherRows = detailRows(2);
@@ -208,22 +208,22 @@
           addHeading(groups[index].title, detail);
         });
 
-        if (nonZero(profitBeforeTax)) rows.push(`<tr class="grand"><td></td><td>PROFIT BEFORE TAX</td><td></td><td></td><td class="num">${money(profitBeforeTax)}</td></tr>`);
+        if (nonZero(profitBeforeTax)) rows.push(`<tr class="grand"><td></td><td>${profitBeforeTax >= 0 ? 'PROFIT BEFORE TAX' : 'LOSS BEFORE TAX'}</td><td></td><td></td><td class="num">${money(Math.abs(profitBeforeTax))}</td></tr>`);
         if (nonZero(tax)) addRow('Less','Income Tax Expense',tax);
-        if (nonZero(netProfit)) rows.push(`<tr class="grand"><td></td><td>NET PROFIT AFTER TAX</td><td></td><td></td><td class="num">${money(netProfit)}</td></tr>`);
+        if (nonZero(netProfit)) rows.push(`<tr class="grand"><td></td><td>${netProfit >= 0 ? 'NET PROFIT AFTER TAX' : 'NET LOSS AFTER TAX'}</td><td></td><td></td><td class="num">${money(Math.abs(netProfit))}</td></tr>`);
 
         const retainedRows = [];
         const retainedRow = (label, amount, action = '') => {
           if (nonZero(amount)) retainedRows.push(`<tr><td>${escapeHtml(action)}</td><td>${escapeHtml(label)}</td><td></td><td></td><td class="num">${money(amount)}</td></tr>`);
         };
         retainedRow('Retained Profit Brought Forward', retainedBroughtForward);
-        retainedRow('Net Profit for the Year', netProfit, 'Add');
+        retainedRow(netProfit >= 0 ? 'Net Profit for the Year' : 'Net Loss for the Year', Math.abs(netProfit), netProfit >= 0 ? 'Add' : 'Less');
         retainedRow('Prior Period Adjustments (Credit)', priorCredit, 'Add');
         retainedRow('Preference Dividends', preferenceDividends, 'Less');
         retainedRow('Ordinary Dividends', ordinaryDividends, 'Less');
         retainedRow('Transfers to Reserves', reserveTransfers, 'Less');
         retainedRow('Prior Period Adjustments (Debit)', priorDebit, 'Less');
-        if (nonZero(retainedCarriedForward)) retainedRows.push(`<tr class="grand"><td></td><td>RETAINED PROFIT CARRIED FORWARD</td><td></td><td></td><td class="num">${money(retainedCarriedForward)}</td></tr>`);
+        if (nonZero(retainedCarriedForward)) retainedRows.push(`<tr class="grand"><td></td><td>${retainedCarriedForward >= 0 ? 'RETAINED PROFIT CARRIED FORWARD' : 'RETAINED LOSS CARRIED FORWARD'}</td><td></td><td></td><td class="num">${money(Math.abs(retainedCarriedForward))}</td></tr>`);
         addHeading('G. RETAINED PROFIT', retainedRows);
 
         body.innerHTML = rows.length ? rows.join('') :

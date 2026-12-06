@@ -1,0 +1,9 @@
+.financial-reports-page{width:100%;padding:14px 0 30px;color:#172033}
+.financial-reports-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.financial-reports-columns{display:grid;grid-template-columns:760px 1180px;gap:14px;width:max-content;align-items:start;padding:0 12px 12px}
+.financial-report-panel{min-width:0;border:1px solid #dbe3ee;border-radius:12px;background:#fff;overflow:hidden}
+.financial-report-heading{margin:0;padding:12px 14px;background:#f1f5f9;border-bottom:1px solid #dbe3ee;font-size:1rem;font-weight:800;color:#172033}
+.financial-report-panel .income-statement-page,.financial-report-panel .balance-sheet-page{width:100%;max-width:none;margin:0;padding:12px}
+.financial-report-panel .income-wrap,.financial-report-panel .balance-sheet-wrap{max-width:100%}
+.financial-report-panel .income-status,.financial-report-panel .balance-sheet-status{min-height:1.2em}
+@media(max-width:767px){.financial-reports-columns{gap:10px;padding:0 8px 10px}.financial-report-heading{font-size:.92rem;padding:10px}.financial-report-panel .income-statement-page,.financial-report-panel .balance-sheet-page{padding:8px}}

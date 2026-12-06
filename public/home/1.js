@@ -66,8 +66,6 @@ document.addEventListener('DOMContentLoaded', () => {
     journals: 'journals',
     ledger: 'ledger',
     'trial-balance': 'trialBalance',
-    'income-statement': 'incomeStatement',
-    'balance-sheet': 'balanceSheet',
     'financial-reports': 'financialReports',
     'sales-journal': 'journal-sales',
     'sales-return-journal': 'journal-salesreturn',
@@ -78,49 +76,52 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   
-  // Financial Reports uses the same tabbed page arrangement as Cash Book.
-  // Each tab delegates to its existing report renderer and accounting logic.
+  // Both existing dynamic report renderers share one horizontal Financial Reports view.
   window.JAMAL_PAGES = window.JAMAL_PAGES || {};
   window.JAMAL_PAGES.financialReports = {
     render(container) {
-      const reportTabs = [
-        { key: 'income-statement', label: 'Income Statement', renderer: 'incomeStatement' },
-        { key: 'balance-sheet', label: 'Balance Sheet', renderer: 'balanceSheet' }
-      ];
       container.innerHTML =
-        '<section class="cash-book-shell financial-reports-shell" aria-label="Financial Reports">' +
-          '<nav class="cash-book-tabs financial-reports-tabs" aria-label="Financial report type">' +
-            reportTabs.map((tab, index) =>
-              '<button type="button" class="cash-book-tab' + (index === 0 ? ' is-active' : '') +
-              '" data-financial-report-tab="' + tab.key + '" aria-pressed="' + (index === 0 ? 'true' : 'false') + '">' +
-              tab.label + '</button>'
-            ).join('') +
-          '</nav>' +
-          '<div class="cash-book-view financial-reports-view" data-financial-reports-view></div>' +
+        '<section class="financial-reports-page" aria-label="Financial Reports">' +
+          '<div class="financial-reports-scroll">' +
+            '<div class="financial-reports-columns">' +
+              '<section class="financial-report-panel financial-report-panel--income" aria-label="Income Statement">' +
+                '<h2 class="financial-report-heading">📊 Income Statement</h2>' +
+                '<div data-financial-income></div>' +
+              '</section>' +
+              '<section class="financial-report-panel financial-report-panel--balance" aria-label="Balance Sheet">' +
+                '<h2 class="financial-report-heading">⚖️ Balance Sheet</h2>' +
+                '<div data-financial-balance></div>' +
+              '</section>' +
+            '</div>' +
+          '</div>' +
         '</section>';
 
-      const panel = container.querySelector('[data-financial-reports-view]');
-      const buttons = Array.from(container.querySelectorAll('[data-financial-report-tab]'));
-      function select(tab) {
-        buttons.forEach((button) => {
-          const active = button.dataset.financialReportTab === tab.key;
-          button.classList.toggle('is-active', active);
-          button.setAttribute('aria-pressed', String(active));
-        });
-        const renderer = window.JAMAL_PAGES[tab.renderer];
-        if (!renderer || typeof renderer.render !== 'function') {
-          panel.innerHTML = '<p class="cash-book-inline-error" role="alert">This financial report is not available.</p>';
-          return;
+      const incomeTarget = container.querySelector('[data-financial-income]');
+      const balanceTarget = container.querySelector('[data-financial-balance]');
+      const incomeRenderer = window.JAMAL_PAGES.incomeStatement;
+      const balanceRenderer = window.JAMAL_PAGES.balanceSheet;
+
+      try {
+        if (incomeRenderer && typeof incomeRenderer.render === 'function') {
+          incomeRenderer.render(incomeTarget);
+        } else {
+          incomeTarget.innerHTML = '<p role="alert">Income Statement is unavailable.</p>';
         }
-        renderer.render(panel);
+      } catch (error) {
+        incomeTarget.innerHTML = '<p role="alert">Income Statement could not be opened.</p>';
+        console.error('JAMAL Income Statement render failed:', error);
       }
-      buttons.forEach((button) => {
-        button.addEventListener('click', () => {
-          const tab = reportTabs.find((item) => item.key === button.dataset.financialReportTab);
-          if (tab) select(tab);
-        });
-      });
-      select(reportTabs[0]);
+
+      try {
+        if (balanceRenderer && typeof balanceRenderer.render === 'function') {
+          balanceRenderer.render(balanceTarget);
+        } else {
+          balanceTarget.innerHTML = '<p role="alert">Balance Sheet is unavailable.</p>';
+        }
+      } catch (error) {
+        balanceTarget.innerHTML = '<p role="alert">Balance Sheet could not be opened.</p>';
+        console.error('JAMAL Balance Sheet render failed:', error);
+      }
     }
   };
 

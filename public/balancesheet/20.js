@@ -74,7 +74,7 @@
       const equity=[];
       if(nz(opening))equity.push('<tr>'+cell('','Opening Capital',opening,0)+'</tr>');
       if(nz(additional))equity.push('<tr>'+cell('Add','Additional Capital',additional,0)+'</tr>');
-      if(nz(profit))equity.push('<tr>'+cell(profit>=0?'Add':'Less','Net Profit / (Loss) for the Year',Math.abs(profit),0)+'</tr>');
+      if(nz(profit))equity.push('<tr>'+cell(profit>=0?'Add':'Less',profit>=0?'Net Profit for the Year':'Net Loss for the Year',Math.abs(profit),0)+'</tr>');
       if(nz(drawings))equity.push('<tr>'+cell('Less','Drawings',drawings,0)+'</tr>');
       if(nz(closing))equity.push('<tr>'+cell('','CLOSING CAPITAL',0,closing,'bs-answer')+'</tr>');
       if(equity.length){right.push(...section('A. CAPITAL / EQUITY','CR',equity));totalLiabilities+=closing;}
