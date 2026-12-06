@@ -337,6 +337,21 @@
     }
     .goog-te-gadget { font-size: 0 !important; }
     .goog-te-gadget .goog-te-combo { font-size: 14px; }
+
+    /* Hide Google's floating translation banner and hover popup without disabling translation. */
+    .goog-te-banner-frame,
+    iframe.goog-te-banner-frame,
+    .goog-te-menu-frame,
+    .goog-te-balloon-frame,
+    #goog-gt-tt,
+    .goog-tooltip,
+    .goog-text-highlight {
+      display: none !important;
+      visibility: hidden !important;
+    }
+    html body {
+      top: 0 !important;
+    }
     /* Keep the sign-in dialog hidden until a save action explicitly requests login. */
     .jamal-auth-overlay[hidden] { display: none; }
     .jamal-auth-overlay {
