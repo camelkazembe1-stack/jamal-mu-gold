@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'all-transactions', label: 'All Transactions', icon: '📋' },
     { id: 'cash-book', label: 'Cash Book', icon: '📖' },
     { id: 'ledger', label: 'Ledger', icon: '📒' },
+    { id: 'income-statement', label: 'Income Statement', icon: '📊' },
     { id: 'journals', label: 'Journal', icon: '📚' },
   ];
   if (window.JAMAL_SIDEBAR && typeof window.JAMAL_SIDEBAR.mount === 'function') {
