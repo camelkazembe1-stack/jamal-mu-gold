@@ -11,17 +11,37 @@
     const group=key(record.group), category=key(record.category), method=key(record.method);
     const amount=Number(record.amount);
     if(!Number.isFinite(amount)||amount<=0)return [];
-    const detail=String(record.description||record.counterpartyName||category||'Transaction').trim();
+    const party=String(record.counterpartyName||record.name||'').trim();
+    const detail=String(record.description||party||category||'Transaction').trim();
     const date=dateOf(record.createdAt);
     const result=[];
-    const add=(account,side)=>result.push({account,side,amount,date,detail,folio});
-    const settlement=method==='BANK'?'Bank A/C':method==='CREDIT'?(group==='OUT'?'Creditors A/C':'Debtors A/C'):'Cash A/C';
+    const add=(account,side,label)=>result.push({account,side,amount,date,detail:label||detail,folio});
+    const cashBank=method==='BANK'?'Bank A/C':'Cash A/C';
+    const debtorAccount=party?party+' — Debtor A/C':'Debtors Control A/C';
+    const creditorAccount=party?party+' — Creditor A/C':'Creditors Control A/C';
+
     if(group==='IN'){
-      if(category==='DEBTORS RECOVER'){add(settlement,'DR');add('Debtors A/C','CR');}
-      else {add(settlement,'DR');add(category==='LOAN RECEIVED'?'Loan Payable A/C':category+' A/C','CR');}
+      if(category==='DEBTORS RECOVER'){
+        add(cashBank,'DR',detail);
+        add(debtorAccount,'CR',detail);
+      } else if(method==='CREDIT'){
+        add(debtorAccount,'DR',detail);
+        add(category+' A/C','CR',detail);
+      } else {
+        add(cashBank,'DR',detail);
+        add(category==='LOAN RECEIVED'?(party?party+' — Loan Payable A/C':'Loan Payable A/C'):category+' A/C','CR',detail);
+      }
     } else if(group==='OUT'){
-      if(category==='CREDITORS RECOVER'){add('Creditors A/C','DR');add(settlement,'CR');}
-      else {add(category+' A/C','DR');add(settlement,'CR');}
+      if(category==='CREDITORS RECOVER'){
+        add(creditorAccount,'DR',detail);
+        add(cashBank,'CR',detail);
+      } else if(method==='CREDIT'){
+        add(category+' A/C','DR',detail);
+        add(creditorAccount,'CR',detail);
+      } else {
+        add(category+' A/C','DR',detail);
+        add(cashBank,'CR',detail);
+      }
     } else if(group==='CONTRA'||group==='DEPOSIT'||group==='CASH WITHDRAWAL'){
       const withdrawal=category==='WITHDRAWAL'||category==='CASH WITHDRAWAL'||group==='CASH WITHDRAWAL';
       if(withdrawal){add('Cash A/C','DR');add('Bank A/C','CR');}
@@ -40,7 +60,7 @@
           <article><span>Difference</span><strong data-ledger-difference>0.00</strong></article>
           <article><span>Ledger Accounts</span><strong data-ledger-account-count>0</strong></article>
         </section>
-        <nav class="ledger-account-tabs" data-ledger-accounts aria-label="Ledger accounts"></nav>
+        <div class="ledger-account-tools"><input type="search" data-ledger-search placeholder="Search debtors, creditors or accounts..." aria-label="Search ledger accounts"><span data-ledger-match-count></span></div><nav class="ledger-account-tabs" data-ledger-accounts aria-label="Ledger accounts"></nav>
         <section class="ledger-detail">
           <header class="ledger-detail-heading"><h2 data-ledger-account-title>Select a ledger account</h2><p data-ledger-account-balance></p></header>
           <div class="ledger-cashbook">
@@ -52,9 +72,11 @@
       </section>`;
       const status=main.querySelector('[data-ledger-status]');
       const tabs=main.querySelector('[data-ledger-accounts]');
+      const accountSearch=main.querySelector('[data-ledger-search]');
+      const matchCount=main.querySelector('[data-ledger-match-count]');
       const debitBody=main.querySelector('[data-ledger-debit]');
       const creditBody=main.querySelector('[data-ledger-credit]');
-      let ledgers=new Map(),active='';
+      let ledgers=new Map(),active='',accountFilter='';
       const rowMarkup=row=>'<tr><td>'+esc(dateText(row.date))+'</td><td>'+esc(row.detail)+'</td><td>'+esc(row.folio)+'</td><td class="ledger-amount">'+money(row.amount)+'</td></tr>';
       function renderAccount(account){
         active=account;
@@ -74,9 +96,12 @@
       }
       function renderTabs(){
         const names=[...ledgers.keys()].sort((a,b)=>a.localeCompare(b));
-        tabs.innerHTML=names.length?names.map(name=>'<button type="button" class="ledger-account-tab'+(name===active?' is-active':'')+'" data-ledger-account="'+esc(name)+'">'+esc(name)+'</button>').join(''):'<p class="ledger-empty">No ledger accounts are available yet.</p>';
+        const filtered=names.filter(name=>name.toLocaleLowerCase().includes(accountFilter.toLocaleLowerCase()));
+        matchCount.textContent=filtered.length+' of '+names.length+' accounts';
+        tabs.innerHTML=filtered.length?filtered.map(name=>'<button type="button" class="ledger-account-tab'+(name===active?' is-active':'')+'" data-ledger-account="'+esc(name)+'">'+esc(name)+'</button>').join(''):'<p class="ledger-empty">No ledger accounts are available yet.</p>';
         tabs.querySelectorAll('[data-ledger-account]').forEach(button=>button.addEventListener('click',()=>renderAccount(button.dataset.ledgerAccount)));
       }
+      accountSearch.addEventListener('input',()=>{accountFilter=accountSearch.value.trim();renderTabs();});
       function load(records){
         ledgers=new Map();let folio=0,totalDr=0,totalCr=0;
         records.slice().sort((a,b)=>(dateOf(a.createdAt)?.getTime()||0)-(dateOf(b.createdAt)?.getTime()||0)).forEach(record=>{
