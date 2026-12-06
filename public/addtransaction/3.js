@@ -440,7 +440,7 @@
           writeRecoveryAccountsCache(records, cacheKey);
           if (activeRecoveryType === accountType && !selectedDebtor) renderRecoveryAccounts(fresh, accountType);
         } catch (error) {
-          const cacheKey = await getRecoveryCacheKey();
+          const cacheKey = await getRecoveryCacheKey().catch(() => null);
           if (!readRecoveryAccountsCache(cacheKey, accountType)) {
             debtorStatus.textContent = error.message || ('Could not load ' + plural + '.');
             form.hidden = true;
