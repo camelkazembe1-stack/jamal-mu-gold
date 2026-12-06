@@ -71,7 +71,7 @@
         '<p class="journal-status" data-journal-status role="status" aria-live="polite">No General Journal transactions found.</p>' +
         '<div class="journal-table-wrap"><table class="journal-table journal-table--general">' +
         '<thead>' +
-        '<tr><th colspan="4" class="journal-in-heading">IN — MONEY RECEIVED</th><th colspan="4" class="journal-out-heading">OUT — MONEY PAID</th></tr>' +
+        '<tr><th colspan="5" class="journal-in-heading">IN — MONEY RECEIVED</th><th colspan="5" class="journal-out-heading">OUT — MONEY PAID</th></tr>' +
         '<tr><th>S/N</th><th>Date</th><th>Details / Account</th><th>Name</th><th>Amount</th>' +
         '<th>S/N</th><th>Date</th><th>Details / Account</th><th>Name</th><th>Amount</th></tr>' +
         '</thead>' +
