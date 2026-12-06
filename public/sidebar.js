@@ -349,8 +349,26 @@
       display: none !important;
       visibility: hidden !important;
     }
-    html body {
+    html, html body {
       top: 0 !important;
+      margin-top: 0 !important;
+    }
+    /* Google has used several different class names for its translation banner. */
+    .VIpgJd-ZVi9od-ORHb-OEVmcd,
+    .VIpgJd-ZVi9od-aZ2wEe-wOH Myf,
+    .VIpgJd-ZVi9od-xl07Ob-OEVmcd,
+    iframe[class*="goog-te-banner"],
+    iframe.goog-te-banner-frame,
+    .goog-te-banner-frame,
+    .goog-te-menu-frame,
+    .goog-te-balloon-frame,
+    #goog-gt-tt,
+    .goog-tooltip,
+    .goog-text-highlight {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
     /* Keep the sign-in dialog hidden until a save action explicitly requests login. */
     .jamal-auth-overlay[hidden] { display: none; }
@@ -432,6 +450,48 @@
     }
   `;
   document.head.appendChild(style);
+
+  // Google Translate may inject its banner after the page and sidebar have loaded.
+  // Hide the banner whenever it appears and undo the page offset Google applies.
+  function suppressGoogleTranslateBanner() {
+    const selectors = [
+      '.goog-te-banner-frame',
+      'iframe.goog-te-banner-frame',
+      'iframe[class*="goog-te-banner"]',
+      '.VIpgJd-ZVi9od-ORHb-OEVmcd',
+      '.VIpgJd-ZVi9od-xl07Ob-OEVmcd',
+      '.goog-te-menu-frame',
+      '.goog-te-balloon-frame',
+      '#goog-gt-tt',
+      '.goog-tooltip',
+      '.goog-text-highlight'
+    ];
+    document.querySelectorAll(selectors.join(',')).forEach((element) => {
+      element.style.setProperty('display', 'none', 'important');
+      element.style.setProperty('visibility', 'hidden', 'important');
+      element.style.setProperty('opacity', '0', 'important');
+      element.style.setProperty('pointer-events', 'none', 'important');
+      if (element.tagName === 'IFRAME') {
+        element.setAttribute('aria-hidden', 'true');
+        element.setAttribute('tabindex', '-1');
+      }
+    });
+    document.documentElement.style.setProperty('top', '0', 'important');
+    document.documentElement.style.setProperty('margin-top', '0', 'important');
+    if (document.body) {
+      document.body.style.setProperty('top', '0', 'important');
+      document.body.style.setProperty('margin-top', '0', 'important');
+    }
+  }
+
+  suppressGoogleTranslateBanner();
+  const googleTranslateBannerObserver = new MutationObserver(suppressGoogleTranslateBanner);
+  googleTranslateBannerObserver.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['style', 'class']
+  });
 
   const sidebar = document.createElement('aside');
   sidebar.className = 'jamal-sidebar';
