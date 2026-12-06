@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'cash-book', label: 'Cash Book', icon: '📖' },
     { id: 'ledger', label: 'Ledger', icon: '📒' },
     { id: 'income-statement', label: 'Income Statement', icon: '📊' },
+    { id: 'balance-sheet', label: 'Balance Sheet', icon: '⚖️' },
     { id: 'journals', label: 'Journal', icon: '📚' },
   ];
   if (window.JAMAL_SIDEBAR && typeof window.JAMAL_SIDEBAR.mount === 'function') {
@@ -67,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ledger: 'ledger',
     'trial-balance': 'trialBalance',
     'income-statement': 'incomeStatement',
+    'balance-sheet': 'balanceSheet',
     'sales-journal': 'journal-sales',
     'sales-return-journal': 'journal-salesreturn',
     'purchases-journal': 'journal-purchases',
