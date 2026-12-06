@@ -449,7 +449,7 @@
           ...(method ? { method } : {}),
           ...(counterpartyName ? { counterpartyName } : {}),
           ...(isLoan ? { repaymentAmount: Math.round(Number(form.elements.repaymentAmount.value) * 100) / 100 } : {}),
-          description: isLoan ? 'Loan Received' : description
+          ...(!isLoan ? { description } : {})
         }];
         if ((isDebtorRecovery || isCreditorRecovery) && amount > selectedDebtorBalance) {
           const excess = Math.round((amount - selectedDebtorBalance) * 100) / 100;
@@ -566,7 +566,7 @@
           method: pendingLoanMethod,
           counterpartyName: loanForm.elements.loanLender.value.trim(),
           repaymentAmount: Math.round(Number(loanForm.elements.loanRepayment.value) * 100) / 100,
-          description: 'Loan Received'
+          // Loan entries use the lender name as their ledger detail; no extra description is needed.
         };
         if (!loan.counterpartyName || !Number.isFinite(loan.repaymentAmount) || loan.repaymentAmount <= 0) {
           feedback.textContent = 'Enter valid lender and repayment details.';

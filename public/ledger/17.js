@@ -12,7 +12,7 @@
     const amount=Number(record.amount);
     if(!Number.isFinite(amount)||amount<=0)return [];
     const party=String(record.counterpartyName||record.name||'').trim();
-    const detail=category==='LOAN RECEIVED'?'Loan Received':String(record.description||party||category||'Transaction').trim();
+    const detail=String(record.description||party||category||'Transaction').trim();
     const date=dateOf(record.createdAt);
     const result=[];
     const add=(account,side,label)=>result.push({account,side,amount,date,detail:label||detail,folio});
