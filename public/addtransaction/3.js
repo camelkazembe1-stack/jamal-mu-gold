@@ -102,7 +102,10 @@
             <h2 class="transaction-step-title"></h2>
             <p class="transaction-feedback" role="status" aria-live="polite"></p>
             <section class="transaction-debtor-picker" data-debtor-picker hidden>
-              <p class="transaction-instruction" data-debtor-status>Searching debtors...</p>
+              <p class="transaction-instruction" data-debtor-status>Preparing account balances...</p>
+              <label class="transaction-debtor-search-label">
+                <input data-debtor-search type="search" autocomplete="off" placeholder="Search debtor or creditor..." aria-label="Search debtors or creditors">
+              </label>
               <div class="transaction-debtor-list" data-debtor-list></div>
               <p class="transaction-instruction" data-debtor-balance hidden></p>
             </section>
@@ -282,48 +285,102 @@
         });
       });
 
-      async function loadDebtors() {
-        debtorStatus.textContent = 'Searching debtors...';
-        try {
-          if (!window.JAMAL || !window.JAMAL.getBusinessTransactions) {
-            throw new Error('Debtor records are not available.');
-          }
-          const records = await window.JAMAL.getBusinessTransactions();
-          const balances = new Map();
-          records.forEach((record) => {
-            const name = String(record.counterpartyName || '').trim();
-            if (!name) return;
-            const key = name.toLocaleLowerCase();
-            const categoryName = String(record.category || '').trim().toUpperCase();
-            const methodName = String(record.method || '').trim().toUpperCase();
-            if (record.group === 'IN' && categoryName === 'SALES' && methodName === 'CREDIT') {
-              const item = balances.get(key) || { name, owed: 0 };
-              item.owed += Number(record.amount) || 0;
-              balances.set(key, item);
-            } else if (record.group === 'IN' && categoryName === 'DEBTORS RECOVER') {
-              const item = balances.get(key) || { name, owed: 0 };
-              item.owed -= Number(record.amount) || 0;
-              balances.set(key, item);
+      // Share one transaction read between debtor and creditor recovery.
+      // Start it in the background so it is already in flight when a recovery
+      // option is selected. Failed reads are not cached, allowing a retry.
+      let businessTransactionsPromise = null;
+      let businessTransactionsCache = null;
+
+      function getBusinessTransactionsOnce() {
+        if (businessTransactionsCache) return Promise.resolve(businessTransactionsCache);
+        if (!businessTransactionsPromise) {
+          businessTransactionsPromise = Promise.resolve().then(async () => {
+            if (!window.JAMAL || !window.JAMAL.getBusinessTransactions) {
+              throw new Error('Business transaction records are not available.');
             }
+            const records = await window.JAMAL.getBusinessTransactions();
+            businessTransactionsCache = Array.isArray(records) ? records : [];
+            return businessTransactionsCache;
+          }).catch((error) => {
+            businessTransactionsPromise = null;
+            throw error;
           });
-          const available = [...balances.values()].filter((item) => item.owed > 0.000001)
-            .sort((a, b) => a.name.localeCompare(b.name));
+        }
+        return businessTransactionsPromise;
+      }
+
+      function buildOutstandingAccounts(records, accountType) {
+        const balances = new Map();
+        const isDebtor = accountType === 'debtor';
+        records.forEach((record) => {
+          const name = String(record.counterpartyName || '').trim();
+          if (!name) return;
+          const key = name.toLocaleLowerCase();
+          const categoryName = String(record.category || '').trim().toUpperCase();
+          const methodName = String(record.method || '').trim().toUpperCase();
+          const isCreditOpening = isDebtor
+            ? record.group === 'IN' && categoryName === 'SALES' && methodName === 'CREDIT'
+            : record.group === 'OUT' && categoryName === 'PURCHASES' && methodName === 'CREDIT';
+          const isRecovery = isDebtor
+            ? record.group === 'IN' && categoryName === 'DEBTORS RECOVER'
+            : record.group === 'OUT' && categoryName === 'CREDITORS RECOVER';
+          if (!isCreditOpening && !isRecovery) return;
+          const item = balances.get(key) || { name, owed: 0 };
+          item.owed += (isCreditOpening ? 1 : -1) * (Number(record.amount) || 0);
+          balances.set(key, item);
+        });
+        return [...balances.values()]
+          .filter((item) => item.owed > 0.000001)
+          .sort((a, b) => a.name.localeCompare(b.name));
+      }
+
+      async function loadRecoveryAccounts(accountType) {
+        const isDebtor = accountType === 'debtor';
+        const label = isDebtor ? 'debtor' : 'creditor';
+        const plural = isDebtor ? 'debtors' : 'creditors';
+        const search = main.querySelector('[data-debtor-search]');
+        debtorStatus.textContent = 'Loading ' + plural + '...';
+        debtorList.innerHTML = '';
+        if (search) {
+          search.value = '';
+          search.hidden = true;
+        }
+        form.hidden = true;
+        try {
+          const records = await getBusinessTransactionsOnce();
+          const available = buildOutstandingAccounts(records, accountType);
           if (!available.length) {
-            debtorStatus.textContent = 'No available debtors.';
-            form.hidden = true;
+            debtorStatus.textContent = 'No available ' + plural + '.';
             return;
           }
-          debtorStatus.textContent = 'Select a debtor:';
-          debtorList.innerHTML = available.map((item) =>
-            '<button type="button" class="transaction-choice transaction-debtor-choice" data-debtor-name="' +
-            escapeAttribute(item.name) + '" data-debtor-owed="' + item.owed + '">' +
-            escapeHtml(item.name) + '</button>'
-          ).join('');
+          debtorStatus.textContent = 'Select a ' + label + ':';
+          if (search) search.hidden = false;
+          const renderList = () => {
+            const term = String(search && search.value || '').trim().toLocaleLowerCase();
+            const filtered = term
+              ? available.filter((item) => item.name.toLocaleLowerCase().includes(term))
+              : available;
+            debtorList.innerHTML = filtered.map((item) =>
+              '<button type="button" class="transaction-choice transaction-debtor-choice" data-debtor-name="' +
+              escapeAttribute(item.name) + '" data-debtor-owed="' + item.owed + '">' +
+              escapeHtml(item.name) + '</button>'
+            ).join('');
+            if (!filtered.length) {
+              debtorList.innerHTML = '<p class="transaction-instruction">No matching ' + plural + '.</p>';
+            }
+          };
+          if (search && !search.dataset.bound) {
+            search.addEventListener('input', renderList);
+            search.dataset.bound = 'true';
+          }
+          renderList();
           debtorList.querySelectorAll('[data-debtor-name]').forEach((button) => {
             button.addEventListener('click', () => {
               selectedDebtor = button.dataset.debtorName;
               selectedDebtorBalance = Number(button.dataset.debtorOwed);
-              debtorBalance.textContent = selectedDebtor + ' owes ' + money(selectedDebtorBalance) + '. Enter amount received.';
+              debtorBalance.textContent = isDebtor
+                ? selectedDebtor + ' owes ' + money(selectedDebtorBalance) + '. Enter amount received.'
+                : 'You owe ' + selectedDebtor + ' ' + money(selectedDebtorBalance) + '. Enter amount paid.';
               debtorBalance.hidden = false;
               form.elements.counterparty.value = selectedDebtor;
               form.hidden = false;
@@ -331,66 +388,22 @@
             });
           });
         } catch (error) {
-          debtorStatus.textContent = error.message || 'Could not search debtors.';
+          debtorStatus.textContent = error.message || ('Could not load ' + plural + '.');
           form.hidden = true;
         }
       }
 
-
-      async function loadCreditors() {
-        debtorStatus.textContent = 'Search Creditors';
-        try {
-          if (!window.JAMAL || !window.JAMAL.getBusinessTransactions) {
-            throw new Error('Creditor records are not available.');
-          }
-          const records = await window.JAMAL.getBusinessTransactions();
-          const balances = new Map();
-          records.forEach((record) => {
-            const name = String(record.counterpartyName || '').trim();
-            if (!name) return;
-            const key = name.toLocaleLowerCase();
-            const categoryName = String(record.category || '').trim().toUpperCase();
-            const methodName = String(record.method || '').trim().toUpperCase();
-            if (record.group === 'OUT' && categoryName === 'PURCHASES' && methodName === 'CREDIT') {
-              const item = balances.get(key) || { name, owed: 0 };
-              item.owed += Number(record.amount) || 0;
-              balances.set(key, item);
-            } else if (record.group === 'OUT' && categoryName === 'CREDITORS RECOVER') {
-              const item = balances.get(key) || { name, owed: 0 };
-              item.owed -= Number(record.amount) || 0;
-              balances.set(key, item);
-            }
-          });
-          const available = [...balances.values()].filter((item) => item.owed > 0.000001)
-            .sort((a, b) => a.name.localeCompare(b.name));
-          if (!available.length) {
-            debtorStatus.textContent = 'No available creditors.';
-            form.hidden = true;
-            return;
-          }
-          debtorStatus.textContent = 'Select a creditor:';
-          debtorList.innerHTML = available.map((item) =>
-            '<button type="button" class="transaction-choice transaction-debtor-choice" data-debtor-name="' +
-            escapeAttribute(item.name) + '" data-debtor-owed="' + item.owed + '">' +
-            escapeHtml(item.name) + '</button>'
-          ).join('');
-          debtorList.querySelectorAll('[data-debtor-name]').forEach((button) => {
-            button.addEventListener('click', () => {
-              selectedDebtor = button.dataset.debtorName;
-              selectedDebtorBalance = Number(button.dataset.debtorOwed);
-              debtorBalance.textContent = selectedDebtor + ' is owed ' + money(selectedDebtorBalance) + '. Enter amount paid.';
-              debtorBalance.hidden = false;
-              form.elements.counterparty.value = selectedDebtor;
-              form.hidden = false;
-              form.elements.amount.focus();
-            });
-          });
-        } catch (error) {
-          debtorStatus.textContent = error.message || 'Could not search creditors.';
-          form.hidden = true;
-        }
+      function loadDebtors() {
+        return loadRecoveryAccounts('debtor');
       }
 
+      function loadCreditors() {
+        return loadRecoveryAccounts('creditor');
+      }
+
+      // Warm the shared data request without delaying the transaction page.
+      // Recovery selection will reuse this in-flight request or its result.
+      getBusinessTransactionsOnce().catch(() => {});
       const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[char]));
