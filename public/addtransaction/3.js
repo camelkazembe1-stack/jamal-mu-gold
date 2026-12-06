@@ -285,11 +285,43 @@
         });
       });
 
-      // Share one transaction read between debtor and creditor recovery.
-      // Start it in the background so it is already in flight when a recovery
-      // option is selected. Failed reads are not cached, allowing a retry.
+      // Keep a compact, per-user browser cache of outstanding debtors and creditors.
+      // Firebase remains authoritative and refreshes the cache in the background.
       let businessTransactionsPromise = null;
       let businessTransactionsCache = null;
+      let activeRecoveryType = null;
+      const recoveryCachePrefix = 'jamal:recovery-accounts:v1:';
+
+      async function getRecoveryCacheKey() {
+        if (!window.JAMAL || !window.JAMAL.currentUser) return null;
+        const user = await window.JAMAL.currentUser;
+        return user && user.uid ? recoveryCachePrefix + user.uid : null;
+      }
+
+      function readRecoveryAccountsCache(cacheKey, accountType) {
+        if (!cacheKey) return null;
+        try {
+          const saved = JSON.parse(window.localStorage.getItem(cacheKey) || 'null');
+          const list = saved && saved[accountType === 'debtor' ? 'debtors' : 'creditors'];
+          return Array.isArray(list) ? list : null;
+        } catch (_error) {
+          return null;
+        }
+      }
+
+      function writeRecoveryAccountsCache(records, cacheKey) {
+        if (!cacheKey) return;
+        try {
+          window.localStorage.setItem(cacheKey, JSON.stringify({
+            version: 1,
+            updatedAt: Date.now(),
+            debtors: buildOutstandingAccounts(records, 'debtor'),
+            creditors: buildOutstandingAccounts(records, 'creditor')
+          }));
+        } catch (error) {
+          console.warn('JAMAL could not save the recovery-account browser cache:', error);
+        }
+      }
 
       function getBusinessTransactionsOnce() {
         if (businessTransactionsCache) return Promise.resolve(businessTransactionsCache);
@@ -300,6 +332,8 @@
             }
             const records = await window.JAMAL.getBusinessTransactions();
             businessTransactionsCache = Array.isArray(records) ? records : [];
+            const cacheKey = await getRecoveryCacheKey();
+            writeRecoveryAccountsCache(businessTransactionsCache, cacheKey);
             return businessTransactionsCache;
           }).catch((error) => {
             businessTransactionsPromise = null;
@@ -345,65 +379,74 @@
           .sort((a, b) => a.name.localeCompare(b.name));
       }
 
-      async function loadRecoveryAccounts(accountType) {
+      function renderRecoveryAccounts(available, accountType) {
         const isDebtor = accountType === 'debtor';
         const label = isDebtor ? 'debtor' : 'creditor';
         const plural = isDebtor ? 'debtors' : 'creditors';
         const search = main.querySelector('[data-debtor-search]');
-        debtorStatus.textContent = 'Loading ' + plural + '...';
-        debtorList.innerHTML = '';
-        if (search) {
-          search.value = '';
-          search.hidden = true;
-        }
-        form.hidden = true;
-        try {
-          const records = await getBusinessTransactionsOnce();
-          const available = buildOutstandingAccounts(records, accountType);
-          if (!available.length) {
-            debtorStatus.textContent = 'No available ' + plural + '.';
-            return;
-          }
-          debtorStatus.textContent = 'Select a ' + label + ':';
-          if (search) search.hidden = false;
-          const renderList = () => {
-            const term = String(search && search.value || '').trim().toLocaleLowerCase();
-            const filtered = term
-              ? available.filter((item) => item.name.toLocaleLowerCase().includes(term))
-              : available;
-            debtorList.innerHTML = filtered.map((item) =>
-              '<button type="button" class="transaction-choice transaction-debtor-choice" data-debtor-name="' +
-              escapeAttribute(item.name) + '" data-debtor-owed="' + item.owed + '">' +
-              escapeHtml(item.name) + '</button>'
-            ).join('');
-            if (!filtered.length) {
-              debtorList.innerHTML = '<p class="transaction-instruction">No matching ' + plural + '.</p>';
-            }
-          };
-          if (search && !search.dataset.bound) {
-            search.addEventListener('input', renderList);
-            search.dataset.bound = 'true';
-          }
-          renderList();
-          debtorList.querySelectorAll('[data-debtor-name]').forEach((button) => {
-            button.addEventListener('click', () => {
-              selectedDebtor = button.dataset.debtorName;
-              selectedDebtorBalance = Number(button.dataset.debtorOwed);
-              debtorBalance.textContent = isDebtor
-                ? selectedDebtor + ' owes ' + money(selectedDebtorBalance) + '. Enter amount received.'
-                : 'You owe ' + selectedDebtor + ' ' + money(selectedDebtorBalance) + '. Enter amount paid.';
-              debtorBalance.hidden = false;
-              form.elements.counterparty.value = selectedDebtor;
-              form.hidden = false;
-              form.elements.amount.focus();
-            });
-          });
-        } catch (error) {
-          debtorStatus.textContent = error.message || ('Could not load ' + plural + '.');
+        if (!available.length) {
+          debtorStatus.textContent = 'No available ' + plural + '.';
+          debtorList.innerHTML = '';
+          if (search) search.hidden = true;
           form.hidden = true;
+          return;
         }
+        debtorStatus.textContent = 'Select a ' + label + ':';
+        if (search) search.hidden = false;
+        const renderList = () => {
+          const term = String(search && search.value || '').trim().toLocaleLowerCase();
+          const filtered = term ? available.filter((item) => item.name.toLocaleLowerCase().includes(term)) : available;
+          debtorList.innerHTML = filtered.map((item) =>
+            '<button type="button" class="transaction-choice transaction-debtor-choice" data-debtor-name="' +
+            escapeAttribute(item.name) + '" data-debtor-owed="' + item.owed + '">' +
+            escapeHtml(item.name) + ' — ' + money(item.owed) + '</button>'
+          ).join('');
+          if (!filtered.length) debtorList.innerHTML = '<p class="transaction-instruction">No matching ' + plural + '.</p>';
+        };
+        if (search) search.oninput = renderList;
+        if (!debtorList.dataset.bound) {
+          debtorList.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-debtor-name]');
+            if (!button || !debtorList.contains(button)) return;
+            selectedDebtor = button.dataset.debtorName;
+            selectedDebtorBalance = Number(button.dataset.debtorOwed);
+            debtorBalance.textContent = activeRecoveryType === 'debtor'
+              ? selectedDebtor + ' owes ' + money(selectedDebtorBalance) + '. Enter amount received.'
+              : 'You owe ' + selectedDebtor + ' ' + money(selectedDebtorBalance) + '. Enter amount paid.';
+            debtorBalance.hidden = false;
+            form.elements.counterparty.value = selectedDebtor;
+            form.hidden = false;
+            form.elements.amount.focus();
+          });
+          debtorList.dataset.bound = 'true';
+        }
+        renderList();
       }
 
+      async function loadRecoveryAccounts(accountType) {
+        const plural = accountType === 'debtor' ? 'debtors' : 'creditors';
+        const search = main.querySelector('[data-debtor-search]');
+        activeRecoveryType = accountType;
+        debtorStatus.textContent = 'Loading ' + plural + '...';
+        debtorList.innerHTML = '';
+        if (search) { search.value = ''; search.hidden = true; }
+        form.hidden = true;
+        try {
+          const cacheKey = await getRecoveryCacheKey();
+          const cached = readRecoveryAccountsCache(cacheKey, accountType);
+          if (cached) renderRecoveryAccounts(cached, accountType);
+          const records = await getBusinessTransactionsOnce();
+          const fresh = buildOutstandingAccounts(records, accountType);
+          writeRecoveryAccountsCache(records, cacheKey);
+          if (activeRecoveryType === accountType && !selectedDebtor) renderRecoveryAccounts(fresh, accountType);
+        } catch (error) {
+          const cacheKey = await getRecoveryCacheKey();
+          if (!readRecoveryAccountsCache(cacheKey, accountType)) {
+            debtorStatus.textContent = error.message || ('Could not load ' + plural + '.');
+            form.hidden = true;
+          }
+        }
+      }
       function loadDebtors() {
         return loadRecoveryAccounts('debtor');
       }
@@ -630,7 +673,23 @@
             }
           }
 
-          await window.JAMAL.saveTransactionGroup(records);
+          const savedGroup = await window.JAMAL.saveTransactionGroup(records);
+          if (!businessTransactionsCache && businessTransactionsPromise) {
+            try { await businessTransactionsPromise; } catch (_error) {}
+          }
+          if (businessTransactionsCache) {
+            const ids = savedGroup && Array.isArray(savedGroup.ids) ? savedGroup.ids : [];
+            records.forEach((record, index) => {
+              businessTransactionsCache.push({ ...record, id: ids[index] || '', createdAt: new Date().toISOString() });
+            });
+            const cacheKey = await getRecoveryCacheKey();
+            writeRecoveryAccountsCache(businessTransactionsCache, cacheKey);
+          } else {
+            const cacheKey = await getRecoveryCacheKey();
+            if (cacheKey) {
+              try { window.localStorage.removeItem(cacheKey); } catch (_error) {}
+            }
+          }
           const hasLoan = records.some((record) =>
             String(record.category || '').toUpperCase() === 'LOAN RECEIVED'
           );
