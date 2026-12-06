@@ -27,11 +27,10 @@
   const incomeNames=['SALES','DISCOUNT RECEIVED','COMMISSION RECEIVED','RENT RECEIVED','INTEREST RECEIVED','DIVIDEND RECEIVED','SERVICE INCOME','OTHER INCOME'];
   const expenseNames=['PURCHASES','CARRIAGE INWARDS','FREIGHT INWARDS','IMPORT DUTY','CUSTOMS DUTY','DIRECT WAGES','FACTORY WAGES','SALARIES','WAGES','RENT EXPENSE','ELECTRICITY','WATER','TELEPHONE','INTERNET','STATIONERY','REPAIRS','INSURANCE EXPENSE','FUEL EXPENSE','ADVERTISING','BANK CHARGES','DEPRECIATION','AMORTISATION','LOAN INTEREST','INTEREST ON LOAN','BAD DEBTS'];
   const cell=(a,p,d,v,cls='')=>'<td>'+esc(a||'')+'</td><td>'+esc(p)+'</td><td class="num">'+(nz(d)?money(d):'')+'</td><td class="num '+cls+'">'+(nz(v)?money(v):'')+'</td>';
-  const section=(title,side,rows)=>rows.length?['<tr class="bs-section"><td colspan="4">'+side+' — '+esc(title)+'</td><td colspan="4"></td></tr>',...rows]:[];
+  const section=(title,side,rows)=>rows.length?['<tr class="bs-section">'+(side==='DR'?'<td colspan="4">DR — '+esc(title)+'</td><td colspan="4"></td>':'<td colspan="4"></td><td colspan="4">CR — '+esc(title)+'</td>')+'</tr>',...rows]:[];
   window.JAMAL_PAGES.balanceSheet={render(main){
     main.innerHTML="<section class=\"balance-sheet-page\" aria-label=\"Balance Sheet\">\n<div class=\"balance-sheet-toolbar\"><label for=\"bs-date\">As at</label><input id=\"bs-date\" type=\"date\" data-bs-date></div>\n<p class=\"balance-sheet-status\" data-bs-status role=\"status\" aria-live=\"polite\">No non-zero balances to display.</p>\n<div class=\"balance-sheet-wrap\"><table class=\"balance-sheet-table\">\n<thead><tr><th colspan=\"4\">DR — ASSETS</th><th colspan=\"4\">CR — CAPITAL &amp; LIABILITIES</th></tr>\n<tr><th>ADD / LESS</th><th>PARTICULARS</th><th>DR (TZS)</th><th>AMOUNT (TZS)</th><th>ADD / LESS</th><th>PARTICULARS</th><th>CR (TZS)</th><th>AMOUNT (TZS)</th></tr></thead>\n<tbody data-bs-body><tr><td colspan=\"8\" class=\"bs-empty\">No non-zero balances to display.</td></tr></tbody><tfoot data-bs-foot></tfoot>\n</table></div></section>";
-    const body=main.querySelector('[data-bs-body]'),foot=main.querySelector('[data-bs-foot]'),status=main.querySelector('[data-bs-status]'),date=main.querySelector('[data-bs-date]');
-    const now=new Date();date.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+    const body=main.querySelector('[data-bs-body]'),foot=main.querySelector('[data-bs-foot]'),status=main.querySelector('[data-bs-status]');
     Promise.resolve().then(async()=>{
       if(!window.JAMAL||typeof window.JAMAL.getBusinessTransactions!=='function')throw Error('Transaction service is not ready.');
       if(!window.JAMAL_ACCOUNTING||typeof window.JAMAL_ACCOUNTING.postings!=='function')throw Error('Ledger posting rules are not available.');
@@ -98,7 +97,6 @@
       foot.innerHTML='<tr class="bs-grand"><td colspan="2">TOTAL ASSETS</td><td></td><td class="num">'+money(totalAssets)+'</td><td colspan="2">TOTAL CAPITAL &amp; LIABILITIES</td><td></td><td class="num">'+money(totalLiabilities)+'</td></tr><tr class="bs-check"><td colspan="6">BALANCE CHECK</td><td colspan="2" class="num">'+(Math.abs(totalAssets-totalLiabilities)<=0.01?'BALANCED':'DIFFERENCE: '+money(totalAssets-totalLiabilities))+'</td></tr>';
       if(!left.length&&!right.length)body.innerHTML='<tr><td colspan="8" class="bs-empty">No non-zero balances found.</td></tr>';
       status.textContent=records.length+' transaction(s) processed. Zero-value rows are hidden.';
-      date.addEventListener('change',()=>{status.textContent='Statement date: '+date.value+' · Transactions currently retrieved from the system.';});
     }).catch(error=>{if(!main.isConnected)return;status.textContent=error.message||'Could not retrieve Balance Sheet.';body.innerHTML='<tr><td colspan="8" class="bs-empty">Balance Sheet data could not be retrieved.</td></tr>';foot.innerHTML='';});
   }};
 })();
