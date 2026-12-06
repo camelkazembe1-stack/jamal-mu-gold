@@ -3,7 +3,7 @@
   window.JAMAL_PAGES = window.JAMAL_PAGES || {};
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money = value => Number(value || 0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-  const cleanName = value => String(value || '').replace(new RegExp('\\\\s*A/C\\\\s*$','i'),'').trim();
+  const cleanName = value => String(value || '').replace(new RegExp('\\s*A/C\\s*$','i'),'').trim();
   window.JAMAL_PAGES.trialBalance = {
     render(main) {
       main.innerHTML = `<section class="trial-balance-page" aria-label="Trial Balance"><p class="trial-balance-status" data-trial-balance-status role="status" aria-live="polite">Trial Balance records will appear here.</p><div class="trial-balance-table-wrap"><table class="trial-balance-table"><thead><tr><th>S/N</th><th>Details</th><th>CR</th><th>DR</th></tr></thead><tbody data-trial-balance-body><tr><td colspan="4" class="trial-balance-empty">No balances available.</td></tr></tbody><tfoot data-trial-balance-foot></tfoot></table></div></section>`;
