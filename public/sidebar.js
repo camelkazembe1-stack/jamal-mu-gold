@@ -247,7 +247,7 @@
     .jamal-language-page {
       position: fixed;
       z-index: 900;
-      inset: 0;
+      inset: 0 0 0 248px;
       display: flex;
       flex-direction: column;
       box-sizing: border-box;
@@ -436,6 +436,7 @@
       .jamal-sidebar.is-open { transform: translateX(0); }
       .jamal-sidebar__toggle { display: inline-grid; place-items: center; }
       .jamal-app-content { margin-left: 0; }
+      .jamal-language-page { inset: 0; }
       body.jamal-sidebar-open::after {
         position: fixed;
         z-index: 999;
