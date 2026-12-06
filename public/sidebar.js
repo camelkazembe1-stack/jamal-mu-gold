@@ -158,7 +158,7 @@
     .jamal-sidebar__settings[aria-expanded="true"] { background: #334966; }
     .jamal-settings-panel {
       position: fixed;
-      inset: 0;
+      inset: 0 0 0 248px;
       z-index: 900;
       display: flex;
       flex-direction: column;
@@ -261,7 +261,7 @@
       flex: 0 0 auto;
       align-items: center;
       gap: 14px;
-      max-width: 900px;
+      max-width: 760px;
       width: 100%;
       margin: 0 auto 18px;
     }
@@ -279,7 +279,7 @@
     .jamal-language-page__hint { margin: 3px 0 0; color: #64748b; font-size: .9rem; }
     .jamal-language-page__search {
       box-sizing: border-box;
-      width: min(100%, 900px);
+      width: min(100%, 760px);
       min-height: 46px;
       flex: 0 0 auto;
       margin: 0 auto 14px;
@@ -292,9 +292,9 @@
     }
     .jamal-language-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: 8px;
-      width: min(100%, 900px);
+      width: min(100%, 760px);
       margin: 0 auto;
       padding: 0 2px 24px;
       overflow-y: auto;
@@ -322,7 +322,7 @@
       font-weight: 700;
     }
     .jamal-language-page__status {
-      width: min(100%, 900px);
+      width: min(100%, 760px);
       margin: 10px auto 0;
       color: #475569;
       font-size: .9rem;
@@ -436,6 +436,7 @@
       .jamal-sidebar.is-open { transform: translateX(0); }
       .jamal-sidebar__toggle { display: inline-grid; place-items: center; }
       .jamal-app-content { margin-left: 0; }
+      .jamal-settings-panel,
       .jamal-language-page { inset: 0; }
       body.jamal-sidebar-open::after {
         position: fixed;
