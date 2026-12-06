@@ -71,28 +71,52 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   
-  // Journal landing page: keep the five existing journal renderers intact and
-  // route each square tile through this page controller.
+  // Journal uses the same tabbed navigation pattern as Cash Book while
+  // retaining each journal's existing accounting renderer and data rules.
   window.JAMAL_PAGES = window.JAMAL_PAGES || {};
   window.JAMAL_PAGES.journals = {
-    render(container, navigate) {
-      const journalTiles = [
-        { route: 'sales-journal', label: 'Sales Journal', icon: '🧾', tone: 'sales' },
-        { route: 'sales-return-journal', label: 'Sales Return Journal', icon: '↩️', tone: 'sales-return' },
-        { route: 'purchases-journal', label: 'Purchases Journal', icon: '🛒', tone: 'purchases' },
-        { route: 'purchases-return-journal', label: 'Purchases Return Journal', icon: '📦', tone: 'purchases-return' },
-        { route: 'general-journal', label: 'General Journal', icon: '📚', tone: 'general' }
+    render(container) {
+      const journalTabs = [
+        { route: 'sales-journal', key: 'sales', label: 'Sales Journal', renderer: 'journal-sales' },
+        { route: 'sales-return-journal', key: 'sales-return', label: 'Sales Return Journal', renderer: 'journal-salesreturn' },
+        { route: 'purchases-journal', key: 'purchases', label: 'Purchases Journal', renderer: 'journal-purchases' },
+        { route: 'purchases-return-journal', key: 'purchases-return', label: 'Purchases Return Journal', renderer: 'journal-purchasesreturn' },
+        { route: 'general-journal', key: 'general', label: 'General Journal', renderer: 'journal-general' }
       ];
-      container.innerHTML = '<section class="journal-menu" aria-label="Journals">' +
-        '<div class="journal-menu__grid">' +
-        journalTiles.map((tile) =>
-          '<button type="button" class="journal-menu__tile journal-menu__tile--' + tile.tone +
-          '" data-journal-route="' + tile.route + '" aria-label="' + tile.label + '">' +
-          '<span class="journal-menu__icon" aria-hidden="true">' + tile.icon + '</span>' +
-          '<span class="journal-menu__label">' + tile.label + '</span>' +
-          '</button>'
-        ).join('') +
-        '</div></section>';
+      container.innerHTML =
+        '<section class="journal-shell" aria-label="Journal">' +
+          '<nav class="journal-tabs" aria-label="Journal type">' +
+            journalTabs.map((tab, index) =>
+              '<button type="button" class="journal-tab' + (index === 0 ? ' is-active' : '') +
+              '" data-journal-tab="' + tab.key + '" aria-pressed="' + (index === 0 ? 'true' : 'false') + '">' +
+              tab.label + '</button>'
+            ).join('') +
+          '</nav>' +
+          '<div class="journal-view" data-journal-view></div>' +
+        '</section>';
+
+      const panel = container.querySelector('[data-journal-view]');
+      const buttons = Array.from(container.querySelectorAll('[data-journal-tab]'));
+      function select(tab) {
+        buttons.forEach((button) => {
+          const active = button.dataset.journalTab === tab.key;
+          button.classList.toggle('is-active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+        const renderer = window.JAMAL_PAGES[tab.renderer];
+        if (!renderer || typeof renderer.render !== 'function') {
+          panel.innerHTML = '<p class="journal-inline-error" role="alert">This Journal view is not available.</p>';
+          return;
+        }
+        renderer.render(panel);
+      }
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const tab = journalTabs.find((item) => item.key === button.dataset.journalTab);
+          if (tab) select(tab);
+        });
+      });
+      select(journalTabs[0]);
     }
   };
 
