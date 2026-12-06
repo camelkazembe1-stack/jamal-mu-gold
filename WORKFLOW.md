@@ -9,7 +9,9 @@ The goal is to implement requested changes safely without damaging the project, 
 - Receive and understand the user's request.
 - Identify exactly what the user wants.
 - Do not start coding before understanding the request.
-- If something is unclear, discuss it with the user first.
+- Do not ask for confirmation or permission after the user has clearly requested a change. Treat the user's demand as authorization to implement it and proceed directly.
+- Do not interrupt implementation with approval questions, repeated confirmations, or requests to restate an already clear instruction.
+- Ask a question only when a genuinely essential detail is missing and implementation cannot safely or correctly proceed without it, or when the request is materially ambiguous.
 
 ## STEP 2: INSPECT THE REPOSITORY
 - Inspect the current GitHub repository state before making changes.
@@ -80,7 +82,7 @@ After implementation and successful testing:
 1. Review all modified, created, and deleted files.
 2. Confirm that only relevant changes are included.
 3. Commit the completed changes in one organized commit for the requested batch.
-4. Push the commit directly to the correct GitHub repository when authorized.
+4. A clear user request is authorization to implement and commit the requested change; push the commit directly to the correct GitHub repository without asking for an additional confirmation.
 5. Confirm that the push succeeded.
 6. Report the commit and summarize the changes.
 
@@ -139,3 +141,13 @@ Every requested change must improve the JAMAL project without destroying existin
 - When data is unavailable, keep the page visible and show an inline empty state or clear inline error.
 - Do not confuse application/database loading failures with internet connectivity failures unless connectivity has actually been tested.
 - Apply this rule to every current and future JAMAL page, not only one module.
+
+
+## PERMANENT NO-UNNECESSARY-CONFIRMATION RULE
+
+- When the project owner sends a clear development demand, begin the required repository inspection and implementation directly.
+- Do not ask whether the owner is sure, do not request confirmation to start, and do not ask for permission again for actions already included in the demand.
+- The demand itself is the instruction and authorization to make the requested changes, test them, and commit/push them according to this workflow.
+- Do not ask the owner to repeat information already available in the request, repository, or conversation context.
+- Ask only if a critical requirement is genuinely ambiguous, an essential input is unavailable, or proceeding would risk an irreversible action outside the requested scope.
+- Report the completed work and any genuine blocker after acting; do not replace action with a progress-only or confirmation question.
