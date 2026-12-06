@@ -355,7 +355,6 @@
     }
     /* Google has used several different class names for its translation banner. */
     .VIpgJd-ZVi9od-ORHb-OEVmcd,
-    .VIpgJd-ZVi9od-aZ2wEe-wOH Myf,
     .VIpgJd-ZVi9od-xl07Ob-OEVmcd,
     iframe[class*="goog-te-banner"],
     iframe.goog-te-banner-frame,
@@ -466,21 +465,27 @@
       '.goog-tooltip',
       '.goog-text-highlight'
     ];
+    const setImportant = (element, property, value) => {
+      if (element.style.getPropertyValue(property) !== value ||
+          element.style.getPropertyPriority(property) !== 'important') {
+        element.style.setProperty(property, value, 'important');
+      }
+    };
     document.querySelectorAll(selectors.join(',')).forEach((element) => {
-      element.style.setProperty('display', 'none', 'important');
-      element.style.setProperty('visibility', 'hidden', 'important');
-      element.style.setProperty('opacity', '0', 'important');
-      element.style.setProperty('pointer-events', 'none', 'important');
+      setImportant(element, 'display', 'none');
+      setImportant(element, 'visibility', 'hidden');
+      setImportant(element, 'opacity', '0');
+      setImportant(element, 'pointer-events', 'none');
       if (element.tagName === 'IFRAME') {
-        element.setAttribute('aria-hidden', 'true');
-        element.setAttribute('tabindex', '-1');
+        if (element.getAttribute('aria-hidden') !== 'true') element.setAttribute('aria-hidden', 'true');
+        if (element.getAttribute('tabindex') !== '-1') element.setAttribute('tabindex', '-1');
       }
     });
-    document.documentElement.style.setProperty('top', '0', 'important');
-    document.documentElement.style.setProperty('margin-top', '0', 'important');
+    setImportant(document.documentElement, 'top', '0px');
+    setImportant(document.documentElement, 'margin-top', '0px');
     if (document.body) {
-      document.body.style.setProperty('top', '0', 'important');
-      document.body.style.setProperty('margin-top', '0', 'important');
+      setImportant(document.body, 'top', '0px');
+      setImportant(document.body, 'margin-top', '0px');
     }
   }
 
