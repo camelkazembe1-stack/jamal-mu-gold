@@ -290,7 +290,7 @@
       let businessTransactionsPromise = null;
       let businessTransactionsCache = null;
       let activeRecoveryType = null;
-      const recoveryCachePrefix = 'jamal:recovery-accounts:v1:';
+      const recoveryCachePrefix = 'jamal:recovery-accounts:v2:';
 
       async function getRecoveryCacheKey() {
         if (!window.JAMAL || !window.JAMAL.currentUser) return null;
@@ -346,34 +346,50 @@
       function buildOutstandingAccounts(records, accountType) {
         const balances = new Map();
         const isDebtor = accountType === 'debtor';
-        records.forEach((record) => {
-          // Older JAMAL records may store the counterparty under "name";
-          // current records use "counterpartyName".
-          const name = String(
-            record.counterpartyName || record.name || record.counterparty ||
-            record.supplierName || record.creditorName || (isDebtor ? record.customerName : '') || ''
-          ).trim();
-          if (!name) return;
 
-          const key = name.toLocaleLowerCase();
+        records.forEach((record) => {
           const groupName = String(record.group || '').trim().toUpperCase();
           const categoryName = String(record.category || '').trim().toUpperCase();
           const methodName = String(record.method || record.paymentMethod || '').trim().toUpperCase();
-          const amount = Number(record.amount) || 0;
+          const name = String(
+            record.counterpartyName || record.name || record.counterparty ||
+            record.supplierName || record.creditorName || record.customerName ||
+            record.lenderName || record.borrowerName || ''
+          ).trim();
+          if (!name) return;
+
+          const amount = Number(record.amount);
           if (!Number.isFinite(amount) || amount <= 0) return;
 
+          // Any IN transaction recorded on CREDIT creates money owed to JAMAL.
+          // Any OUT transaction recorded on CREDIT creates money JAMAL owes.
+          // A received loan is also a payable, even though it is recorded as cash/bank IN.
+          const isLoanReceived = groupName === 'IN' && categoryName === 'LOAN RECEIVED';
+          const isLoanGiven = groupName === 'OUT' &&
+            ['LOAN GIVEN', 'LOAN ADVANCED', 'LOAN ISSUED'].includes(categoryName);
           const isCreditOpening = isDebtor
-            ? groupName === 'IN' && categoryName === 'SALES' && methodName === 'CREDIT'
-            : groupName === 'OUT' && ['PURCHASE', 'PURCHASES'].includes(categoryName) && methodName === 'CREDIT';
+            ? (groupName === 'IN' && methodName === 'CREDIT' && !isLoanReceived) || isLoanGiven
+            : (groupName === 'OUT' && methodName === 'CREDIT') || isLoanReceived;
+
           const isRecovery = isDebtor
-            ? groupName === 'IN' && categoryName === 'DEBTORS RECOVER'
-            : groupName === 'OUT' && ['CREDITORS RECOVER', 'CREDITOR RECOVERY'].includes(categoryName);
+            ? groupName === 'IN' && ['DEBTORS RECOVER', 'DEBTOR RECOVERY'].includes(categoryName)
+            : groupName === 'OUT' && ['CREDITORS RECOVER', 'CREDITOR RECOVERY', 'LOAN REPAYMENT', 'LOAN REPAYMENTS'].includes(categoryName);
+
           if (!isCreditOpening && !isRecovery) return;
 
-          const item = balances.get(key) || { name, owed: 0 };
-          item.owed += (isCreditOpening ? 1 : -1) * amount;
-          balances.set(key, item);
+          // For received loans, the entered repayment amount is the actual liability
+          // that must be settled; older loan records without it fall back to principal.
+          const openingAmount = isLoanReceived && Number(record.repaymentAmount) > 0
+            ? Number(record.repaymentAmount)
+            : isLoanGiven && Number(record.repaymentAmount) > 0
+              ? Number(record.repaymentAmount)
+              : amount;
+          const itemKey = name.toLocaleLowerCase();
+          const item = balances.get(itemKey) || { name, owed: 0 };
+          item.owed += isCreditOpening ? openingAmount : -amount;
+          balances.set(itemKey, item);
         });
+
         return [...balances.values()]
           .filter((item) => item.owed > 0.000001)
           .sort((a, b) => a.name.localeCompare(b.name));
