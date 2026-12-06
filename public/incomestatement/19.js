@@ -66,6 +66,12 @@
     ]}
   ];
 
+  function itemSide(groupIndex, label) {
+    if (groupIndex === 0 && label.startsWith('Sales Returns')) return 'DR';
+    if (groupIndex === 1 && (label.startsWith('Purchase Returns') || label === 'Closing Stock')) return 'CR';
+    return groups[groupIndex].side;
+  }
+
   function getAccountValue(balances, aliases, normalSide) {
     let total = 0;
     const used = new Set();
@@ -120,7 +126,7 @@
 
         const values = new Map();
         groups.forEach(group => group.items.forEach(([label, aliases]) => {
-          values.set(label, getAccountValue(balances, aliases, group.side));
+          values.set(label, getAccountValue(balances, aliases, itemSide(groups.indexOf(group), label)));
         }));
         const value = label => values.get(label) || 0;
         const sumGroup = groupIndex => groups[groupIndex].items.reduce((sum, item) => sum + value(item[0]), 0);
@@ -169,7 +175,7 @@
           .map(([label]) => {
             const amount = value(label);
             if (!nonZero(amount)) return '';
-            const isDebit = groups[groupIndex].side === 'DR';
+            const isDebit = itemSide(groupIndex, label) === 'DR';
             return `<tr><td>${escapeHtml(addLessForItem ? addLessForItem(label) : '')}</td>
               <td>${escapeHtml(label)}</td><td class="num">${isDebit ? money(amount) : ''}</td>
               <td class="num">${isDebit ? '' : money(amount)}</td><td></td></tr>`;
