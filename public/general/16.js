@@ -25,6 +25,11 @@
   ]);
 
   function generalJournalEntries(records) {
+    if (!window.JAMAL_ACCOUNTING ||
+        typeof window.JAMAL_ACCOUNTING.postings !== 'function') {
+      throw new Error('Accounting posting service is not ready.');
+    }
+
     return ordered(records).flatMap((record) => {
       const group = String(record.group || '').trim().toUpperCase();
       const category = String(record.category || '').trim().toUpperCase();
@@ -33,33 +38,28 @@
           !Number.isFinite(amount) || amount <= 0 ||
           SPECIAL_JOURNALS.has(group + '|' + category)) return [];
 
-      // General Journal is presented like a cash book: each transaction appears
-      // once, on the side specified by its IN/OUT group. Ledger postings remain
-      // double-entry and are calculated separately by the Ledger module.
-      const isDebtorRecovery = group === 'IN' &&
-        ['DEBTORS RECOVER', 'DEBTOR RECOVERY'].includes(category);
-      const isCreditorRecovery = group === 'OUT' &&
-        ['CREDITORS RECOVER', 'CREDITOR RECOVERY'].includes(category);
-      const isLoanReceived = group === 'IN' && category === 'LOAN RECEIVED';
+      // Reuse the exact same double-entry postings as the Ledger module.
+      // One source transaction becomes one journal row with one S/N.
+      const postings = window.JAMAL_ACCOUNTING.postings(record, '');
+      const debit = postings.find((entry) => entry.side === 'DR');
+      const credit = postings.find((entry) => entry.side === 'CR');
+      if (!debit || !credit) return [];
+
+      const date = dateValue(record.createdAt);
+      const dateText = date ? date.toLocaleDateString() : '—';
       const counterparty = String(
         record.counterpartyName || record.name || record.counterparty ||
         record.supplierName || record.creditorName || record.customerName ||
         record.lenderName || record.borrowerName || ''
       ).trim();
 
-      let detail = category
-        .toLowerCase()
-        .replace(/\b\w/g, (letter) => letter.toUpperCase());
-      if (isLoanReceived) detail = 'Loan Received';
-      if (isDebtorRecovery) detail = 'Debtors Recover';
-      if (isCreditorRecovery) detail = 'Creditors Recover';
-
       return [{
-        side: group,
-        date: dateValue(record.createdAt),
-        detail,
+        dateText,
         counterparty,
-        amount
+        debitAccount: debit.account,
+        creditAccount: credit.account,
+        debitAmount: debit.amount,
+        creditAmount: credit.amount
       }];
     });
   }
@@ -71,19 +71,18 @@
         '<p class="journal-status" data-journal-status role="status" aria-live="polite">No General Journal transactions found.</p>' +
         '<div class="journal-table-wrap"><table class="journal-table journal-table--general">' +
         '<thead>' +
-        '<tr><th colspan="5" class="journal-in-heading">IN — MONEY RECEIVED</th><th colspan="5" class="journal-out-heading">OUT — MONEY PAID</th></tr>' +
-        '<tr><th>S/N</th><th>Date</th><th>Details / Account</th><th>Name</th><th>Amount</th>' +
-        '<th>S/N</th><th>Date</th><th>Details / Account</th><th>Name</th><th>Amount</th></tr>' +
+        '<tr><th rowspan="2">S/N</th><th colspan="3" class="journal-debit-heading">DEBIT (DR)</th><th colspan="3" class="journal-credit-heading">CREDIT (CR)</th></tr>' +
+        '<tr><th>Details / Account</th><th>Name</th><th>Amount</th><th>Details / Account</th><th>Name</th><th>Amount</th></tr>' +
         '</thead>' +
-        '<tbody data-journal-body><tr><td colspan="10" class="journal-empty">No General Journal transactions found.</td></tr></tbody>' +
-        '<tfoot><tr><th colspan="4">TOTAL IN</th><th class="journal-amount" data-journal-in-total>0.00</th>' +
-        '<th colspan="4">TOTAL OUT</th><th class="journal-amount" data-journal-out-total>0.00</th></tr></tfoot>' +
+        '<tbody data-journal-body><tr><td colspan="7" class="journal-empty">No General Journal transactions found.</td></tr></tbody>' +
+        '<tfoot><tr><th colspan="3">TOTAL DR</th><th class="journal-amount" data-journal-debit-total>0.00</th>' +
+        '<th colspan="2">TOTAL CR</th><th class="journal-amount" data-journal-credit-total>0.00</th></tr></tfoot>' +
         '</table></div></section>';
 
       const status = main.querySelector('[data-journal-status]');
       const body = main.querySelector('[data-journal-body]');
-      const inTotal = main.querySelector('[data-journal-in-total]');
-      const outTotal = main.querySelector('[data-journal-out-total]');
+      const debitTotal = main.querySelector('[data-journal-debit-total]');
+      const creditTotal = main.querySelector('[data-journal-credit-total]');
 
       Promise.resolve().then(async () => {
         if (!window.JAMAL || typeof window.JAMAL.getBusinessTransactions !== 'function') {
@@ -92,34 +91,29 @@
         const records = await window.JAMAL.getBusinessTransactions();
         if (!main.isConnected || !body.isConnected) return;
         const entries = generalJournalEntries(Array.isArray(records) ? records : []);
-        const incoming = entries.filter((entry) => entry.side === 'IN');
-        const outgoing = entries.filter((entry) => entry.side === 'OUT');
-        const rowCount = Math.max(incoming.length, outgoing.length, 1);
-        const renderEntry = (entry, index) => entry
-          ? '<td>' + (index + 1) + '</td>' +
-            '<td>' + escapeHtml(entry.date ? entry.date.toLocaleDateString() : '—') + '</td>' +
-            '<td>' + escapeHtml(entry.detail) + '</td>' +
-            '<td>' + escapeHtml(entry.counterparty || '—') + '</td>' +
-            '<td class="journal-amount">' + money(entry.amount) + '</td>'
-          : '<td></td><td></td><td></td><td></td><td></td>';
 
         body.innerHTML = entries.length
-          ? Array.from({ length: rowCount }, (_, index) =>
-              '<tr>' + renderEntry(incoming[index], index) +
-              renderEntry(outgoing[index], index) + '</tr>'
+          ? entries.map((entry, index) =>
+              '<tr><td>' + (index + 1) + '</td>' +
+              '<td>' + escapeHtml(entry.debitAccount + ' · ' + entry.dateText) + '</td>' +
+              '<td>' + escapeHtml(entry.counterparty || '—') + '</td>' +
+              '<td class="journal-amount">' + money(entry.debitAmount) + '</td>' +
+              '<td>' + escapeHtml(entry.creditAccount + ' · ' + entry.dateText) + '</td>' +
+              '<td>' + escapeHtml(entry.counterparty || '—') + '</td>' +
+              '<td class="journal-amount">' + money(entry.creditAmount) + '</td></tr>'
             ).join('')
-          : '<tr><td colspan="10" class="journal-empty">No General Journal transactions found.</td></tr>';
+          : '<tr><td colspan="7" class="journal-empty">No General Journal transactions found.</td></tr>';
 
-        const totalIn = incoming.reduce((sum, entry) => sum + entry.amount, 0);
-        const totalOut = outgoing.reduce((sum, entry) => sum + entry.amount, 0);
+        const totalDebit = entries.reduce((sum, entry) => sum + entry.debitAmount, 0);
+        const totalCredit = entries.reduce((sum, entry) => sum + entry.creditAmount, 0);
         status.textContent = entries.length +
-          ' General Journal transaction(s). The four dedicated journals are excluded; loan receipts are included.';
-        inTotal.textContent = money(totalIn);
-        outTotal.textContent = money(totalOut);
+          ' General Journal transaction(s). One serial number per transaction; the four dedicated journals are excluded.';
+        debitTotal.textContent = money(totalDebit);
+        creditTotal.textContent = money(totalCredit);
       }).catch((error) => {
         if (!main.isConnected || !status.isConnected) return;
         status.textContent = error.message || 'Could not load General Journal records.';
-        body.innerHTML = '<tr><td colspan="10" class="journal-error" role="alert">General Journal records could not be loaded.</td></tr>';
+        body.innerHTML = '<tr><td colspan="7" class="journal-error" role="alert">General Journal records could not be loaded.</td></tr>';
       });
     }
   };
