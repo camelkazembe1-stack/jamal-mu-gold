@@ -313,20 +313,31 @@
         const balances = new Map();
         const isDebtor = accountType === 'debtor';
         records.forEach((record) => {
-          const name = String(record.counterpartyName || '').trim();
+          // Older JAMAL records may store the counterparty under "name";
+          // current records use "counterpartyName".
+          const name = String(
+            record.counterpartyName || record.name || record.counterparty ||
+            record.supplierName || record.creditorName || (isDebtor ? record.customerName : '') || ''
+          ).trim();
           if (!name) return;
+
           const key = name.toLocaleLowerCase();
+          const groupName = String(record.group || '').trim().toUpperCase();
           const categoryName = String(record.category || '').trim().toUpperCase();
-          const methodName = String(record.method || '').trim().toUpperCase();
+          const methodName = String(record.method || record.paymentMethod || '').trim().toUpperCase();
+          const amount = Number(record.amount) || 0;
+          if (!Number.isFinite(amount) || amount <= 0) return;
+
           const isCreditOpening = isDebtor
-            ? record.group === 'IN' && categoryName === 'SALES' && methodName === 'CREDIT'
-            : record.group === 'OUT' && categoryName === 'PURCHASES' && methodName === 'CREDIT';
+            ? groupName === 'IN' && categoryName === 'SALES' && methodName === 'CREDIT'
+            : groupName === 'OUT' && ['PURCHASE', 'PURCHASES'].includes(categoryName) && methodName === 'CREDIT';
           const isRecovery = isDebtor
-            ? record.group === 'IN' && categoryName === 'DEBTORS RECOVER'
-            : record.group === 'OUT' && categoryName === 'CREDITORS RECOVER';
+            ? groupName === 'IN' && categoryName === 'DEBTORS RECOVER'
+            : groupName === 'OUT' && ['CREDITORS RECOVER', 'CREDITOR RECOVERY'].includes(categoryName);
           if (!isCreditOpening && !isRecovery) return;
+
           const item = balances.get(key) || { name, owed: 0 };
-          item.owed += (isCreditOpening ? 1 : -1) * (Number(record.amount) || 0);
+          item.owed += (isCreditOpening ? 1 : -1) * amount;
           balances.set(key, item);
         });
         return [...balances.values()]
