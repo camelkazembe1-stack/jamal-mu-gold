@@ -11,3 +11,13 @@
 .journal-credit-heading{text-align:center;background:#ffedd5!important;color:#9a3412!important}
 .journal-error{padding:18px;text-align:center;background:#fff1f2;color:#9f1239}
 @media(max-width:767px){.journal-page{width:100%;padding:14px 0 28px}.journal-table th,.journal-table td{padding:9px 10px}}
+/* Journal navigation follows the same tab layout and interaction as Cash Book. */
+.journal-shell{width:100%;min-width:0}
+.journal-tabs{display:flex;flex-wrap:nowrap;gap:8px;width:100%;margin:0 0 12px;padding:0 0 8px;overflow-x:auto;border-bottom:1px solid #dbe3ee;scrollbar-width:thin}
+.journal-tab{flex:0 0 auto;min-height:40px;padding:8px 16px;border:1px solid #d5deea;border-radius:8px;background:#fff;color:#334155;font:inherit;font-weight:650;cursor:pointer}
+.journal-tab:hover{background:#eff6ff;border-color:#93c5fd}
+.journal-tab.is-active{border-color:#1d4ed8;background:#1d4ed8;color:#fff}
+.journal-tab:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.journal-view{min-width:0}
+.journal-inline-error{margin:12px 0;padding:12px;border-radius:8px;background:#fff1f2;color:#9f1239}
+@media(max-width:767px){.journal-tabs{gap:6px}.journal-tab{min-height:38px;padding:7px 12px;font-size:.82rem}}
