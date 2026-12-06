@@ -265,16 +265,6 @@
       width: 100%;
       margin: 0 auto 18px;
     }
-    .jamal-language-page__back {
-      min-width: 42px;
-      min-height: 42px;
-      border: 0;
-      border-radius: 9px;
-      background: #e2e8f0;
-      color: #172033;
-      font-size: 20px;
-      cursor: pointer;
-    }
     .jamal-language-page__heading { margin: 0; font-size: 1.35rem; }
     .jamal-language-page__hint { margin: 3px 0 0; color: #64748b; font-size: .9rem; }
     .jamal-language-page__search {
@@ -631,7 +621,6 @@
   languagePage.setAttribute('aria-label', 'Choose system language');
   languagePage.innerHTML = `
     <header class="jamal-language-page__header">
-      <button type="button" class="jamal-language-page__back" aria-label="Back to Settings">←</button>
       <div>
         <h1 class="jamal-language-page__heading">Choose language</h1>
         <p class="jamal-language-page__hint">Select a language for the JAMAL system.</p>
@@ -683,7 +672,6 @@
       deleteDataButton.disabled = false;
     }
   });
-  const languageBackButton = languagePage.querySelector('.jamal-language-page__back');
   const languageSearch = languagePage.querySelector('.jamal-language-page__search');
   const languageList = languagePage.querySelector('.jamal-language-list');
   const languageStatus = languagePage.querySelector('.jamal-language-page__status');
@@ -808,12 +796,6 @@
     renderLanguages();
     loadGoogleTranslate();
     languageSearch.focus();
-  });
-
-  languageBackButton.addEventListener('click', () => {
-    languagePage.hidden = true;
-    settingsPanel.hidden = false;
-    settingsButton.setAttribute('aria-expanded', 'true');
   });
 
   languageSearch.addEventListener('input', () => renderLanguages(languageSearch.value));
