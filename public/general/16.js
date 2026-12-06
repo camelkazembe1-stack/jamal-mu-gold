@@ -86,7 +86,7 @@
         body.innerHTML = entries.length
           ? entries.map((entry, index) => {
               const date = entry.date ? entry.date.toLocaleDateString() + ' · ' : '';
-              const detail = date + entry.detail + (entry.counterparty ? ' — ' + entry.counterparty : '');
+              const detail = date.trim().replace(/\s*·\s*$/, '');
               return '<tr>' +
                 '<td>' + (index + 1) + '</td><td>' + escapeHtml(entry.debitAccount + ' · ' + detail) + '</td>' +
                 '<td>' + escapeHtml(entry.counterparty) + '</td><td class="journal-amount">' + money(entry.amount) + '</td>' +
