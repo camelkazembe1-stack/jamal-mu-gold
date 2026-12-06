@@ -4,39 +4,6 @@
   window.JAMAL_PAGES = window.JAMAL_PAGES || {};
   window.JAMAL_PAGES.allTransactions = {
     render(main, navigate) {
-      main.innerHTML = `
-        <section class="all-transactions-page" aria-label="All transactions">
-          <div class="all-transactions-toolbar">
-            <label class="all-transactions-select"><input type="checkbox" data-select-all> ${tr('Select All')}</label>
-            <button type="button" class="all-transactions-delete-selected" data-delete-selected disabled>🗑 ${tr('Delete Selected')} (<span data-selected-count>0</span>)</button>
-          </div>
-          <p class="all-transactions-feedback" role="status" aria-live="polite"></p>
-          <div class="all-transactions-table-wrap">
-            <table class="all-transactions-table">
-              <thead><tr><th>${tr('Select')}</th><th>S/N</th><th>${tr('Date')}</th><th>${tr('Transaction Name')}</th><th>${tr('Amount')}</th><th>${tr('Flow Method')}</th><th>${tr('Type')}</th><th>${tr('Actions')}</th></tr></thead>
-              <tbody data-transactions-body></tbody>
-            </table>
-          </div>
-        </section>`;
-
-      const body = main.querySelector('[data-transactions-body]');
-      const feedback = main.querySelector('.all-transactions-feedback');
-      const selectAll = main.querySelector('[data-select-all]');
-      const deleteSelected = main.querySelector('[data-delete-selected]');
-      const selectedCount = main.querySelector('[data-selected-count]');
-      let records = [];
-
-      const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[char]));
-      const dateText = (value) => {
-        const date = value && value.toDate ? value.toDate() : value ? new Date(value) : null;
-        return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(swahili ? 'sw-TZ' : undefined) : '—';
-      };
-      const money = (value) => Number(value || 0).toLocaleString(undefined, {
-        minimumFractionDigits: 2, maximumFractionDigits: 2
-      });
-
       const language = (() => { try { return localStorage.getItem('jamal-language') || 'en'; } catch (_) { return 'en'; } })();
       const swahili = language === 'sw';
       const words = {
@@ -72,6 +39,39 @@
         const raw = record.category || record.name || 'Transaction';
         return swahili ? (words[String(raw).trim().toUpperCase()] || raw) : raw;
       };
+
+      main.innerHTML = `
+        <section class="all-transactions-page" aria-label="All transactions">
+          <div class="all-transactions-toolbar">
+            <label class="all-transactions-select"><input type="checkbox" data-select-all> ${tr('Select All')}</label>
+            <button type="button" class="all-transactions-delete-selected" data-delete-selected disabled>🗑 ${tr('Delete Selected')} (<span data-selected-count>0</span>)</button>
+          </div>
+          <p class="all-transactions-feedback" role="status" aria-live="polite"></p>
+          <div class="all-transactions-table-wrap">
+            <table class="all-transactions-table">
+              <thead><tr><th>${tr('Select')}</th><th>S/N</th><th>${tr('Date')}</th><th>${tr('Transaction Name')}</th><th>${tr('Amount')}</th><th>${tr('Flow Method')}</th><th>${tr('Type')}</th><th>${tr('Actions')}</th></tr></thead>
+              <tbody data-transactions-body></tbody>
+            </table>
+          </div>
+        </section>`;
+
+      const body = main.querySelector('[data-transactions-body]');
+      const feedback = main.querySelector('.all-transactions-feedback');
+      const selectAll = main.querySelector('[data-select-all]');
+      const deleteSelected = main.querySelector('[data-delete-selected]');
+      const selectedCount = main.querySelector('[data-selected-count]');
+      let records = [];
+
+      const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[char]));
+      const dateText = (value) => {
+        const date = value && value.toDate ? value.toDate() : value ? new Date(value) : null;
+        return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(swahili ? 'sw-TZ' : undefined) : '—';
+      };
+      const money = (value) => Number(value || 0).toLocaleString(undefined, {
+        minimumFractionDigits: 2, maximumFractionDigits: 2
+      });
 
       const selectedIds = () => [...body.querySelectorAll('[data-row-select]:checked')].map((input) => input.value);
 
