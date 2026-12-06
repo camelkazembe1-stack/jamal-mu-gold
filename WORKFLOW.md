@@ -151,3 +151,14 @@ Every requested change must improve the JAMAL project without destroying existin
 - Do not ask the owner to repeat information already available in the request, repository, or conversation context.
 - Ask only if a critical requirement is genuinely ambiguous, an essential input is unavailable, or proceeding would risk an irreversible action outside the requested scope.
 - Report the completed work and any genuine blocker after acting; do not replace action with a progress-only or confirmation question.
+
+
+## PERMANENT 500MS RESPONSIVENESS RULE
+
+- Every page shell and navigation action must become visible and usable within 500 milliseconds under normal client-device conditions.
+- Never await Firebase, authentication, server, network, or other remote work before displaying a page or opening a user-selected workflow.
+- Start remote reads and writes in the background; update the visible page when results arrive.
+- Use already available browser data immediately where it is safe for the signed-in user; never expose another user's cached records.
+- A slow or failed remote request must not freeze navigation, hide the page, or leave a blocking waiting screen.
+- Show a useful empty state or inline error when records are not yet available; never show a loading screen, spinner, or loading message.
+- The 500ms limit applies to local interface response, not to the completion time of an external network or database request.

@@ -102,7 +102,7 @@
             <h2 class="transaction-step-title"></h2>
             <p class="transaction-feedback" role="status" aria-live="polite"></p>
             <section class="transaction-debtor-picker" data-debtor-picker hidden>
-              <p class="transaction-instruction" data-debtor-status>Preparing account balances...</p>
+              <p class="transaction-instruction" data-debtor-status>Choose an account to continue.</p>
               <label class="transaction-debtor-search-label">
                 <input data-debtor-search type="search" autocomplete="off" placeholder="Search debtor or creditor..." aria-label="Search debtors or creditors">
               </label>
@@ -250,7 +250,7 @@
       });
 
       main.querySelectorAll('[data-transaction-group][data-transaction-category]').forEach((button) => {
-        button.addEventListener('click', async () => {
+        button.addEventListener('click', () => {
           group = button.dataset.transactionGroup;
           category = button.dataset.transactionCategory;
           method = '';
@@ -276,8 +276,8 @@
           groups.hidden = true;
           if (isRecovery) {
             form.hidden = true;
-            if (group === 'IN') await loadDebtors();
-            else await loadCreditors();
+            if (group === 'IN') loadDebtors();
+            else loadCreditors();
           } else {
             form.hidden = false;
             form.elements.amount.focus();
@@ -401,10 +401,10 @@
         const plural = isDebtor ? 'debtors' : 'creditors';
         const search = main.querySelector('[data-debtor-search]');
         if (!available.length) {
-          debtorStatus.textContent = 'No available ' + plural + '.';
+          debtorStatus.textContent = 'No available ' + plural + ' to recover.';
           debtorList.innerHTML = '';
           if (search) search.hidden = true;
-          form.hidden = true;
+          form.hidden = false;
           return;
         }
         debtorStatus.textContent = 'Select a ' + label + ':';
@@ -443,10 +443,10 @@
         const plural = accountType === 'debtor' ? 'debtors' : 'creditors';
         const search = main.querySelector('[data-debtor-search]');
         activeRecoveryType = accountType;
-        debtorStatus.textContent = 'Loading ' + plural + '...';
-        debtorList.innerHTML = '';
-        if (search) { search.value = ''; search.hidden = true; }
-        form.hidden = true;
+        debtorStatus.textContent = 'Select a ' + (accountType === 'debtor' ? 'debtor who owes you' : 'creditor you owe') + '.';
+        debtorList.innerHTML = '<p class="transaction-instruction">No saved ' + plural + ' are available yet.</p>';
+        if (search) { search.value = ''; search.hidden = false; }
+        form.hidden = false;
         try {
           const cacheKey = await getRecoveryCacheKey();
           const cached = readRecoveryAccountsCache(cacheKey, accountType);
@@ -459,7 +459,7 @@
           const cacheKey = await getRecoveryCacheKey().catch(() => null);
           if (!readRecoveryAccountsCache(cacheKey, accountType)) {
             debtorStatus.textContent = error.message || ('Could not load ' + plural + '.');
-            form.hidden = true;
+            form.hidden = false;
           }
         }
       }
