@@ -58,13 +58,13 @@
         ' selected transaction(s)?':' miamala iliyochaguliwa?',
         ' transaction(s) deleted successfully.':' miamala imefutwa kikamilifu.',
         'Could not delete selected transactions.':'Miamala iliyochaguliwa haikuweza kufutwa.',
-        'CASH':'TASLIMU','CREDIT':'MKopo','IN':'INGIA','OUT':'TOA',
+        'CASH':'TASLIMU','CREDIT':'MKOPO','IN':'INGIA','OUT':'TOA',
         'SALES':'MAUZO','SALE':'UZAJI','SALARIES':'MISHAHARA','SALARY':'MSHAHARA',
-        'REFUNDS RECEIVED':'MAREJESHO YALIYOPOKELEWA','CAPITAL INTRODUCED':'MTaji ULIOINGIZWA',
+        'REFUNDS RECEIVED':'MAREJESHO YALIYOPOKELEWA','CAPITAL INTRODUCED':'MTAJI ULIOINGIZWA',
         'PURCHASES':'MANUNUZI','PURCHASE':'UNUNUZI','SALES RETURN':'MAREJESHO YA MAUZO',
         'PURCHASES RETURN':'MAREJESHO YA MANUNUZI','GENERAL JOURNAL':'JARIDA LA JUMLA',
         'RENT':'KODI','TRANSPORT':'USAFIRI','UTILITIES':'HUDUMA ZA MIUNDOMBINU',
-        'DRAWINGS':'MATUMIZI BINAFSI','LOAN':'MKopo','INTEREST':'RIBA',
+        'DRAWINGS':'MATUMIZI BINAFSI','LOAN':'MK0PO','INTEREST':'RIBA',
         'OTHER INCOME':'MAPATO MENGINE','OTHER EXPENSES':'MATUMIZI MENGINE'
       };
       const tr = (value) => swahili ? (words[String(value)] || String(value)) : String(value);
