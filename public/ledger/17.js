@@ -19,7 +19,7 @@
       if (category === 'DEBTORS RECOVER') {
         add(settlementAccount,'DR',detail); add('Debtors A/C','CR',detail);
       } else {
-        add(settlementAccount,'DR',detail); add(category + ' A/C','CR',detail);
+        add(settlementAccount,'DR',detail); add(category === 'LOAN RECEIVED' ? 'Loan Payable A/C' : category + ' A/C','CR',detail);
       }
     } else if (group === 'OUT') {
       if (category === 'CREDITORS RECOVER') {
