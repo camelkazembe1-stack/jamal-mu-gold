@@ -436,7 +436,7 @@
           ...(method ? { method } : {}),
           ...(counterpartyName ? { counterpartyName } : {}),
           ...(isLoan ? { repaymentAmount: Math.round(Number(form.elements.repaymentAmount.value) * 100) / 100 } : {}),
-          description
+          description: isLoan ? 'Loan Received' : description
         }];
         if ((isDebtorRecovery || isCreditorRecovery) && amount > selectedDebtorBalance) {
           const excess = Math.round((amount - selectedDebtorBalance) * 100) / 100;
@@ -553,8 +553,7 @@
           method: pendingLoanMethod,
           counterpartyName: loanForm.elements.loanLender.value.trim(),
           repaymentAmount: Math.round(Number(loanForm.elements.loanRepayment.value) * 100) / 100,
-          description: 'Loan received to cover insufficient ' +
-            (pendingLoanMethod === 'CASH' ? 'cash' : 'bank') + ' balance'
+          description: 'Loan Received'
         };
         if (!loan.counterpartyName || !Number.isFinite(loan.repaymentAmount) || loan.repaymentAmount <= 0) {
           feedback.textContent = 'Enter valid lender and repayment details.';
