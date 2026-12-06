@@ -158,8 +158,8 @@
     .jamal-sidebar__settings[aria-expanded="true"] { background: #334966; }
     .jamal-settings-panel {
       position: fixed;
-      inset: 0;
-      z-index: 2100;
+      inset: 0 0 0 248px;
+      z-index: 900;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -246,8 +246,8 @@
     .jamal-language-page[hidden] { display: none; }
     .jamal-language-page {
       position: fixed;
-      z-index: 2100;
-      inset: 0;
+      z-index: 900;
+      inset: 0 0 0 248px;
       display: flex;
       flex-direction: column;
       box-sizing: border-box;
@@ -261,25 +261,15 @@
       flex: 0 0 auto;
       align-items: center;
       gap: 14px;
-      max-width: 900px;
+      max-width: 760px;
       width: 100%;
       margin: 0 auto 18px;
-    }
-    .jamal-language-page__back {
-      min-width: 42px;
-      min-height: 42px;
-      border: 0;
-      border-radius: 9px;
-      background: #e2e8f0;
-      color: #172033;
-      font-size: 20px;
-      cursor: pointer;
     }
     .jamal-language-page__heading { margin: 0; font-size: 1.35rem; }
     .jamal-language-page__hint { margin: 3px 0 0; color: #64748b; font-size: .9rem; }
     .jamal-language-page__search {
       box-sizing: border-box;
-      width: min(100%, 900px);
+      width: min(100%, 760px);
       min-height: 46px;
       flex: 0 0 auto;
       margin: 0 auto 14px;
@@ -292,9 +282,9 @@
     }
     .jamal-language-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: 8px;
-      width: min(100%, 900px);
+      width: min(100%, 760px);
       margin: 0 auto;
       padding: 0 2px 24px;
       overflow-y: auto;
@@ -322,7 +312,7 @@
       font-weight: 700;
     }
     .jamal-language-page__status {
-      width: min(100%, 900px);
+      width: min(100%, 760px);
       margin: 10px auto 0;
       color: #475569;
       font-size: .9rem;
@@ -337,6 +327,38 @@
     }
     .goog-te-gadget { font-size: 0 !important; }
     .goog-te-gadget .goog-te-combo { font-size: 14px; }
+
+    /* Hide Google's floating translation banner and hover popup without disabling translation. */
+    .goog-te-banner-frame,
+    iframe.goog-te-banner-frame,
+    .goog-te-menu-frame,
+    .goog-te-balloon-frame,
+    #goog-gt-tt,
+    .goog-tooltip,
+    .goog-text-highlight {
+      display: none !important;
+      visibility: hidden !important;
+    }
+    html, html body {
+      top: 0 !important;
+      margin-top: 0 !important;
+    }
+    /* Google has used several different class names for its translation banner. */
+    .VIpgJd-ZVi9od-ORHb-OEVmcd,
+    .VIpgJd-ZVi9od-xl07Ob-OEVmcd,
+    iframe[class*="goog-te-banner"],
+    iframe.goog-te-banner-frame,
+    .goog-te-banner-frame,
+    .goog-te-menu-frame,
+    .goog-te-balloon-frame,
+    #goog-gt-tt,
+    .goog-tooltip,
+    .goog-text-highlight {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
     /* Keep the sign-in dialog hidden until a save action explicitly requests login. */
     .jamal-auth-overlay[hidden] { display: none; }
     .jamal-auth-overlay {
@@ -404,6 +426,8 @@
       .jamal-sidebar.is-open { transform: translateX(0); }
       .jamal-sidebar__toggle { display: inline-grid; place-items: center; }
       .jamal-app-content { margin-left: 0; }
+      .jamal-settings-panel,
+      .jamal-language-page { inset: 0; }
       body.jamal-sidebar-open::after {
         position: fixed;
         z-index: 999;
@@ -417,6 +441,54 @@
     }
   `;
   document.head.appendChild(style);
+
+  // Google Translate may inject its banner after the page and sidebar have loaded.
+  // Hide the banner whenever it appears and undo the page offset Google applies.
+  function suppressGoogleTranslateBanner() {
+    const selectors = [
+      '.goog-te-banner-frame',
+      'iframe.goog-te-banner-frame',
+      'iframe[class*="goog-te-banner"]',
+      '.VIpgJd-ZVi9od-ORHb-OEVmcd',
+      '.VIpgJd-ZVi9od-xl07Ob-OEVmcd',
+      '.goog-te-menu-frame',
+      '.goog-te-balloon-frame',
+      '#goog-gt-tt',
+      '.goog-tooltip',
+      '.goog-text-highlight'
+    ];
+    const setImportant = (element, property, value) => {
+      if (element.style.getPropertyValue(property) !== value ||
+          element.style.getPropertyPriority(property) !== 'important') {
+        element.style.setProperty(property, value, 'important');
+      }
+    };
+    document.querySelectorAll(selectors.join(',')).forEach((element) => {
+      setImportant(element, 'display', 'none');
+      setImportant(element, 'visibility', 'hidden');
+      setImportant(element, 'opacity', '0');
+      setImportant(element, 'pointer-events', 'none');
+      if (element.tagName === 'IFRAME') {
+        if (element.getAttribute('aria-hidden') !== 'true') element.setAttribute('aria-hidden', 'true');
+        if (element.getAttribute('tabindex') !== '-1') element.setAttribute('tabindex', '-1');
+      }
+    });
+    setImportant(document.documentElement, 'top', '0px');
+    setImportant(document.documentElement, 'margin-top', '0px');
+    if (document.body) {
+      setImportant(document.body, 'top', '0px');
+      setImportant(document.body, 'margin-top', '0px');
+    }
+  }
+
+  suppressGoogleTranslateBanner();
+  const googleTranslateBannerObserver = new MutationObserver(suppressGoogleTranslateBanner);
+  googleTranslateBannerObserver.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['style', 'class']
+  });
 
   const sidebar = document.createElement('aside');
   sidebar.className = 'jamal-sidebar';
@@ -549,7 +621,6 @@
   languagePage.setAttribute('aria-label', 'Choose system language');
   languagePage.innerHTML = `
     <header class="jamal-language-page__header">
-      <button type="button" class="jamal-language-page__back" aria-label="Back to Settings">←</button>
       <div>
         <h1 class="jamal-language-page__heading">Choose language</h1>
         <p class="jamal-language-page__hint">Select a language for the JAMAL system.</p>
@@ -562,8 +633,11 @@
   `;
   document.body.appendChild(languagePage);
 
-  footer.append(loginButton, settingsButton, settingsPanel);
+  footer.append(loginButton, settingsButton);
   sidebar.appendChild(footer);
+  // Keep Settings as a page overlay beneath the shared sidebar so navigation
+  // remains visible and usable while Settings is open.
+  document.body.appendChild(settingsPanel);
 
   settingsButton.addEventListener('click', () => {
     settingsPanel.hidden = false;
@@ -598,7 +672,6 @@
       deleteDataButton.disabled = false;
     }
   });
-  const languageBackButton = languagePage.querySelector('.jamal-language-page__back');
   const languageSearch = languagePage.querySelector('.jamal-language-page__search');
   const languageList = languagePage.querySelector('.jamal-language-list');
   const languageStatus = languagePage.querySelector('.jamal-language-page__status');
@@ -725,12 +798,6 @@
     languageSearch.focus();
   });
 
-  languageBackButton.addEventListener('click', () => {
-    languagePage.hidden = true;
-    settingsPanel.hidden = false;
-    settingsButton.setAttribute('aria-expanded', 'true');
-  });
-
   languageSearch.addEventListener('input', () => renderLanguages(languageSearch.value));
 
   renderLanguages();
@@ -747,7 +814,7 @@
   } catch (_) {}
 
   document.addEventListener('click', (event) => {
-    if (!footer.contains(event.target)) {
+    if (!footer.contains(event.target) && !settingsPanel.contains(event.target)) {
       settingsPanel.hidden = true;
       settingsButton.setAttribute('aria-expanded', 'false');
     }
