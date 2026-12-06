@@ -159,7 +159,7 @@
     .jamal-settings-panel {
       position: fixed;
       inset: 0;
-      z-index: 2100;
+      z-index: 900;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -246,7 +246,7 @@
     .jamal-language-page[hidden] { display: none; }
     .jamal-language-page {
       position: fixed;
-      z-index: 2100;
+      z-index: 900;
       inset: 0;
       display: flex;
       flex-direction: column;
@@ -642,8 +642,11 @@
   `;
   document.body.appendChild(languagePage);
 
-  footer.append(loginButton, settingsButton, settingsPanel);
+  footer.append(loginButton, settingsButton);
   sidebar.appendChild(footer);
+  // Keep Settings as a page overlay beneath the shared sidebar so navigation
+  // remains visible and usable while Settings is open.
+  document.body.appendChild(settingsPanel);
 
   settingsButton.addEventListener('click', () => {
     settingsPanel.hidden = false;
@@ -827,7 +830,7 @@
   } catch (_) {}
 
   document.addEventListener('click', (event) => {
-    if (!footer.contains(event.target)) {
+    if (!footer.contains(event.target) && !settingsPanel.contains(event.target)) {
       settingsPanel.hidden = true;
       settingsButton.setAttribute('aria-expanded', 'false');
     }
