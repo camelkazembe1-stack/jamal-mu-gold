@@ -1,0 +1,14 @@
+<section class="ledger-page" aria-label="Ledger">
+  <header class="ledger-heading"><div><h1>Ledger</h1><p>Account-wise debit and credit records from your saved transactions.</p></div><p class="ledger-status" data-ledger-status role="status" aria-live="polite">Preparing ledger...</p></header>
+  <section class="ledger-summary" aria-label="Ledger totals">
+    <article><span>Total Debit</span><strong data-ledger-total-dr>0.00</strong></article>
+    <article><span>Total Credit</span><strong data-ledger-total-cr>0.00</strong></article>
+    <article><span>Accounts</span><strong data-ledger-account-count>0</strong></article>
+  </section>
+  <section class="ledger-workspace">
+    <aside class="ledger-account-panel"><h2>Accounts</h2><input type="search" data-ledger-search placeholder="Search account..." aria-label="Search ledger accounts"><div data-ledger-accounts class="ledger-account-list"></div></aside>
+    <section class="ledger-detail"><div class="ledger-detail-heading"><div><h2 data-ledger-account-title>Select an account</h2><p data-ledger-account-balance></p></div><label>Account<select data-ledger-select aria-label="Select ledger account"></select></label></div>
+      <div class="ledger-table-wrap"><table class="ledger-table"><thead><tr><th>Date</th><th>Details</th><th>Folio</th><th>Debit (DR)</th><th>Credit (CR)</th><th>Balance</th></tr></thead><tbody data-ledger-body><tr><td colspan="6" class="ledger-empty">Select an account to view its ledger.</td></tr></tbody><tfoot data-ledger-foot></tfoot></table></div>
+    </section>
+  </section>
+</section>
