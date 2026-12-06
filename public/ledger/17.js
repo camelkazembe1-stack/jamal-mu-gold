@@ -35,6 +35,9 @@
     return result;
   }
 
+  window.JAMAL_ACCOUNTING = window.JAMAL_ACCOUNTING || {};
+  window.JAMAL_ACCOUNTING.postings = postings;
+
   window.JAMAL_PAGES.ledger = {
     render(main) {
       main.innerHTML=`<section class="ledger-page" aria-label="Ledger">

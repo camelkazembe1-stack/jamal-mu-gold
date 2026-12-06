@@ -41,3 +41,6 @@
   box-shadow: 0 8px 22px rgb(67 56 202 / 22%);
 }
 .business-page .view-files-ledger:hover { filter: brightness(.94); }
+
+.business-page .view-files-trial-balance{width:min(100%,148px);justify-self:start;border:0;background:linear-gradient(145deg,#047857,#059669);color:#fff;box-shadow:0 8px 22px rgb(5 150 105 / 22%)}
+.business-page .view-files-trial-balance:hover{filter:brightness(.94)}

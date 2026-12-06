@@ -64,6 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'cash-book': 'cashBook',
     journals: 'journals',
     ledger: 'ledger',
+    'trial-balance': 'trialBalance',
     'sales-journal': 'journal-sales',
     'sales-return-journal': 'journal-salesreturn',
     'purchases-journal': 'journal-purchases',
