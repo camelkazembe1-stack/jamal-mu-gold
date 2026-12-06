@@ -10,8 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'all-transactions', label: 'All Transactions', icon: '📋' },
     { id: 'cash-book', label: 'Cash Book', icon: '📖' },
     { id: 'ledger', label: 'Ledger', icon: '📒' },
-    { id: 'income-statement', label: 'Income Statement', icon: '📊' },
-    { id: 'balance-sheet', label: 'Balance Sheet', icon: '⚖️' },
+    { id: 'financial-reports', label: 'Financial Reports', icon: '📊' },
     { id: 'journals', label: 'Journal', icon: '📚' },
   ];
   if (window.JAMAL_SIDEBAR && typeof window.JAMAL_SIDEBAR.mount === 'function') {
@@ -69,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'trial-balance': 'trialBalance',
     'income-statement': 'incomeStatement',
     'balance-sheet': 'balanceSheet',
+    'financial-reports': 'financialReports',
     'sales-journal': 'journal-sales',
     'sales-return-journal': 'journal-salesreturn',
     'purchases-journal': 'journal-purchases',
@@ -78,6 +78,52 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   
+  // Financial Reports uses the same tabbed page arrangement as Cash Book.
+  // Each tab delegates to its existing report renderer and accounting logic.
+  window.JAMAL_PAGES = window.JAMAL_PAGES || {};
+  window.JAMAL_PAGES.financialReports = {
+    render(container) {
+      const reportTabs = [
+        { key: 'income-statement', label: 'Income Statement', renderer: 'incomeStatement' },
+        { key: 'balance-sheet', label: 'Balance Sheet', renderer: 'balanceSheet' }
+      ];
+      container.innerHTML =
+        '<section class="cash-book-shell financial-reports-shell" aria-label="Financial Reports">' +
+          '<nav class="cash-book-tabs financial-reports-tabs" aria-label="Financial report type">' +
+            reportTabs.map((tab, index) =>
+              '<button type="button" class="cash-book-tab' + (index === 0 ? ' is-active' : '') +
+              '" data-financial-report-tab="' + tab.key + '" aria-pressed="' + (index === 0 ? 'true' : 'false') + '">' +
+              tab.label + '</button>'
+            ).join('') +
+          '</nav>' +
+          '<div class="cash-book-view financial-reports-view" data-financial-reports-view></div>' +
+        '</section>';
+
+      const panel = container.querySelector('[data-financial-reports-view]');
+      const buttons = Array.from(container.querySelectorAll('[data-financial-report-tab]'));
+      function select(tab) {
+        buttons.forEach((button) => {
+          const active = button.dataset.financialReportTab === tab.key;
+          button.classList.toggle('is-active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+        const renderer = window.JAMAL_PAGES[tab.renderer];
+        if (!renderer || typeof renderer.render !== 'function') {
+          panel.innerHTML = '<p class="cash-book-inline-error" role="alert">This financial report is not available.</p>';
+          return;
+        }
+        renderer.render(panel);
+      }
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const tab = reportTabs.find((item) => item.key === button.dataset.financialReportTab);
+          if (tab) select(tab);
+        });
+      });
+      select(reportTabs[0]);
+    }
+  };
+
   // Journal uses the same tabbed navigation pattern as Cash Book while
   // retaining each journal's existing accounting renderer and data rules.
   window.JAMAL_PAGES = window.JAMAL_PAGES || {};
