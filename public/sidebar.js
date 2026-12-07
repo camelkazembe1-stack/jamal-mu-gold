@@ -111,7 +111,7 @@
     .jamal-sidebar__footer {
       position: relative;
       display: grid;
-      grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
       width: 100%;
       flex: 0 0 auto;
@@ -142,20 +142,36 @@
       cursor: pointer;
     }
     .jamal-sidebar__login:hover { background: #15803d; }
-    .jamal-sidebar__settings {
-      display: grid;
+    .jamal-sidebar__login {
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 3px;
+      font-size: .72rem;
+    }
+    .jamal-sidebar__settings,
+    .jamal-sidebar__ai {
+      display: flex;
+      box-sizing: border-box;
       min-width: 0;
+      width: 100%;
       min-height: 42px;
-      place-items: center;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 2px;
       border: 0;
       border-radius: 8px;
       background: #26364e;
       color: #fff;
-      font-size: 20px;
+      font: inherit;
+      font-size: .68rem;
+      font-weight: 700;
+      white-space: nowrap;
       cursor: pointer;
     }
     .jamal-sidebar__settings:hover,
-    .jamal-sidebar__settings[aria-expanded="true"] { background: #334966; }
+    .jamal-sidebar__settings[aria-expanded="true"],
+    .jamal-sidebar__ai:hover { background: #334966; }
     .jamal-settings-panel {
       position: fixed;
       inset: 0 0 0 248px;
@@ -602,6 +618,16 @@
   settingsButton.setAttribute('aria-label', 'Open Settings');
   settingsButton.setAttribute('aria-expanded', 'false');
 
+  const aiButton = document.createElement('button');
+  aiButton.type = 'button';
+  aiButton.className = 'jamal-sidebar__ai';
+  aiButton.textContent = '✨ AI';
+  aiButton.title = 'Open AI assistant';
+  aiButton.setAttribute('aria-label', 'Open AI assistant');
+  aiButton.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('jamal:open-ai'));
+  });
+
   const settingsPanel = document.createElement('section');
   settingsPanel.className = 'jamal-settings-panel';
   settingsPanel.hidden = true;
@@ -633,7 +659,7 @@
   `;
   document.body.appendChild(languagePage);
 
-  footer.append(loginButton, settingsButton);
+  footer.append(loginButton, settingsButton, aiButton);
   sidebar.appendChild(footer);
   // Keep Settings as a page overlay beneath the shared sidebar so navigation
   // remains visible and usable while Settings is open.
