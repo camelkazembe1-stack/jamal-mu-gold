@@ -88,17 +88,18 @@ document.addEventListener('DOMContentLoaded', () => {
           '.financial-reports-shell{display:flex;flex-direction:column;width:100%;min-width:0;min-height:calc(100vh - 28px)}',
           '.financial-reports-tabs{flex:0 0 auto}',
           '.financial-reports-view{width:100%;min-width:0;flex:1 1 auto}',
-          '.financial-reports-view .income-statement-page,.financial-reports-view .balance-sheet-page{width:100%;max-width:none;min-height:calc(100vh - 105px);margin:0;padding:12px 0 28px}',
-          '.financial-reports-view .income-wrap,.financial-reports-view .balance-sheet-wrap{width:100%;max-width:none;overflow-x:auto}',
-          '.financial-reports-view .income-table,.financial-reports-view .balance-sheet-table{width:100%}',
-          '@media(max-width:767px){.financial-reports-shell{min-height:calc(100vh - 12px)}.financial-reports-view .income-statement-page,.financial-reports-view .balance-sheet-page{min-height:calc(100vh - 100px);padding:10px 0 20px}}'
+          '.financial-reports-view .income-statement-page,.financial-reports-view .balance-sheet-page,.financial-reports-view .cash-flow-page{width:100%;max-width:none;min-height:calc(100vh - 105px);margin:0;padding:12px 0 28px}',
+          '.financial-reports-view .income-wrap,.financial-reports-view .balance-sheet-wrap,.financial-reports-view .cash-flow-wrap{width:100%;max-width:none;overflow-x:auto}',
+          '.financial-reports-view .income-table,.financial-reports-view .balance-sheet-table,.financial-reports-view .cash-flow-table{width:100%}',
+          '@media(max-width:767px){.financial-reports-shell{min-height:calc(100vh - 12px)}.financial-reports-view .income-statement-page,.financial-reports-view .balance-sheet-page,.financial-reports-view .cash-flow-page{min-height:calc(100vh - 100px);padding:10px 0 20px}}'
         ].join('');
         document.head.appendChild(style);
       }
 
       const reportTabs = [
         { key: 'income-statement', label: 'Income Statement', renderer: 'incomeStatement' },
-        { key: 'balance-sheet', label: 'Balance Sheet', renderer: 'balanceSheet' }
+        { key: 'balance-sheet', label: 'Balance Sheet', renderer: 'balanceSheet' },
+        { key: 'cash-flow-statement', label: 'Cash Flow Statement', renderer: 'cashFlowStatement' }
       ];
       container.innerHTML =
         '<section class="cash-book-shell financial-reports-shell" aria-label="Financial Reports">' +
