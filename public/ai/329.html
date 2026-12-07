@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>JAMAL AI</title>
+  <link rel="stylesheet" href="/ai/329.css">
+  <script src="/ai/329.js" defer></script>
+</head>
+<body>
+  <main class="jamal-ai" id="jamal-ai-root">
+    <header class="jamal-ai__header">
+      <a class="jamal-ai__back" href="/" aria-label="Back to JAMAL">←</a>
+      <div>
+        <p class="jamal-ai__eyebrow">JAMAL ASSISTANT</p>
+        <h1>How can I help?</h1>
+      </div>
+    </header>
+
+    <section class="jamal-ai__conversation" aria-label="AI conversation" aria-live="polite">
+      <div class="jamal-ai__welcome">
+        <span class="jamal-ai__sparkle" aria-hidden="true">✦</span>
+        <p>Ask a question about your work or your JAMAL system.</p>
+      </div>
+      <div class="jamal-ai__messages" data-ai-messages></div>
+    </section>
+
+    <form class="jamal-ai__composer" data-ai-form>
+      <div class="jamal-ai__attachments" data-ai-attachments aria-live="polite"></div>
+      <div class="jamal-ai__input-row">
+        <button class="jamal-ai__attach" type="button" data-ai-attach aria-label="Attach files" title="Attach files">＋</button>
+        <input class="jamal-ai__file-input" data-ai-file-input type="file" multiple accept="*/*" hidden>
+        <textarea class="jamal-ai__input" data-ai-input rows="1" placeholder="Ask JAMAL AI anything..." aria-label="Message JAMAL AI"></textarea>
+        <button class="jamal-ai__send" data-ai-send type="submit" disabled aria-label="Send message" title="Send message">↑</button>
+      </div>
+      <p class="jamal-ai__hint">AI responses may need verification. Do not upload passwords or sensitive credentials.</p>
+      <p class="jamal-ai__status" data-ai-status role="status" aria-live="polite"></p>
+    </form>
+  </main>
+</body>
+</html>
