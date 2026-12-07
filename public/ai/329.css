@@ -1,0 +1,194 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172033;
+  background: #f8fafc;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+body { min-height: 100vh; }
+
+.jamal-ai {
+  display: flex;
+  width: min(100%, 1100px);
+  min-height: 100vh;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 4vw, 42px) 18px;
+}
+
+.jamal-ai__header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 0 18px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.jamal-ai__back {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 11px;
+  background: #eaf0f8;
+  color: #172033;
+  font-size: 1.5rem;
+  text-decoration: none;
+}
+
+.jamal-ai__back:hover { background: #dbe6f3; }
+.jamal-ai__eyebrow { margin: 0 0 3px; color: #64748b; font-size: .68rem; font-weight: 800; letter-spacing: .12em; }
+.jamal-ai__header h1 { margin: 0; font-size: 1.15rem; font-weight: 750; }
+
+.jamal-ai__conversation {
+  display: flex;
+  width: min(100%, 820px);
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+  margin: 0 auto;
+  padding: 36px 0;
+}
+
+.jamal-ai__welcome { text-align: center; }
+.jamal-ai__sparkle {
+  display: inline-grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border-radius: 18px;
+  background: #e8efff;
+  color: #315ed5;
+  font-size: 1.8rem;
+}
+.jamal-ai__welcome p { margin: 14px 0 0; color: #64748b; font-size: .95rem; }
+
+.jamal-ai__messages { display: grid; gap: 14px; }
+.jamal-ai__message {
+  max-width: min(85%, 680px);
+  padding: 12px 15px;
+  border-radius: 15px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.jamal-ai__message--user {
+  justify-self: end;
+  background: #e8efff;
+  color: #172033;
+  border-bottom-right-radius: 5px;
+}
+.jamal-ai__message--assistant {
+  justify-self: start;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-bottom-left-radius: 5px;
+}
+
+.jamal-ai__composer {
+  width: min(100%, 820px);
+  flex: 0 0 auto;
+  margin: 0 auto;
+}
+.jamal-ai__attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.jamal-ai__attachment {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border: 1px solid #dbe3ef;
+  border-radius: 9px;
+  background: #fff;
+  color: #334155;
+  font-size: .78rem;
+}
+.jamal-ai__attachment-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jamal-ai__attachment-remove {
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.jamal-ai__input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  padding: 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgb(15 23 42 / 7%);
+}
+.jamal-ai__input-row:focus-within { border-color: #7c9bea; box-shadow: 0 0 0 3px rgb(49 94 213 / 10%); }
+.jamal-ai__attach, .jamal-ai__send {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.jamal-ai__attach { background: #eef2f7; color: #334155; font-size: 1.65rem; }
+.jamal-ai__attach:hover { background: #e2e8f0; }
+.jamal-ai__input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-height: 180px;
+  min-height: 40px;
+  resize: none;
+  padding: 10px 2px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #172033;
+  font: inherit;
+  line-height: 1.4;
+}
+.jamal-ai__input::placeholder { color: #94a3b8; }
+.jamal-ai__send { background: #315ed5; color: #fff; font-size: 1.45rem; font-weight: 800; }
+.jamal-ai__send:disabled { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+.jamal-ai__hint, .jamal-ai__status { margin: 8px 4px 0; color: #94a3b8; font-size: .72rem; text-align: center; }
+.jamal-ai__status { color: #64748b; }
+.jamal-ai__status:empty { display: none; }
+
+.jamal-ai__working {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #64748b;
+  font-size: .85rem;
+}
+.jamal-ai__spinner {
+  width: 17px;
+  height: 17px;
+  border: 2px solid #dbe4f3;
+  border-top-color: #315ed5;
+  border-radius: 50%;
+  animation: jamal-ai-spin .7s linear infinite;
+}
+@keyframes jamal-ai-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 600px) {
+  .jamal-ai { padding: 12px 12px 14px; }
+  .jamal-ai__conversation { padding: 24px 0; }
+  .jamal-ai__message { max-width: 94%; }
+  .jamal-ai__hint { line-height: 1.4; }
+}
