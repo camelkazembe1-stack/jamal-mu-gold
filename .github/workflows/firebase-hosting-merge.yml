@@ -19,6 +19,9 @@ jobs:
       - name: Generate Firebase configuration and shared runtime
         run: node SERVER/sync.js
 
+      - name: Link Firebase CLI configuration
+        run: ln -s SERVER/firebase.json firebase.json
+
       - name: Install Cloud Functions dependencies
         run: npm install --prefix SERVER
 
