@@ -1,0 +1,12 @@
+
+task*.sh
+/jamali-*.sh
+
+# local data and firebase artifacts - stay on the machine
+local-data/
+.firebase/
+firebase-debug.log
+.failed-scripts/
+.env
+.env.*
+!.env.example
