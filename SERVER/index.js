@@ -33,7 +33,7 @@ export const translate = onRequest(
 
     try {
       const authorization = String(req.get("authorization") || "");
-      const match = authorization.match(/^Bearer\s+(.+)$/i);
+      const match = authorization.match(/^Bearer\\s+(.+)$/i);
       if (!match) {
         res.status(401).json({ error: "Sign in is required to use translation." });
         return;
@@ -63,13 +63,18 @@ export const translate = onRequest(
 
       const translation = await translateText(text, targetLanguage, {
         sourceLanguage,
-        preserveFormatting: body.preserveFormatting !== false
+        preserveFormatting: body.preserveFormatting !== false,
+        apiKey: geminiApiKey.value()
       });
 
       res.status(200).json({ translation });
     } catch (error) {
       const status = Number(error?.status);
-      if (error?.code === "auth/id-token-expired" || error?.code === "auth/argument-error") {
+      if (
+        error?.code === "auth/id-token-expired" ||
+        error?.code === "auth/argument-error" ||
+        error?.code === "auth/invalid-id-token"
+      ) {
         res.status(401).json({ error: "Your sign-in session has expired. Please sign in again." });
         return;
       }
