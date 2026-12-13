@@ -68,6 +68,9 @@ if (!S.FIREBASE_JSON_SPEC
   fail("FIREBASE_JSON_SPEC is missing required Firebase Hosting settings.");
 }
 
+const vercelConfigPath = path.join(root, "vercel.json");
+fs.writeFileSync(vercelConfigPath, JSON.stringify(S.VERCEL_SPEC, null, 2) + "\\n");
+
 const apiDirectory = path.join(root, "SERVER", "api");
 fs.mkdirSync(apiDirectory, { recursive: true });
 const aiProviderConfigPath = path.join(apiDirectory, "provider-config.js");
