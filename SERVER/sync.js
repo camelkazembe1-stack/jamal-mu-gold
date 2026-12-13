@@ -73,8 +73,8 @@ fs.mkdirSync(apiDirectory, { recursive: true });
 const aiProviderConfigPath = path.join(apiDirectory, "provider-config.js");
 fs.writeFileSync(
   aiProviderConfigPath,
-  '"use strict";\\n\\n// Generated from SERVER/server.js by SERVER/sync.js. Do not edit by hand.\\n' +
-    "module.exports = Object.freeze(" + JSON.stringify(S.AI_PROVIDER_SPEC, null, 2) + ");\\n"
+  '"use strict";\n\n// Generated from SERVER/server.js by SERVER/sync.js. Do not edit by hand.\n' +
+    "module.exports = Object.freeze(" + JSON.stringify(S.AI_PROVIDER_SPEC, null, 2) + ");\n"
 );
 
 const firebaseConfigPath = path.join(root, "SERVER", "firebase.json");
