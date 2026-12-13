@@ -5,8 +5,8 @@
 // the Google identity SDK comes from the Google CDN, so this file needs no
 // other repository file to work. Running
 //     node SERVER/sync.js
-// reads the marked settings block below and writes vercel.json, firebase.json,
-// .firebaserc, firestore.rules, apply-rules.sh and the 502 core block inside
+// reads the marked settings block below. The canonical Firebase CLI config
+// lives at SERVER/firebase.json; sync also writes the 502 core block inside
 // public/sidebar.js - this content verbatim, the one module every page imports
 // from - and SERVER/linker.js is the
 // connection point the modules talk through.
@@ -143,7 +143,7 @@ const VERCEL_SPEC = {
   buildCommand: "node SERVER/sync.js"
 };
 
-// firebase.json - the Firebase CLI's pointer at the rules file.
+// SERVER/firebase.json - the Firebase CLI configuration, generated from this source.
 const FIREBASE_JSON_SPEC = {
   functions: {
     source: "SERVER"
@@ -1626,7 +1626,7 @@ export const SERVER_CONFIG = {
     syncCommand: "node SERVER/sync.js",
     settingsSource: "SERVER/server.js",
     generatedFiles: [
-      "vercel.json", "firebase.json", ".firebaserc",
+      "vercel.json", "SERVER/firebase.json", ".firebaserc",
       "firestore.rules", "apply-rules.sh", "public/sidebar.js"
     ]
   },

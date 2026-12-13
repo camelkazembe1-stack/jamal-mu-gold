@@ -1,15 +1,13 @@
 #!/usr/bin/env node
 // JAMALI - SERVER/sync.js, the settings writer.
-// SERVER/server.js is the single settings source: the marked block inside
-// it holds the whole content of the settings - hosting, authentication
-// and database - and this script writes the one runtime copy the site
-// uses: the 502 CORE section inside public/sidebar.js, between the two
-// JAMALI_502_BLOCK markers. (The old separate public/502.js is gone -
-// sidebar.js is the one shared module of the web root.)
-// The old generated settings files (vercel.json, firebase.json,
-// .firebaserc, firestore.rules, apply-rules.sh) no longer live in the
-// repository: their content stays here in SERVER/server.js, and the
-// Firestore rules are published from the Firebase console.
+// SERVER/server.js is the single settings source. This script materializes
+// SERVER/firebase.json for Firebase CLI use and refreshes the 502 CORE
+// section inside public/sidebar.js between the JAMALI_502_BLOCK markers.
+// The repository keeps the actual Firebase config inside SERVER; GitHub
+// Actions create a temporary root-level link only while deploying because
+// Firebase Hosting paths are rooted at the repository directory.
+// The old separate public/502.js is gone - sidebar.js is the one shared
+// module of the web root.
 // Run it from anywhere:   node SERVER/sync.js
 
 "use strict";
@@ -56,6 +54,16 @@ if (typeof S.APPLY_RULES_SH !== "string"
   fail("APPLY_RULES_SH does not look like the rules publisher.");
 }
 
+if (!S.FIREBASE_JSON_SPEC
+  || S.FIREBASE_JSON_SPEC.functions?.source !== "SERVER"
+  || S.FIREBASE_JSON_SPEC.hosting?.public !== "public"
+  || !Array.isArray(S.FIREBASE_JSON_SPEC.hosting?.rewrites)) {
+  fail("FIREBASE_JSON_SPEC is missing required Firebase deployment settings.");
+}
+
+const firebaseConfigPath = path.join(root, "SERVER", "firebase.json");
+fs.writeFileSync(firebaseConfigPath, JSON.stringify(S.FIREBASE_JSON_SPEC, null, 2) + "\n");
+
 const sidebarPath = path.join(root, "public", "sidebar.js");
 if (!fs.existsSync(sidebarPath)) fail("public/sidebar.js is missing - the web root keeps index.html, sidebar.js and 404.html.");
 const sidebarText = fs.readFileSync(sidebarPath, "utf8");
@@ -71,5 +79,6 @@ const newSidebar = sidebarText.slice(0, bi) + coreText + sidebarText.slice(be + 
 fs.writeFileSync(sidebarPath, newSidebar);
 
 console.log("JAMALI settings sync - written out of SERVER/server.js (project " + S.DATABASE_PROJECT + "):");
+console.log("  SERVER/firebase.json - Firebase CLI deployment configuration");
 console.log("  public/sidebar.js - the 502 CORE block (" + Buffer.byteLength(coreText) + " bytes)");
 console.log("done - commit what changed. Hosting, auth and database settings live in SERVER/server.js content.");
