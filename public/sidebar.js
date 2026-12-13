@@ -5524,6 +5524,60 @@ document.querySelector("main") || document.body;
     if (saved !== "en") window.__JAMAL_ensureTranslateWidget();
   })();
 
+  // Language gate release. The page-head gate keeps the page hidden until
+  // Google Translate has translated it; this releases that gate, and the
+  // shell's frame hold, the moment the page reports as translated.
+  (function jamaliReleaseWhenTranslated() {
+    var lang = "en";
+    try { lang = window.localStorage.getItem("jamal_lang") || "en"; } catch (e) {}
+    if (lang === "en") {
+      if (typeof window.__jamalReleaseLangGate === "function") window.__jamalReleaseLangGate();
+      return;
+    }
+    function translated() {
+      var de = document.documentElement;
+      return !!(de.classList.contains("translated-ltr") || de.classList.contains("translated-rtl"));
+    }
+    function release() {
+      try { if (typeof window.__jamalReleaseLangGate === "function") window.__jamalReleaseLangGate(); } catch (e) {}
+      try {
+        if (window.parent && window.parent !== window &&
+            typeof window.parent.__jamalReleaseFrame === "function") {
+          window.parent.__jamalReleaseFrame();
+        }
+      } catch (e) {}
+    }
+    if (translated()) { release(); return; }
+    var mo = new MutationObserver(function () {
+      if (translated()) { mo.disconnect(); release(); }
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  })();
+
+  // Navigation signal. When a link inside the frame starts a navigation, the
+  // shell holds the frame first, so the new page never paints in English.
+  (function jamaliSignalNavigations() {
+    if (window.parent === window) return;
+    function holdParent() {
+      try {
+        if (typeof window.parent.__jamalHoldForTranslation === "function") {
+          window.parent.__jamalHoldForTranslation();
+        }
+      } catch (e) {}
+    }
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+      var url;
+      try { url = new URL(a.href, location.href); } catch (err) { return; }
+      if (url.origin !== location.origin) return;
+      if (url.href.split("#")[0] === location.href.split("#")[0]) return;
+      holdParent();
+    }, true);
+    window.addEventListener("beforeunload", holdParent);
+  })();
+
   function jamaliSettingsOpen() {
     // Full-page Settings and Language screens. The shared sidebar remains
     // untouched; this screen covers the application until the user closes it.
