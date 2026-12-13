@@ -69,7 +69,7 @@ if (!S.FIREBASE_JSON_SPEC
 }
 
 const vercelConfigPath = path.join(root, "vercel.json");
-fs.writeFileSync(vercelConfigPath, JSON.stringify(S.VERCEL_SPEC, null, 2) + "\\n");
+fs.writeFileSync(vercelConfigPath, JSON.stringify(S.VERCEL_SPEC, null, 2) + "\n");
 
 const apiDirectory = path.join(root, "SERVER", "api");
 fs.mkdirSync(apiDirectory, { recursive: true });
