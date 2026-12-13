@@ -24,6 +24,12 @@ jobs:
       - name: Generate Firebase configuration and shared runtime
         run: node SERVER/sync.js
 
+      - name: Configure public translation endpoint
+        env:
+          CLOUDFLARE_WORKERS_SUBDOMAIN: ${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}
+        run: |
+          node -e 'const fs=require("fs");const s=(process.env.CLOUDFLARE_WORKERS_SUBDOMAIN||"").trim();const apiBase=s?"https://jamal-translation-api."+s+".workers.dev":"";fs.writeFileSync("public/translation-config.json",JSON.stringify({apiBase})+"\\n");if(!apiBase)console.warn("CLOUDFLARE_WORKERS_SUBDOMAIN is not set; translator endpoint is not configured.");'
+
       - name: Link Firebase CLI configuration
         run: ln -s SERVER/firebase.json firebase.json
 

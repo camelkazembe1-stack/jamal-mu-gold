@@ -91,9 +91,6 @@ const FIREBASE_JSON_SPEC = {
   firestore: {
     rules: "firestore.rules"
   },
-  functions: [
-    { source: "SERVER", codebase: "default", runtime: "nodejs20" }
-  ],
   hosting: {
     public: "public",
     ignore: [
@@ -102,10 +99,6 @@ const FIREBASE_JSON_SPEC = {
       "**/node_modules/**"
     ],
     rewrites: [
-      {
-        source: "/api/translate",
-        function: { functionId: "translate", region: "us-central1" }
-      },
       {
         source: "**",
         destination: "/index.html"

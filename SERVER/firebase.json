@@ -2,13 +2,6 @@
   "firestore": {
     "rules": "firestore.rules"
   },
-  "functions": [
-    {
-      "source": "SERVER",
-      "codebase": "default",
-      "runtime": "nodejs20"
-    }
-  ],
   "hosting": {
     "public": "public",
     "ignore": [
@@ -17,13 +10,6 @@
       "**/node_modules/**"
     ],
     "rewrites": [
-      {
-        "source": "/api/translate",
-        "function": {
-          "functionId": "translate",
-          "region": "us-central1"
-        }
-      },
       {
         "source": "**",
         "destination": "/index.html"

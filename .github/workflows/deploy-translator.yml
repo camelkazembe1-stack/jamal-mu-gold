@@ -1,0 +1,43 @@
+name: Deploy Z.ai translation Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "SERVER/translator.js"
+      - "SERVER/wrangler.toml"
+      - ".github/workflows/deploy-translator.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: jamal-zai-translator
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: ${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Wrangler
+        run: npm install --global wrangler
+      - name: Store private Z.ai key in Worker
+        working-directory: SERVER
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test -n "$ZAI_API_KEY"
+          printf '%s' "$ZAI_API_KEY" | wrangler secret put ZAI_API_KEY --config wrangler.toml
+      - name: Deploy translation Worker
+        working-directory: SERVER
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: wrangler deploy --config wrangler.toml

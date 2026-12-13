@@ -1,0 +1,4 @@
+name = "jamal-translation-api"
+main = "translator.js"
+compatibility_date = "2026-12-13"
+workers_dev = true

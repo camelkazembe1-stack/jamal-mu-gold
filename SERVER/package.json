@@ -1,11 +1,8 @@
 {
-  "name": "jamal-server-functions",
+  "name": "jamal-zai-translation-worker",
   "private": true,
-  "main": "translator.js",
-  "engines": {
-    "node": "20"
-  },
-  "dependencies": {
-    "firebase-functions": "^6.3.2"
+  "scripts": {
+    "dev": "wrangler dev --config wrangler.toml",
+    "deploy": "wrangler deploy --config wrangler.toml"
   }
 }

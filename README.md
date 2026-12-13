@@ -933,13 +933,21 @@ The sidebar on the top-left carries the same power. Every parent area in the tre
 
 ## Z.ai language translator
 
-The shared language translator is loaded by `public/sidebar.js` from `public/translation.js`. It stores the selected language in `localStorage` (`jamal_lang`) and uses the server-side `/api/translate` endpoint. The browser never receives the Z.ai API key.
+The shared translator loads from public/translation.js and stores the selected language in localStorage as jamal_lang. Requests go to a Cloudflare Worker, which calls Z.ai using the private ZAI_API_KEY. The browser never receives the key.
 
-The translation API implementation and generated provider settings are kept directly in `SERVER/`:
+- SERVER/translator.js: secure Cloudflare Worker translation endpoint.
+- SERVER/wrangler.toml: Worker deployment configuration.
+- public/translation-config.json: public Worker URL only; no secret.
+- SERVER/server.js remains the source of Firebase Hosting and database settings. Firebase Functions are not used.
 
-- `SERVER/translator.js` - secure Z.ai translation request handler.
-- `SERVER/provider-config.js` - generated provider settings, written by `node SERVER/sync.js` from `AI_PROVIDER_SPEC` in `SERVER/server.js`.
+### Required GitHub configuration
 
-Set `ZAI_API_KEY` as a private environment variable in the server deployment. Never put the key in this README, Git, `SERVER/server.js`, or browser JavaScript. The endpoint accepts `text` or a `texts` array (up to 24 strings) with `sourceLanguage` and `targetLanguage`.
+Repository secrets:
+- ZAI_API_KEY - the existing Z.ai key.
+- CLOUDFLARE_API_TOKEN - Cloudflare API token with Workers edit/deploy permission.
+- CLOUDFLARE_ACCOUNT_ID - Cloudflare account ID.
 
-Firebase is used by this project for Hosting, Authentication and the database services only. The GitHub Actions deployment publishes Firebase Hosting only; it does not deploy Cloud Functions. The `/api/translate` rewrite and `SERVER/translator.js` are retained as existing integration code, but the translator endpoint must be hosted separately before translation can work without Firebase Functions. Configure `ZAI_API_KEY` only as a private environment variable on that separate server. Do not place it in Firebase client configuration, Firestore, Remote Config, Git, or browser JavaScript.
+Repository variable:
+- CLOUDFLARE_WORKERS_SUBDOMAIN - the account's workers.dev subdomain (the part before .workers.dev).
+
+The Worker workflow securely transfers ZAI_API_KEY from GitHub Actions into the Cloudflare Worker secret store. The Firebase Hosting workflow generates the public endpoint address during deployment. Firebase remains limited to Hosting, Authentication and database/storage; no Firebase Functions, Vercel, browser API key, or key committed to Git is used.

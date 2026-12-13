@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// JAMALI - SERVER/sync.js, the Firebase settings writer.
+// JAMALI - SERVER/sync.js, the Firebase Hosting and database settings writer.
 // SERVER/server.js is the single settings source. This script materializes
 // SERVER/firebase.json for Firebase CLI use and refreshes the 502 CORE
 // section inside public/sidebar.js between the JAMALI_502_BLOCK markers.
@@ -90,7 +90,7 @@ const newSidebar = sidebarText.slice(0, bi) + coreText + sidebarText.slice(be + 
 fs.writeFileSync(sidebarPath, newSidebar);
 
 console.log("JAMALI settings sync - written out of SERVER/server.js (project " + S.DATABASE_PROJECT + "):");
-console.log("  SERVER/firebase.json - Firebase Hosting and Cloud Functions deployment configuration");
+console.log("  SERVER/firebase.json - Firebase Hosting configuration");
 console.log("  SERVER/provider-config.js - generated Z.ai provider settings");
 console.log("  public/sidebar.js - the 502 CORE block (" + Buffer.byteLength(coreText) + " bytes)");
-console.log("done - commit what changed. Firebase Hosting, Cloud Functions, auth and database settings live in SERVER/server.js content.");
+console.log("done - commit what changed. Firebase Hosting, auth and database settings live in SERVER/server.js content.");
