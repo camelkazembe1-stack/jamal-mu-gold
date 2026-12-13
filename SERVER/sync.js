@@ -71,9 +71,7 @@ if (!S.FIREBASE_JSON_SPEC
 const vercelConfigPath = path.join(root, "vercel.json");
 fs.writeFileSync(vercelConfigPath, JSON.stringify(S.VERCEL_SPEC, null, 2) + "\n");
 
-const apiDirectory = path.join(root, "SERVER", "api");
-fs.mkdirSync(apiDirectory, { recursive: true });
-const aiProviderConfigPath = path.join(apiDirectory, "provider-config.js");
+const aiProviderConfigPath = path.join(root, "SERVER", "provider-config.js");
 fs.writeFileSync(
   aiProviderConfigPath,
   '"use strict";\n\n// Generated from SERVER/server.js by SERVER/sync.js. Do not edit by hand.\n' +
