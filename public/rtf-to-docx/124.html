@@ -1,26 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>
-/* JAMALI language gate: hides the page until Google Translate has applied the
-   selected language, so the English original never paints first. */
-(function () {
-  try {
-    var lang = window.localStorage.getItem("jamal_lang") || "en";
-    if (!lang || lang === "en") return;
-    var de = document.documentElement;
-    de.classList.add("jamal-lang-pending");
-    var done = false;
-    window.__jamalReleaseLangGate = function () {
-      if (done) return;
-      done = true;
-      de.classList.remove("jamal-lang-pending");
-    };
-    window.setTimeout(window.__jamalReleaseLangGate, 8000);
-  } catch (e) {}
-})();
-</script>
-<style>html.jamal-lang-pending { visibility: hidden !important; }</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RTF to DOCX — JAMALI Convertor</title>

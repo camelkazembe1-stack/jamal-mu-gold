@@ -113,52 +113,30 @@ Description  : Main entry point for the JAMAL application.
        * never left blank when the translation service is unreachable. */
       var holdTimer = null;
       var watchTimer = null;
-      var navEpoch = 0;
-      var holdLoadSeen = false;
-      var staleHref = "";
-
       function releaseFrame() {
         if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
         if (watchTimer) { clearInterval(watchTimer); watchTimer = null; }
         frame.classList.remove("jamal-lang-pending");
       }
-      window.__jamalReleaseFrame = releaseFrame;
-
       function holdForTranslation() {
-        navEpoch++;
         if (selectedLanguage() === DEFAULT_LANGUAGE) { releaseFrame(); return; }
-        holdLoadSeen = false;
-        try { staleHref = frame.contentWindow.location.href; } catch (e) { staleHref = ""; }
         frame.classList.add("jamal-lang-pending");
         if (holdTimer) clearTimeout(holdTimer);
-        holdTimer = setTimeout(releaseFrame, 8000);
-        watchTranslation();
+        holdTimer = setTimeout(releaseFrame, 6000);
       }
-      window.__jamalHoldForTranslation = holdForTranslation;
-
-      function translationDone(doc) {
+      function translationDone() {
         try {
-          var root = doc && doc.documentElement;
+          var root = frame.contentDocument && frame.contentDocument.documentElement;
           return !!root && (root.classList.contains("translated-ltr") ||
             root.classList.contains("translated-rtl"));
         } catch (e) { return false; }
       }
-
-      /* Ignores the old document: only a document that is really the new
-       * navigation (URL changed, or its load event fired) can release the hold. */
+      /* Runs once the new page has loaded: wait for its translation. */
       function watchTranslation() {
         if (!frame.classList.contains("jamal-lang-pending")) return;
         if (watchTimer) clearInterval(watchTimer);
-        var epoch = navEpoch;
         watchTimer = setInterval(function () {
-          if (epoch !== navEpoch || !frame.classList.contains("jamal-lang-pending")) {
-            clearInterval(watchTimer); watchTimer = null; return;
-          }
-          var doc = null, href = "";
-          try { doc = frame.contentDocument; href = frame.contentWindow.location.href; } catch (e) {}
-          var isNewDoc = (href && href !== staleHref) || holdLoadSeen;
-          if (doc && isNewDoc && translationDone(doc)) releaseFrame();
-          else if (selectedLanguage() === DEFAULT_LANGUAGE) releaseFrame();
+          if (translationDone() || selectedLanguage() === DEFAULT_LANGUAGE) releaseFrame();
         }, 30);
       }
 
@@ -292,7 +270,6 @@ Description  : Main entry point for the JAMAL application.
        * the root shell. */
       frame.addEventListener("load", function () {
         syncLanguageCookie();
-        holdLoadSeen = true;
         watchTranslation();
         try {
           var here = frame.contentWindow.location;
