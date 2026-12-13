@@ -49,7 +49,7 @@
 // apply-rules.sh and the 502 core block inside public/sidebar.js - a verbatim
 // copy of this content. Edit
 // here, run node SERVER/sync.js and commit what it writes: the written
-// files are outputs, and the Vercel build line runs the same sync, so the
+// files are outputs, and the Firebase deployment workflow runs the same sync, so the
 // next deploy always matches the server.
 
 // The database project the whole system runs on: the web keys below, the
