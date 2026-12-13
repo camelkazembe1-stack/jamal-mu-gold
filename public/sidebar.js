@@ -5388,8 +5388,32 @@ document.querySelector("main") || document.body;
     panel.setAttribute("aria-modal", "true");
     panel.setAttribute("aria-label", "Settings");
     panel.style.cssText = "position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(15,23,42,.72);font:14px system-ui,sans-serif";
-    panel.innerHTML = '<div style="width:min(420px,100%);padding:28px;border-radius:16px;background:#fff;color:#0f172a;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)"><h2 style="margin:0 0 12px;font-size:22px">Settings</h2><p style="margin:0 0 22px;color:#64748b">Coming soon</p><button type="button" class="jms-settings-close" style="padding:10px 22px;border:0;border-radius:8px;background:#0f766e;color:#fff;font:inherit;font-weight:700;cursor:pointer">Close</button></div>';
+    var LANGS = [["en","English"],["sw","Swahili"],["ar","Arabic"],["fr","French"],["es","Spanish"],
+      ["pt","Portuguese"],["pt-BR","Portuguese (Brazil)"],["de","German"],["it","Italian"],["nl","Dutch"],
+      ["ru","Russian"],["uk","Ukrainian"],["pl","Polish"],["tr","Turkish"],["hi","Hindi"],["bn","Bengali"],
+      ["ur","Urdu"],["zh-CN","Chinese (Simplified)"],["zh-TW","Chinese (Traditional)"],["ja","Japanese"],
+      ["ko","Korean"],["vi","Vietnamese"],["id","Indonesian"],["ms","Malay"],["fil","Filipino"],
+      ["ha","Hausa"],["yo","Yoruba"],["zu","Zulu"],["xh","Xhosa"],["af","Afrikaans"],["so","Somali"],
+      ["rw","Kinyarwanda"],["lg","Luganda"],["ny","Chichewa"]];
+    var current = "en";
+    try { current = localStorage.getItem("jamal_lang") || "en"; } catch (e) {}
+    var options = LANGS.map(function (l) {
+      return '<option value="' + l[0] + '"' + (l[0] === current ? " selected" : "") + ">" + l[1] + "</option>";
+    }).join("");
+    panel.innerHTML = '<div style="width:min(420px,100%);max-height:90vh;overflow:auto;padding:28px;border-radius:16px;background:#fff;color:#0f172a;text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.25)">' +
+      '<h2 style="margin:0 0 18px;font-size:22px;text-align:center">Settings</h2>' +
+      '<label for="jms-language" style="display:block;margin:0 0 6px;color:#475569;font-weight:600">Language</label>' +
+      '<select id="jms-language" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff">' + options + "</select>" +
+      '<p id="jms-language-note" style="margin:10px 0 0;color:#64748b;font-size:13px">Your choice is saved on this device.</p>' +
+      '<div style="text-align:center;margin-top:22px"><button type="button" class="jms-settings-close" style="padding:10px 22px;border:0;border-radius:8px;background:#0f766e;color:#fff;font:inherit;font-weight:700;cursor:pointer">Close</button></div></div>';
     document.body.appendChild(panel);
+    panel.querySelector("#jms-language").addEventListener("change", function (e) {
+      var code = e.target.value || "en";
+      try { localStorage.setItem("jamal_lang", code); } catch (err) {}
+      var note = panel.querySelector("#jms-language-note");
+      if (note) note.textContent = "Language saved on this device.";
+      window.dispatchEvent(new Event("JAMALI_LANGUAGE_CHANGED"));
+    });
     panel.querySelector(".jms-settings-close").addEventListener("click", function () {
       if (panel.parentNode) panel.parentNode.removeChild(panel);
     });
