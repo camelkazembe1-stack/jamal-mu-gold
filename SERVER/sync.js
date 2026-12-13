@@ -36,7 +36,7 @@ const block = serverText.slice(a, b);
 
 const S = new Function(
   block +
-    "\nreturn { DATABASE_PROJECT, VERCEL_SPEC, FIREBASE_JSON_SPEC, FIRESTORE_RULES, APPLY_RULES_SH, AI_PROVIDER_SPEC };"
+    "\nreturn { DATABASE_PROJECT, FIREBASE_JSON_SPEC, FIRESTORE_RULES, APPLY_RULES_SH, AI_PROVIDER_SPEC };"
 )();
 
 if (typeof S.DATABASE_PROJECT !== "string" || !S.DATABASE_PROJECT) {
@@ -49,9 +49,6 @@ if (!S.AI_PROVIDER_SPEC
   || typeof S.AI_PROVIDER_SPEC.baseUrl !== "string"
   || typeof S.AI_PROVIDER_SPEC.model !== "string") {
   fail("AI_PROVIDER_SPEC is missing required Z.ai settings.");
-}
-if (!S.VERCEL_SPEC || !Array.isArray(S.VERCEL_SPEC.redirects) || !S.VERCEL_SPEC.redirects.length) {
-  fail("VERCEL_SPEC.redirects is empty.");
 }
 if (typeof S.FIRESTORE_RULES !== "string" || S.FIRESTORE_RULES.indexOf("rules_version") !== 0) {
   fail("FIRESTORE_RULES does not look like Firestore rules.");
@@ -67,9 +64,6 @@ if (!S.FIREBASE_JSON_SPEC
   || !Array.isArray(S.FIREBASE_JSON_SPEC.hosting?.rewrites)) {
   fail("FIREBASE_JSON_SPEC is missing required Firebase Hosting settings.");
 }
-
-const vercelConfigPath = path.join(root, "vercel.json");
-fs.writeFileSync(vercelConfigPath, JSON.stringify(S.VERCEL_SPEC, null, 2) + "\n");
 
 const aiProviderConfigPath = path.join(root, "SERVER", "provider-config.js");
 fs.writeFileSync(
@@ -96,7 +90,7 @@ const newSidebar = sidebarText.slice(0, bi) + coreText + sidebarText.slice(be + 
 fs.writeFileSync(sidebarPath, newSidebar);
 
 console.log("JAMALI settings sync - written out of SERVER/server.js (project " + S.DATABASE_PROJECT + "):");
-console.log("  SERVER/firebase.json - Firebase CLI deployment configuration");
+console.log("  SERVER/firebase.json - Firebase Hosting and Cloud Functions deployment configuration");
 console.log("  SERVER/provider-config.js - generated Z.ai provider settings");
 console.log("  public/sidebar.js - the 502 CORE block (" + Buffer.byteLength(coreText) + " bytes)");
-console.log("done - commit what changed. Hosting, auth and database settings live in SERVER/server.js content.");
+console.log("done - commit what changed. Firebase Hosting, Cloud Functions, auth and database settings live in SERVER/server.js content.");
