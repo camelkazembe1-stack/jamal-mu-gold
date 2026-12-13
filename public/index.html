@@ -206,28 +206,66 @@ Description  : Main entry point for the JAMAL application.
       });
     })();
 
-    /* Google may inject its toolbar after initial page load. Hide it in the
-       outer shell too, because the app itself runs inside an iframe. */
-    (function hideLateGoogleTranslateToolbar() {
-      var selectors = 'iframe.goog-te-banner-frame, .goog-te-banner-frame, body > .skiptranslate, body > div[class*="goog-te"], body > div[id^="goog-"]';
-      function hideToolbar() {
+    /* Google Translate can inject its banner into either the root shell
+       or the application document inside #jamali-app. Remove the banner
+       in both same-origin documents and keep their layout pinned to top. */
+    (function removeGoogleTranslateToolbar() {
+      var selectors = [
+        'iframe.goog-te-banner-frame',
+        '.goog-te-banner-frame',
+        'body > .skiptranslate',
+        'body > div[class*="goog-te"]',
+        'body > div[id^="goog-"]',
+        '.goog-te-banner'
+      ].join(',');
+
+      function cleanDocument(doc) {
+        if (!doc || !doc.documentElement || !doc.body) return;
         try {
-          document.querySelectorAll(selectors).forEach(function (node) {
+          doc.querySelectorAll(selectors).forEach(function (node) {
             node.style.setProperty('display', 'none', 'important');
             node.style.setProperty('visibility', 'hidden', 'important');
             node.style.setProperty('height', '0', 'important');
             node.style.setProperty('max-height', '0', 'important');
             node.style.setProperty('pointer-events', 'none', 'important');
           });
-          document.documentElement.style.setProperty('top', '0', 'important');
-          document.body.style.setProperty('top', '0', 'important');
-          document.body.style.setProperty('margin-top', '0', 'important');
+          doc.documentElement.style.setProperty('top', '0', 'important');
+          doc.documentElement.style.setProperty('margin-top', '0', 'important');
+          doc.body.style.setProperty('top', '0', 'important');
+          doc.body.style.setProperty('margin-top', '0', 'important');
+        } catch (e) {
+          /* The frame may be navigating; its next load will be cleaned. */
+        }
+      }
+
+      function watchDocument(doc) {
+        if (!doc || !doc.documentElement) return;
+        cleanDocument(doc);
+        try {
+          if (doc.__jamaliGoogleTranslateObserver) {
+            doc.__jamaliGoogleTranslateObserver.disconnect();
+          }
+          var observer = new MutationObserver(function () {
+            cleanDocument(doc);
+          });
+          observer.observe(doc.documentElement, { childList: true, subtree: true });
+          doc.__jamaliGoogleTranslateObserver = observer;
         } catch (e) {}
       }
-      hideToolbar();
-      var observer = new MutationObserver(hideToolbar);
-      observer.observe(document.documentElement, { childList: true, subtree: true });
-      window.addEventListener('load', hideToolbar);
+
+      watchDocument(document);
+      var appFrame = document.getElementById('jamali-app');
+      if (appFrame) {
+        appFrame.addEventListener('load', function () {
+          try { watchDocument(appFrame.contentDocument); } catch (e) {}
+        });
+      }
+      window.addEventListener('load', function () {
+        watchDocument(document);
+        if (appFrame) {
+          try { watchDocument(appFrame.contentDocument); } catch (e) {}
+        }
+      });
     })();
 
     /* KEEP THE SYSTEM FROM BEING INSPECTED (demand 24 Nov 2026): the
