@@ -97,6 +97,6 @@ fs.writeFileSync(sidebarPath, newSidebar);
 
 console.log("JAMALI settings sync - written out of SERVER/server.js (project " + S.DATABASE_PROJECT + "):");
 console.log("  SERVER/firebase.json - Firebase CLI deployment configuration");
-console.log("  SERVER/api/provider-config.js - generated Z.ai provider settings");
+console.log("  SERVER/provider-config.js - generated Z.ai provider settings");
 console.log("  public/sidebar.js - the 502 CORE block (" + Buffer.byteLength(coreText) + " bytes)");
 console.log("done - commit what changed. Hosting, auth and database settings live in SERVER/server.js content.");
