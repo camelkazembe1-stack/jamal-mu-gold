@@ -36,11 +36,19 @@ const block = serverText.slice(a, b);
 
 const S = new Function(
   block +
-    "\nreturn { DATABASE_PROJECT, VERCEL_SPEC, FIREBASE_JSON_SPEC, FIRESTORE_RULES, APPLY_RULES_SH };"
+    "\nreturn { DATABASE_PROJECT, VERCEL_SPEC, FIREBASE_JSON_SPEC, FIRESTORE_RULES, APPLY_RULES_SH, AI_PROVIDER_SPEC };"
 )();
 
 if (typeof S.DATABASE_PROJECT !== "string" || !S.DATABASE_PROJECT) {
   fail("DATABASE_PROJECT is empty.");
+}
+
+if (!S.AI_PROVIDER_SPEC
+  || S.AI_PROVIDER_SPEC.provider !== "zai"
+  || typeof S.AI_PROVIDER_SPEC.apiKeyEnv !== "string"
+  || typeof S.AI_PROVIDER_SPEC.baseUrl !== "string"
+  || typeof S.AI_PROVIDER_SPEC.model !== "string") {
+  fail("AI_PROVIDER_SPEC is missing required Z.ai settings.");
 }
 if (!S.VERCEL_SPEC || !Array.isArray(S.VERCEL_SPEC.redirects) || !S.VERCEL_SPEC.redirects.length) {
   fail("VERCEL_SPEC.redirects is empty.");
@@ -59,6 +67,15 @@ if (!S.FIREBASE_JSON_SPEC
   || !Array.isArray(S.FIREBASE_JSON_SPEC.hosting?.rewrites)) {
   fail("FIREBASE_JSON_SPEC is missing required Firebase Hosting settings.");
 }
+
+const apiDirectory = path.join(root, "SERVER", "api");
+fs.mkdirSync(apiDirectory, { recursive: true });
+const aiProviderConfigPath = path.join(apiDirectory, "provider-config.js");
+fs.writeFileSync(
+  aiProviderConfigPath,
+  '"use strict";\\n\\n// Generated from SERVER/server.js by SERVER/sync.js. Do not edit by hand.\\n' +
+    "module.exports = Object.freeze(" + JSON.stringify(S.AI_PROVIDER_SPEC, null, 2) + ");\\n"
+);
 
 const firebaseConfigPath = path.join(root, "SERVER", "firebase.json");
 fs.writeFileSync(firebaseConfigPath, JSON.stringify(S.FIREBASE_JSON_SPEC, null, 2) + "\n");
@@ -79,5 +96,6 @@ fs.writeFileSync(sidebarPath, newSidebar);
 
 console.log("JAMALI settings sync - written out of SERVER/server.js (project " + S.DATABASE_PROJECT + "):");
 console.log("  SERVER/firebase.json - Firebase CLI deployment configuration");
+console.log("  SERVER/api/provider-config.js - generated Z.ai provider settings");
 console.log("  public/sidebar.js - the 502 CORE block (" + Buffer.byteLength(coreText) + " bytes)");
 console.log("done - commit what changed. Hosting, auth and database settings live in SERVER/server.js content.");
