@@ -84,7 +84,7 @@ HOW TO BRING IT BACK LATER
    run:  node SERVER/sync.js   and publish the rules to Firebase.
 8. Put the requireAuth() guard back in SERVER/server.js out of
    requireAuth-guard.txt, run  node SERVER/sync.js  and commit.
-9. Commit and push - Vercel rebuilds with the login gate again.
+9. Commit and push - the site rebuilds with the login gate again.
 
 ----------------------------------------------------------
 NOTE (23 Nov 2026) - THE SHARED ROOT FILES WERE CONSOLIDATED

@@ -45,7 +45,7 @@
 // ==== JAMALI SETTINGS SOURCE - the single source of truth for every settings file ====
 // Everything the deploys need is declared between this line and the END
 // marker. SERVER/sync.js reads this block and writes every settings file
-// out of it: vercel.json, firebase.json, .firebaserc, firestore.rules,
+// out of it: firebase.json, .firebaserc, firestore.rules,
 // apply-rules.sh and the 502 core block inside public/sidebar.js - a verbatim
 // copy of this content. Edit
 // here, run node SERVER/sync.js and commit what it writes: the written
@@ -86,9 +86,6 @@ const AI_PROVIDER_SPEC = Object.freeze({
   maxInputCharacters: 20000
 });
 
-// // vercel.json - the routing table: clean URLs, the public web root, the
-// redirect pairs (every slug rename becomes the bare address and its
-// trailing-slash twin) and the build line that runs the sync itself.
 // SERVER/firebase.json - the Firebase CLI configuration, generated from this source.
 const FIREBASE_JSON_SPEC = {
   firestore: {

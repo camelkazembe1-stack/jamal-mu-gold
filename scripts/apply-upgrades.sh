@@ -85,4 +85,4 @@ ok "New pages present"
 
 say "Pushing main to GitHub"
 git push origin main
-ok "Pushed $(git rev-parse --short HEAD) to $SLUG main - Vercel will redeploy."
+ok "Pushed $(git rev-parse --short HEAD) to $SLUG main - the site will redeploy."

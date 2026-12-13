@@ -16,7 +16,7 @@ The private `ZAI_API_KEY` must be configured as a Firebase Functions secret;
 never commit it or expose it in browser code. Deploy with
 `firebase deploy --only functions,hosting` after setting the secret using
 `firebase functions:secrets:set ZAI_API_KEY`. The root `api/` directory and
-Vercel deployment configuration are not used.
+Vercel is not used.
 
 **Loading text.** The visible "Loading" placeholders were removed in commit
 `c7b8151`: the System Admin table rows, the Comments mailbox count, and the
@@ -899,13 +899,12 @@ THE FILES WITHOUT A PAGE NUMBER
 
 - public/health, the extra files - besides page 321 the folder carries 514.js and 513.css - the shared chip the health stage pages load to show a patient's every record by Registration ID.
 
-- SERVER - the server folder at the repository root, outside the web root, and the single settings source of the whole system: server.js picks the Firebase project and configuration, wires the Google auth and Firestore, and carries the marked settings block that holds the full content of vercel.json, firebase.json, .firebaserc, firestore.rules and apply-rules.sh; linker.js is the connection point the modules talk through, and the 502 core section inside public/sidebar.js - the runtime module every page imports - carries the same wiring into every page. Running node SERVER/sync.js writes the server content into the marked JAMALI_502_BLOCK section of public/sidebar.js, so one edit at the server reaches every page, every settings file and the next deploy.
+- SERVER - the server folder at the repository root, outside the web root, and the single settings source of the whole system: server.js picks the Firebase project and configuration, wires the Google auth and Firestore, and carries the marked settings block that holds the full content of firebase.json, .firebaserc, firestore.rules and apply-rules.sh; linker.js is the connection point the modules talk through, and the 502 core section inside public/sidebar.js - the runtime module every page imports - carries the same wiring into every page. Running node SERVER/sync.js writes the server content into the marked JAMALI_502_BLOCK section of public/sidebar.js, so one edit at the server reaches every page, every settings file and the next deploy.
 
 - apply-rules.sh - the one-shot publisher for the Firestore rules, written out of the settings block in SERVER/server.js: it walks you through the Firebase sign in, publishes firestore.rules to the project the code really runs on, and is safe to run again at any time - kept out of the app, nothing on the website imports it, and a hand edit is pointless because the next sync writes it back. When the firebase CLI is missing it borrows firebase-tools through npx, so node/npm alone is enough.
 
 - firestore.rules - the guard dog. Decides who may read or write each collection: reads on the account and credential records are open to every signed-in Google identity so a system account opens with its username and token from any sign-in, account creation stays bound to the Google email that made it and always starts pending, approvals, grants and deletes stay administrator only through the systemAdmins check, and anything not matched is denied. The systemDeleted tombstones are written, changed and removed by the administrator only, and read by every signed-in identity so the login can explain a deleted account. One extra door: on a database where the systemSetup claim marker does not exist yet (a fresh server), the first administrator login may create the approved administrator account, and the door closes again the moment the claim marker exists. The file itself is written out of the settings block in SERVER/server.js - change the rules at the server and let node SERVER/sync.js land them here.
 
-- vercel.json - the routing table. Turns clean URLs like /petty-cash/7 into the real petty-cash/7.html, so the address bar stays at the domain root. Its build line runs node SERVER/sync.js, which writes the server content into the 502 core block of public/sidebar.js, keeping every deploy level with the server.
 
 - firebase.json and .firebaserc - the Firebase CLI's project settings, written out of the settings block in SERVER/server.js and kept pointing at firestore.rules and the project the code really uses.
 
@@ -940,8 +939,7 @@ The translation API implementation and generated provider settings are kept dire
 
 - `SERVER/translator.js` - secure Z.ai translation request handler.
 - `SERVER/provider-config.js` - generated provider settings, written by `node SERVER/sync.js` from `AI_PROVIDER_SPEC` in `SERVER/server.js`.
-- `api/translate.js` - Vercel serverless entry point that forwards requests to `SERVER/translator.js`.
 
 Set `ZAI_API_KEY` as a private environment variable in the server deployment. Never put the key in this README, Git, `SERVER/server.js`, or browser JavaScript. The endpoint accepts `text` or a `texts` array (up to 24 strings) with `sourceLanguage` and `targetLanguage`.
 
-The current Firebase Hosting workflow deploys static Hosting only and does not run the serverless API. Live Z.ai translation requires deploying the repository to Vercel and setting the private `ZAI_API_KEY` environment variable there.
+The current Firebase Hosting workflow deploys static Hosting only and does not run the serverless API.
