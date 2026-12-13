@@ -33,7 +33,7 @@ export const translate = onRequest(
 
     try {
       const authorization = String(req.get("authorization") || "");
-      const match = authorization.match(/^Bearer\\s+(.+)$/i);
+      const match = authorization.match(/^Bearer\s+(.+)$/i);
       if (!match) {
         res.status(401).json({ error: "Sign in is required to use translation." });
         return;
