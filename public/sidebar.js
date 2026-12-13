@@ -5384,144 +5384,183 @@ document.querySelector("main") || document.body;
     };
   }
 
-  // Keep Google's translation toolbar/banner hidden on every module page.
-  // The language picker remains available through the application's Settings.
-  (function jamaliHideGoogleTranslateBanner() {
-    var styleId = "jamali-hide-google-translate-banner";
-    if (document.getElementById(styleId)) return;
-    var style = document.createElement("style");
-    style.id = styleId;
-    style.textContent = [
-      "iframe.goog-te-banner-frame, .goog-te-banner-frame, iframe.skiptranslate, body > .skiptranslate, body > div[class*='goog-te'], body > div[id^='goog-']{display:none!important;visibility:hidden!important;height:0!important;max-height:0!important;pointer-events:none!important;}",
-      "html, body{top:0!important;}",
-      "body{margin-top:0!important;}"
-    ].join(" ");
-    (document.head || document.documentElement).appendChild(style);
-  })();
+  // JAMAL-wide Gemini page translator. All same-origin modules share this saved language.
+  (function jamaliGeminiTranslationRuntime() {
+    "use strict";
+    var KEY="jamal_lang", CACHE_KEY="jamal_gemini_translation_cache_v1", API="/api/translate", DEFAULT="en";
+    var LANGUAGES=[
+      ["en","English"],["sw","Swahili"],["ar","Arabic"],["fr","French"],["es","Spanish"],
+      ["pt","Portuguese"],["pt-BR","Portuguese (Brazil)"],["de","German"],["it","Italian"],
+      ["nl","Dutch"],["ru","Russian"],["uk","Ukrainian"],["pl","Polish"],["tr","Turkish"],
+      ["el","Greek"],["he","Hebrew"],["fa","Persian"],["ur","Urdu"],["hi","Hindi"],
+      ["bn","Bengali"],["ta","Tamil"],["te","Telugu"],["mr","Marathi"],["gu","Gujarati"],
+      ["pa","Punjabi"],["ne","Nepali"],["si","Sinhala"],["zh-CN","Chinese (Simplified)"],
+      ["zh-TW","Chinese (Traditional)"],["ja","Japanese"],["ko","Korean"],["vi","Vietnamese"],
+      ["th","Thai"],["id","Indonesian"],["ms","Malay"],["fil","Filipino"],["km","Khmer"],
+      ["lo","Lao"],["my","Burmese"],["am","Amharic"],["ha","Hausa"],["yo","Yoruba"],
+      ["ig","Igbo"],["zu","Zulu"],["xh","Xhosa"],["af","Afrikaans"],["so","Somali"],
+      ["rw","Kinyarwanda"],["lg","Luganda"],["om","Oromo"],["ny","Chichewa"],["mg","Malagasy"],
+      ["sv","Swedish"],["da","Danish"],["no","Norwegian"],["fi","Finnish"],["cs","Czech"],
+      ["ro","Romanian"],["hu","Hungarian"],["bg","Bulgarian"],["sr","Serbian"],["hr","Croatian"],
+      ["sk","Slovak"],["sl","Slovenian"],["et","Estonian"],["lv","Latvian"],["lt","Lithuanian"]
+    ];
+    var originals=new WeakMap(), lastApplied=new WeakMap(), observer=null, timer=null, generation=0;
+    var active=readLanguage(), cache=readCache(), LETTER=/\p{L}/u;
 
-  // Google can add its toolbar after this module has loaded. Keep it hidden
-  // without removing the hidden language selector used by the Settings picker.
-  (function jamaliWatchGoogleTranslateToolbar() {
-    var selectors = "iframe.goog-te-banner-frame, .goog-te-banner-frame, iframe.skiptranslate, body > .skiptranslate, body > div[class*='goog-te'], body > div[id^='goog-']";
-    function hideToolbar() {
-      try {
-        document.querySelectorAll(selectors).forEach(function (node) {
-          node.style.setProperty("display", "none", "important");
-          node.style.setProperty("visibility", "hidden", "important");
-          node.style.setProperty("height", "0", "important");
-          node.style.setProperty("max-height", "0", "important");
-          node.style.setProperty("pointer-events", "none", "important");
-        });
-        document.documentElement.style.setProperty("top", "0", "important");
-        document.body.style.setProperty("top", "0", "important");
-        document.body.style.setProperty("margin-top", "0", "important");
-      } catch (e) {}
+    function readLanguage(){
+      try{var v=localStorage.getItem(KEY)||DEFAULT;return /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(v)?v:DEFAULT;}
+      catch(e){return DEFAULT;}
     }
-    hideToolbar();
-    var observer = new MutationObserver(hideToolbar);
-    observer.observe(document.documentElement, { childList: true, subtree: true });
-    window.addEventListener("load", hideToolbar);
-  })();
-
-  // One shared Google Translate loader for every module and the Settings picker.
-  (function jamaliBootSavedLanguage() {
-    var STORAGE_KEY = "jamal_lang";
-    function getSavedLanguage() {
-      try { return window.localStorage.getItem(STORAGE_KEY) || "en"; } catch (e) { return "en"; }
+    function readCache(){
+      try{var v=JSON.parse(localStorage.getItem(CACHE_KEY)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{};}
+      catch(e){return {};}
     }
-    function setTranslateCookie(lang) {
-      var value = (!lang || lang === "en") ? "" : "/en/" + lang;
-      var age = value ? 31536000 : 0;
-      try {
-        document.cookie = "googtrans=" + value + "; path=/; max-age=" + age + "; SameSite=Lax";
-        if (location.hostname.indexOf(".") !== -1) {
-          document.cookie = "googtrans=" + value + "; path=/; domain=" + location.hostname + "; max-age=" + age + "; SameSite=Lax";
-        }
-      } catch (e) {}
+    function saveCache(){
+      try{
+        var keys=Object.keys(cache);
+        if(keys.length>1600)keys.slice(0,keys.length-1200).forEach(function(k){delete cache[k];});
+        localStorage.setItem(CACHE_KEY,JSON.stringify(cache));
+      }catch(e){}
     }
-
-    var host = document.getElementById("google_translate_element");
-    if (!host) {
-      host = document.createElement("div");
-      host.id = "google_translate_element";
-      host.setAttribute("aria-hidden", "true");
-      host.style.cssText = "position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden";
-      (document.body || document.documentElement).appendChild(host);
-    }
-    window.__JAMAL_TRANSLATE_WIDGET_READY = false;
-    window.__JAMAL_TRANSLATE_WIDGET_LOADING = false;
-    window.__JAMAL_TRANSLATE_WIDGET_CALLBACKS = window.__JAMAL_TRANSLATE_WIDGET_CALLBACKS || [];
-    window.__JAMAL_ensureTranslateWidget = function (callback) {
-      if (typeof callback === "function") window.__JAMAL_TRANSLATE_WIDGET_CALLBACKS.push(callback);
-      var combo = host.querySelector(".goog-te-combo");
-      if (window.__JAMAL_TRANSLATE_WIDGET_READY && combo && combo.options && combo.options.length > 1) {
-        var callbacks = window.__JAMAL_TRANSLATE_WIDGET_CALLBACKS.splice(0);
-        callbacks.forEach(function (fn) { try { fn(combo); } catch (e) {} });
-        return;
+    function cacheKey(lang,text){return lang+"\u0000"+text;}
+    function excluded(el){
+      while(el&&el.nodeType===1){
+        var tag=String(el.tagName||"").toUpperCase();
+        if(/^(SCRIPT|STYLE|NOSCRIPT|CODE|PRE|KBD|SAMP|SVG|MATH|TEXTAREA|SELECT)$/.test(tag))return true;
+        if(el.isContentEditable||el.hasAttribute("hidden")||
+          String(el.getAttribute("translate")||"").toLowerCase()==="no"||
+          String(el.getAttribute("aria-hidden")||"").toLowerCase()==="true"||
+          (el.classList&&el.classList.contains("notranslate")))return true;
+        el=el.parentElement;
       }
-      function finish() {
-        var tries = 0;
-        var poll = window.setInterval(function () {
-          tries++;
-          var select = host.querySelector(".goog-te-combo");
-          if (select && select.options && select.options.length > 1) {
-            window.clearInterval(poll);
-            window.__JAMAL_TRANSLATE_WIDGET_READY = true;
-            window.__JAMAL_TRANSLATE_WIDGET_LOADING = false;
-            var saved = getSavedLanguage();
-            setTranslateCookie(saved);
-            if (saved !== "en") {
-              // Every module is a fresh iframe document. Reapply the saved
-              // language even when Google's dropdown already reports that
-              // value; the new document still needs its translation event.
-              select.value = saved;
-              select.dispatchEvent(new Event("change", { bubbles: true }));
-            }
-            var callbacks = window.__JAMAL_TRANSLATE_WIDGET_CALLBACKS.splice(0);
-            callbacks.forEach(function (fn) { try { fn(select); } catch (e) {} });
-          } else if (tries >= 80) {
-            window.clearInterval(poll);
-            window.__JAMAL_TRANSLATE_WIDGET_LOADING = false;
+      return false;
+    }
+    function pieces(value){
+      var m=String(value).match(/^(\s*)([\s\S]*?\S)(\s*)$/);
+      return m?{left:m[1],text:m[2],right:m[3]}:{left:"",text:"",right:""};
+    }
+    function eligible(value){
+      var s=String(value||"").trim();
+      return s.length>=2&&s.length<=2000&&LETTER.test(s)&&
+        !/^(https?:\/\/|www\.)/i.test(s)&&
+        !(/^[A-Z0-9_./:-]{2,}$/.test(s)&&!/\s/.test(s));
+    }
+    function pause(fn){
+      if(observer)observer.disconnect();
+      try{fn();}finally{
+        if(observer&&document.documentElement)observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+      }
+    }
+    function restore(){
+      if(!document.body)return;
+      pause(function(){
+        var walker=document.createTreeWalker(document.body,window.NodeFilter.SHOW_TEXT),node;
+        while((node=walker.nextNode())){
+          var last=lastApplied.get(node),original=originals.get(node);
+          if(last&&node.nodeValue===last&&typeof original==="string"){
+            node.nodeValue=original;lastApplied.delete(node);
           }
-        }, 250);
-      }
-      function initialize() {
-        if (window.__JAMAL_TRANSLATE_WIDGET_READY) { finish(); return; }
-        if (window.__JAMAL_TRANSLATE_WIDGET_LOADING) return;
-        if (!window.google || !window.google.translate || !window.google.translate.TranslateElement) return;
-        window.__JAMAL_TRANSLATE_WIDGET_LOADING = true;
-        try {
-          new window.google.translate.TranslateElement(
-            { pageLanguage: "en", autoDisplay: false },
-            "google_translate_element"
-          );
-          finish();
-        } catch (e) {
-          window.__JAMAL_TRANSLATE_WIDGET_LOADING = false;
-          console.warn("JAMAL: Google Translate initialization failed.", e);
         }
-      }
-      window.googleTranslateElementInit = initialize;
-      if (window.google && window.google.translate && window.google.translate.TranslateElement) {
-        initialize();
-      } else {
-        var script = document.getElementById("jamali-google-translate-script");
-        if (!script) {
-          script = document.createElement("script");
-          script.id = "jamali-google-translate-script";
-          script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-          script.async = true;
-          script.onerror = function () {
-            window.__JAMAL_TRANSLATE_WIDGET_LOADING = false;
-            console.warn("JAMAL: Google Translate is unavailable.");
-          };
-          document.head.appendChild(script);
+      });
+    }
+    function collect(){
+      var out=[],walker=document.createTreeWalker(document.body,window.NodeFilter.SHOW_TEXT,{
+        acceptNode:function(node){
+          return node.parentElement&&!excluded(node.parentElement)&&eligible(node.nodeValue)
+            ?window.NodeFilter.FILTER_ACCEPT:window.NodeFilter.FILTER_REJECT;
         }
+      }),node;
+      while((node=walker.nextNode())){
+        var current=node.nodeValue,last=lastApplied.get(node);
+        if(last&&last===current)continue;
+        if(!originals.has(node)||last!==current)originals.set(node,current);
+        var p=pieces(originals.get(node));
+        if(!eligible(p.text))continue;
+        (function(target,part){
+          out.push({text:part.text,apply:function(translated){
+            var value=part.left+translated+part.right;
+            target.nodeValue=value;lastApplied.set(target,value);
+          }});
+        })(node,p);
       }
+      return out;
+    }
+    function requestBatch(texts,language){
+      return fetch(API,{
+        method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",
+        body:JSON.stringify({texts:texts,targetLanguage:language,preserveFormatting:true})
+      }).then(function(response){
+        return response.json().catch(function(){return {};}).then(function(data){
+          if(!response.ok)throw new Error(data.error||"Gemini translation failed ("+response.status+").");
+          if(!Array.isArray(data.translations)||data.translations.length!==texts.length)throw new Error("Gemini returned an incomplete translation batch.");
+          return data.translations;
+        });
+      });
+    }
+    function translatePage(){
+      active=readLanguage();
+      var language=active,run=++generation;
+      if(language===DEFAULT){restore();return Promise.resolve({language:language,translated:0});}
+      var tasks=collect(),batches=[],batch=[],length=0;
+      tasks.forEach(function(task){
+        var k=cacheKey(language,task.text);
+        if(Object.prototype.hasOwnProperty.call(cache,k)){pause(function(){task.apply(cache[k]);});return;}
+        if(batch.length&&(batch.length>=20||length+task.text.length>8000)){batches.push(batch);batch=[];length=0;}
+        batch.push(task);length+=task.text.length;
+      });
+      if(batch.length)batches.push(batch);
+      var cursor=0,count=0;
+      function worker(){
+        function next(){
+          if(run!==generation||cursor>=batches.length)return Promise.resolve();
+          var current=batches[cursor++];
+          return requestBatch(current.map(function(t){return t.text;}),language).then(function(results){
+            if(run!==generation||active!==language)return;
+            pause(function(){
+              results.forEach(function(result,i){
+                var translated=String(result||"").trim();
+                if(!translated)throw new Error("Gemini returned an empty translation.");
+                cache[cacheKey(language,current[i].text)]=translated;
+                current[i].apply(translated);count++;
+              });
+            });
+            saveCache();return next();
+          });
+        }
+        return next();
+      }
+      return Promise.all([worker(),worker()]).then(function(){return {language:language,translated:count};});
+    }
+    function setLanguage(language){
+      var chosen=String(language||DEFAULT).trim();
+      if(!/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(chosen))return Promise.reject(new Error("Choose a valid language."));
+      active=chosen;
+      try{localStorage.setItem(KEY,chosen);}catch(e){}
+      try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"JAMALI_LANGUAGE_CHANGED",language:chosen},location.origin);}catch(e){}
+      generation++;if(timer){clearTimeout(timer);timer=null;}
+      restore();
+      return chosen===DEFAULT?Promise.resolve({language:chosen,translated:0}):translatePage();
+    }
+    window.JAMAL_TRANSLATOR={
+      engine:"Gemini",languages:LANGUAGES.map(function(v){return {code:v[0],name:v[1]};}),
+      setLanguage:setLanguage,getLanguage:readLanguage,translateDocument:translatePage,
+      translateText:function(text,language){return requestBatch([String(text||"")],language||readLanguage()).then(function(v){return v[0];});},
+      reset:function(){return setLanguage(DEFAULT);}
     };
-    var saved = getSavedLanguage();
-    setTranslateCookie(saved);
-    if (saved !== "en") window.__JAMAL_ensureTranslateWidget();
+    function schedule(){
+      if(active===DEFAULT||timer)return;
+      timer=setTimeout(function(){timer=null;translatePage().catch(function(e){console.warn("JAMAL Gemini translation:",e.message||e);});},400);
+    }
+    function boot(){
+      if(window.MutationObserver&&document.documentElement){
+        observer=new MutationObserver(function(records){if(active!==DEFAULT&&records.length)schedule();});
+        observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+      }
+      active=readLanguage();
+      if(active!==DEFAULT)translatePage().catch(function(e){console.warn("JAMAL Gemini translation:",e.message||e);});
+    }
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});
+    else boot();
   })();
 
   function jamaliSettingsOpen() {
@@ -5582,187 +5621,60 @@ document.querySelector("main") || document.body;
 
     var title = panel.querySelector("#jms-settings-title");
     var main = panel.querySelector("#jms-settings-main");
-    var DEFAULT_LANG = "en";
-    var STORAGE_KEY = "jamal_lang";
-    var translateReady = false;
-    var translateLoading = false;
-    var languageOptions = [];
-
-    function selectedLanguage() {
-      try { return localStorage.getItem(STORAGE_KEY) || DEFAULT_LANG; } catch (e) { return DEFAULT_LANG; }
+    var DEFAULT_LANG="en";
+    var STORAGE_KEY="jamal_lang";
+    var languageOptions=window.JAMAL_TRANSLATOR.languages||[];
+    function selectedLanguage(){try{return localStorage.getItem(STORAGE_KEY)||DEFAULT_LANG;}catch(e){return DEFAULT_LANG;}}
+    function rememberLanguage(lang){
+      var chosen=lang||DEFAULT_LANG;
+      try{localStorage.setItem(STORAGE_KEY,chosen);}catch(e){}
+      try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"JAMALI_LANGUAGE_CHANGED",language:chosen},location.origin);}catch(e){}
     }
-
-    function setTranslateCookie(lang) {
-      var value = (!lang || lang === DEFAULT_LANG) ? "" : "/" + DEFAULT_LANG + "/" + lang;
-      var age = value ? 31536000 : 0;
-      document.cookie = "googtrans=" + value + "; path=/; max-age=" + age + "; SameSite=Lax";
-      if (location.hostname.indexOf(".") !== -1) {
-        document.cookie = "googtrans=" + value + "; path=/; domain=" + location.hostname + "; max-age=" + age + "; SameSite=Lax";
-      }
+    function showSettingsHome(){
+      title.textContent="Settings";panel.setAttribute("aria-label","Settings");
+      panel.querySelector("#jms-settings-back").hidden=true;
+      main.innerHTML='<button type="button" class="jms-set-card" id="jms-open-language"><span class="jms-set-icon" aria-hidden="true">🌐</span><span><strong class="notranslate" translate="no">Language</strong><small>Choose the language for the whole JMS system</small></span></button>';
+      panel.querySelector("#jms-open-language").addEventListener("click",showLanguagePage);
     }
-
-    function rememberLanguage(lang) {
-      var chosen = lang || DEFAULT_LANG;
-      try { localStorage.setItem(STORAGE_KEY, chosen); } catch (e) {}
-      setTranslateCookie(chosen);
-      // Notify the root navigation shell so it can prepare the next module.
-      try {
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type: "JAMALI_LANGUAGE_CHANGED", language: chosen }, location.origin);
-        }
-      } catch (e) {}
-    }
-
-    function showSettingsHome() {
-      title.textContent = "Settings";
-      panel.setAttribute("aria-label", "Settings");
-      panel.querySelector("#jms-settings-back").hidden = true;
-      main.innerHTML =
-        '<button type="button" class="jms-set-card" id="jms-open-language">' +
-          '<span class="jms-set-icon" aria-hidden="true">🌐</span><span><strong class="notranslate" translate="no">Language</strong><small>Choose the language for the whole JMS system</small></span>' +
-        '</button>';
-      panel.querySelector("#jms-open-language").addEventListener("click", showLanguagePage);
-    }
-
-    function applyLanguage(lang) {
-      var chosen = lang || DEFAULT_LANG;
-      rememberLanguage(chosen);
-      var combo = document.querySelector("#google_translate_element .goog-te-combo");
-      if (combo) {
-        combo.value = chosen === DEFAULT_LANG ? "" : chosen;
-        combo.dispatchEvent(new Event("change", { bubbles: true }));
-      } else {
-        location.reload();
-      }
-    }
-
-    function renderLanguageGrid(filter) {
-      var grid = main.querySelector(".jms-lang-grid");
-      var status = main.querySelector(".jms-lang-status");
-      if (!grid) return;
-      var q = String(filter || "").trim().toLowerCase();
-      var chosen = selectedLanguage();
-      grid.innerHTML = "";
-      var visible = languageOptions.filter(function (item) {
-        return !q || item.name.toLowerCase().indexOf(q) !== -1;
+    function applyLanguage(lang){
+      var chosen=lang||DEFAULT_LANG;rememberLanguage(chosen);
+      var status=main.querySelector(".jms-lang-status");
+      var item=languageOptions.filter(function(v){return v.code===chosen;})[0];
+      if(status)status.textContent=chosen===DEFAULT_LANG?"Restoring English across JAMAL…":"Gemini is translating JAMAL into "+(item?item.name:chosen)+"…";
+      return window.JAMAL_TRANSLATOR.setLanguage(chosen).then(function(result){
+        if(status)status.textContent=chosen===DEFAULT_LANG?"English restored across JAMAL.":"Gemini translated "+(result.translated||0)+" text items. Your language is saved across JAMAL.";
+        return result;
+      }).catch(function(error){
+        if(status)status.textContent="Gemini translation failed: "+(error.message||"Please try again.");
+        throw error;
       });
-      visible.forEach(function (item) {
-        var button = document.createElement("button");
-        button.type = "button";
-        button.className = "jms-lang-item";
-        button.textContent = item.name;
-        button.title = item.name;
-        button.setAttribute("aria-pressed", String(item.code === chosen));
-        button.addEventListener("click", function () {
-          applyLanguage(item.code);
-          grid.querySelectorAll(".jms-lang-item").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
-          button.setAttribute("aria-pressed", "true");
-          if (status) status.textContent = item.name + " selected. Applying to JMS…";
+    }
+    function renderLanguageGrid(filter){
+      var grid=main.querySelector(".jms-lang-grid"),status=main.querySelector(".jms-lang-status");
+      if(!grid)return;
+      var q=String(filter||"").trim().toLowerCase(),chosen=selectedLanguage();
+      grid.innerHTML="";
+      var visible=languageOptions.filter(function(v){return !q||v.name.toLowerCase().indexOf(q)!==-1||v.code.toLowerCase().indexOf(q)!==-1;});
+      visible.forEach(function(item){
+        var button=document.createElement("button");
+        button.type="button";button.className="jms-lang-item";button.textContent=item.name;button.title=item.name;
+        button.setAttribute("aria-pressed",String(item.code===chosen));
+        button.addEventListener("click",function(){
+          grid.querySelectorAll(".jms-lang-item").forEach(function(b){b.setAttribute("aria-pressed","false");});
+          button.setAttribute("aria-pressed","true");applyLanguage(item.code).catch(function(){});
         });
         grid.appendChild(button);
       });
-      if (status) status.textContent = visible.length
-        ? visible.length + " languages available. Select one to translate JMS."
-        : "No matching languages found.";
+      if(status&&!status.dataset.busy)status.textContent=visible.length?visible.length+" languages available. Gemini translates every JAMAL page.":"No matching languages found.";
     }
-
-    // Google Translate localizes its native option labels to the visitor's
-    // browser language. Build our own English labels from the language codes
-    // so the JMS picker always shows real language names (Arabic, English,
-    // French, etc.), regardless of whether the rest of the page is Swahili.
-    var englishLanguageNames = (function () {
-      try { return new Intl.DisplayNames(["en"], { type: "language" }); }
-      catch (e) { return null; }
-    })();
-    var languageNameOverrides = {
-      "zh-CN": "Chinese (Simplified)",
-      "zh-TW": "Chinese (Traditional)",
-      "pt-BR": "Portuguese (Brazil)",
-      "pt-PT": "Portuguese (Portugal)",
-      "mni-Mtei": "Meiteilon (Manipuri)",
-      "iw": "Hebrew",
-      "jw": "Javanese",
-      "tl": "Filipino",
-      "fil": "Filipino",
-      "no": "Norwegian",
-      "ckb": "Kurdish (Sorani)"
-    };
-
-    function englishLanguageName(code, fallback) {
-      if (languageNameOverrides[code]) return languageNameOverrides[code];
-      if (englishLanguageNames) {
-        try {
-          var name = englishLanguageNames.of(code);
-          if (name && name.toLowerCase() !== String(code).toLowerCase()) return name;
-        } catch (e) {}
-      }
-      // Never show a Swahili-localized Google label as a fallback.
-      return String(code || fallback || "").replace(/[-_]/g, " ");
-    }
-
-    function populateLanguages() {
-      var combo = document.querySelector("#google_translate_element .goog-te-combo");
-      if (!combo || !combo.options || combo.options.length < 2) return false;
-      languageOptions = Array.prototype.map.call(combo.options, function (option) {
-        var code = String(option.value || "").trim();
-        return {
-          code: code,
-          name: englishLanguageName(code, option.textContent || option.text)
-        };
-      }).filter(function (item) { return item.code && item.name; });
-      renderLanguageGrid(main.querySelector(".jms-lang-search") ? main.querySelector(".jms-lang-search").value : "");
-      return languageOptions.length > 0;
-    }
-
-    function showLanguagePage() {
-      title.textContent = "Language";
-      panel.setAttribute("aria-label", "Choose language");
-      panel.querySelector("#jms-settings-back").hidden = false;
-      main.innerHTML =
-        '<div class="jms-lang-tools"><input class="jms-lang-search" type="search" placeholder="Search languages…" aria-label="Search languages"><button type="button" class="jms-lang-reset">Reset to English</button></div>' +
-        '<div class="jms-lang-grid" aria-label="Available languages"></div>' +
-        '<p class="jms-lang-status" role="status">Loading all available languages…</p>';
-      var search = main.querySelector(".jms-lang-search");
-      search.addEventListener("input", function () { renderLanguageGrid(search.value); });
-      main.querySelector(".jms-lang-reset").addEventListener("click", function () {
-        rememberLanguage(DEFAULT_LANG);
-        var combo = document.querySelector("#google_translate_element .goog-te-combo");
-        if (combo) { combo.value = ""; combo.dispatchEvent(new Event("change", { bubbles: true })); }
-        location.reload();
-      });
-      loadGoogleTranslate();
-      var tries = 0;
-      var poll = window.setInterval(function () {
-        tries++;
-        if (populateLanguages()) window.clearInterval(poll);
-        else if (tries >= 80) {
-          window.clearInterval(poll);
-          var status = main.querySelector(".jms-lang-status");
-          if (status) status.textContent = "The language list could not load. Check your connection and reopen Language.";
-        }
-      }, 250);
-    }
-
-    function initGoogleTranslate() {
-      if (typeof window.__JAMAL_ensureTranslateWidget !== "function") return;
-      window.__JAMAL_ensureTranslateWidget(function () {
-        translateReady = true;
-        translateLoading = false;
-        populateLanguages();
-      });
-    }
-
-    function loadGoogleTranslate() {
-      if (translateReady) { populateLanguages(); return; }
-      if (translateLoading) return;
-      translateLoading = true;
-      if (typeof window.__JAMAL_ensureTranslateWidget === "function") {
-        initGoogleTranslate();
-      } else {
-        translateLoading = false;
-        var status = main.querySelector(".jms-lang-status");
-        if (status) status.textContent = "The shared language service is not available. Reopen this page and try again.";
-      }
+    function showLanguagePage(){
+      title.textContent="Language";panel.setAttribute("aria-label","Choose language");
+      panel.querySelector("#jms-settings-back").hidden=false;
+      main.innerHTML='<div class="jms-lang-tools"><input class="jms-lang-search" type="search" placeholder="Search languages…" aria-label="Search languages"><button type="button" class="jms-lang-reset">Reset to English</button></div><div class="jms-lang-grid" aria-label="Available languages"></div><p class="jms-lang-status" role="status">Choose a language. Gemini will translate the whole system.</p>';
+      var search=main.querySelector(".jms-lang-search");
+      search.addEventListener("input",function(){renderLanguageGrid(search.value);});
+      main.querySelector(".jms-lang-reset").addEventListener("click",function(){applyLanguage(DEFAULT_LANG).catch(function(){});});
+      renderLanguageGrid("");
     }
 
     panel.querySelector(".jms-set-close").addEventListener("click", function () {
@@ -5772,19 +5684,7 @@ document.querySelector("main") || document.body;
     panel.querySelector("#jms-settings-back").addEventListener("click", showSettingsHome);
     panel.querySelector("#jms-open-language").addEventListener("click", showLanguagePage);
 
-    // Keep the public translator API available for any existing page code.
-    window.JAMAL_TRANSLATOR = {
-      setLanguage: applyLanguage,
-      getLanguage: selectedLanguage,
-      reset: function () {
-        rememberLanguage(DEFAULT_LANG);
-        var combo = document.querySelector("#google_translate_element .goog-te-combo");
-        if (combo) { combo.value = ""; combo.dispatchEvent(new Event("change", { bubbles: true })); }
-        location.reload();
-      }
-    };
-    // Do not persist Google Translate's transient blank dropdown value.
-    // The JMS language picker explicitly saves user selections via applyLanguage().
+    // window.JAMAL_TRANSLATOR is initialized once by the shared Gemini engine above.
   }
 
   // Compatibility entry points: every Settings route must use the same
