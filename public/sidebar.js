@@ -5439,6 +5439,47 @@ document.querySelector("main") || document.body;
         }
       } catch (e) {}
     }
+
+    // Prevent the English-first flash on fresh module documents. The cover is
+    // removed only after Google marks the document as translated, or safely
+    // times out if the translation service is unavailable.
+    var savedAtBoot = getSavedLanguage();
+    var languageCover = null;
+    var languageCoverTimer = null;
+    function releaseLanguageCover() {
+      if (languageCoverTimer) {
+        window.clearInterval(languageCoverTimer);
+        languageCoverTimer = null;
+      }
+      if (languageCover && languageCover.parentNode) {
+        languageCover.parentNode.removeChild(languageCover);
+      }
+      languageCover = null;
+    }
+    function waitForSavedLanguage() {
+      if (savedAtBoot === "en") {
+        releaseLanguageCover();
+        return;
+      }
+      var started = Date.now();
+      languageCoverTimer = window.setInterval(function () {
+        var htmlLang = (document.documentElement.getAttribute("lang") || "").toLowerCase();
+        var bodyClass = document.body ? String(document.body.className || "") : "";
+        var translated = htmlLang === savedAtBoot.toLowerCase() ||
+          /translated-(ltr|rtl)/i.test(bodyClass);
+        if (translated || Date.now() - started >= 12000) releaseLanguageCover();
+      }, 100);
+    }
+    if (savedAtBoot !== "en") {
+      languageCover = document.createElement("div");
+      languageCover.id = "jamali-language-loading-cover";
+      languageCover.setAttribute("role", "status");
+      languageCover.setAttribute("aria-label", "Loading selected language");
+      languageCover.style.cssText = "position:fixed;inset:0;z-index:2147483646;background:#fff;display:flex;align-items:center;justify-content:center;pointer-events:all";
+      languageCover.innerHTML = '<div style="width:30px;height:30px;border:3px solid #e5e7eb;border-top-color:#2563eb;border-radius:50%;animation:jamaliLangSpin .8s linear infinite"></div><style>@keyframes jamaliLangSpin{to{transform:rotate(360deg)}}</style>';
+      (document.body || document.documentElement).appendChild(languageCover);
+      window.setTimeout(releaseLanguageCover, 15000);
+    }
     var host = document.getElementById("google_translate_element");
     if (!host) {
       host = document.createElement("div");
@@ -5475,6 +5516,9 @@ document.querySelector("main") || document.body;
               // value; the new document still needs its translation event.
               select.value = saved;
               select.dispatchEvent(new Event("change", { bubbles: true }));
+              waitForSavedLanguage();
+            } else {
+              releaseLanguageCover();
             }
             var callbacks = window.__JAMAL_TRANSLATE_WIDGET_CALLBACKS.splice(0);
             callbacks.forEach(function (fn) { try { fn(select); } catch (e) {} });
@@ -5512,6 +5556,7 @@ document.querySelector("main") || document.body;
           script.async = true;
           script.onerror = function () {
             window.__JAMAL_TRANSLATE_WIDGET_LOADING = false;
+            releaseLanguageCover();
             console.warn("JAMAL: Google Translate is unavailable.");
           };
           document.head.appendChild(script);
