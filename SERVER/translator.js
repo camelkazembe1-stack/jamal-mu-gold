@@ -3,7 +3,7 @@
  *
  * SECURITY:
  * - Never place a Gemini API key in this file or in browser code.
- * - Configure GEMINI_API_KEY in the server/deployment environment.
+ * - Configure GEMINI_API_KEY as a Firebase Secret or server environment variable.
  * - This module is intended for a Node.js server runtime (Node 18+).
  *
  * Example:
@@ -14,8 +14,8 @@
 const GEMINI_API_URL =
   "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
 
-function getApiKey() {
-  const key = process.env.GEMINI_API_KEY;
+function getApiKey(providedKey) {
+  const key = providedKey || process.env.GEMINI_API_KEY;
   if (!key) {
     throw new Error(
       "Gemini is not configured. Set GEMINI_API_KEY in the server environment."
@@ -29,7 +29,7 @@ function getApiKey() {
  *
  * @param {string} text Text to translate.
  * @param {string} targetLanguage Language to translate into (for example, "Swahili").
- * @param {{sourceLanguage?: string, preserveFormatting?: boolean}} options
+ * @param {{sourceLanguage?: string, preserveFormatting?: boolean, apiKey?: string}} options
  * @returns {Promise<string>} Translated text.
  */
 export async function translateText(text, targetLanguage, options = {}) {
@@ -58,7 +58,7 @@ export async function translateText(text, targetLanguage, options = {}) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "x-goog-api-key": getApiKey()
+      "x-goog-api-key": getApiKey(options.apiKey)
     },
     body: JSON.stringify({
       contents: [{ role: "user", parts: [{ text: prompt }] }],
