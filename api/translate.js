@@ -1,5 +1,5 @@
 "use strict";
 
-// Vercel serverless entry point. The implementation and provider configuration
-// remain directly under SERVER; the browser never receives the Z.ai credential.
-module.exports = require("../SERVER/zai");
+// Vercel keeps the public /api/translate endpoint while the implementation
+// lives directly in SERVER, outside the static web root.
+module.exports = require("../SERVER/translator");
