@@ -944,3 +944,18 @@ SIDEBAR AREA MINUS - HIDE A WHOLE AREA FOR EVERY USER
 The sidebar on the top-left carries the same power. Every parent area in the tree has a minus button, and it now reads (-) when the branch is open and (+) when it is closed, in place of the old arrows; ordinary users keep using it to fold and unfold their own view. For the administrator the same button is the area switch: one click hides that area, and every page under it - child, grandchild and deeper - for every user at once, live over the same Firestore channel. While an area is hidden its button sits red on the administrator's screen, and every row under it that hides only because of that parent is red too, so the whole closed branch is visible to the administrator at a glance; ordinary users see none of those rows at all, and their tile links to the hidden pages vanish as before. A user who is reading a page that gets hidden this way is moved to the not-available notice on the spot, without reloading. Clicking a red minus restores what it hid: if the row is hidden in its own right the click restores that area, and if it is red only because a parent above it is hidden, the click restores the nearest hidden parent, since a child of a hidden parent can never show alone. The Hidden panel at the bottom-right lists every hidden area as before and restores them the same way.
 
 
+
+
+## Z.ai language translator
+
+The shared language translator is loaded by `public/sidebar.js` from `public/translation.js`. It stores the selected language in `localStorage` (`jamal_lang`) and uses the server-side `/api/translate` endpoint. The browser never receives the Z.ai API key.
+
+The translation API implementation and generated provider settings are kept directly in `SERVER/`:
+
+- `SERVER/zai.js` - secure Z.ai translation request handler.
+- `SERVER/provider-config.js` - generated provider settings, written by `node SERVER/sync.js` from `AI_PROVIDER_SPEC` in `SERVER/server.js`.
+- `api/translate.js` - Vercel serverless entry point that forwards requests to `SERVER/zai.js`.
+
+Set `ZAI_API_KEY` as a private environment variable in the server deployment. Never put the key in this README, Git, `SERVER/server.js`, or browser JavaScript. The endpoint accepts `text` or a `texts` array (up to 24 strings) with `sourceLanguage` and `targetLanguage`.
+
+The current Firebase Hosting workflow deploys static Hosting only and does not run the serverless API. Live Z.ai translation requires deploying the repository to Vercel and setting the private `ZAI_API_KEY` environment variable there.
