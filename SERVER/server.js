@@ -75,7 +75,7 @@ const firebaseConfig = {
 };
 
 // AI PROVIDER SETTINGS - public configuration only; never put the secret value here.
-// SERVER/sync.js generates SERVER/api/provider-config.js from this object.
+// SERVER/sync.js generates SERVER/provider-config.js from this object.
 // The private key is supplied by the server runtime as ZAI_API_KEY.
 const AI_PROVIDER_SPEC = Object.freeze({
   provider: "zai",
