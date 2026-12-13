@@ -1,5 +1,6 @@
 "use strict";
 
+const { onRequest } = require("firebase-functions/v2/https");
 const provider = require("./provider-config");
 
 function sendJson(res, status, payload) {
@@ -28,7 +29,7 @@ function readBody(req) {
   });
 }
 
-module.exports = async function zaiTranslationHandler(req, res) {
+async function zaiTranslationHandler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return sendJson(res, 405, { error: "Method not allowed." });
@@ -118,4 +119,9 @@ module.exports = async function zaiTranslationHandler(req, res) {
   } finally {
     clearTimeout(timeout);
   }
-};
+}
+
+exports.translate = onRequest(
+  { region: "us-central1", secrets: ["ZAI_API_KEY"] },
+  zaiTranslationHandler
+);
