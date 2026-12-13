@@ -1,4 +1,4 @@
-name: Deploy JAMAL to Firebase
+name: Deploy JAMAL to Firebase Hosting
 
 on:
   push:
@@ -22,9 +22,6 @@ jobs:
       - name: Link Firebase CLI configuration
         run: ln -s SERVER/firebase.json firebase.json
 
-      - name: Install Cloud Functions dependencies
-        run: npm install --prefix SERVER
-
       - name: Authenticate Firebase CLI
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JAMAL_MULTISYSTEM_MANAGMENT }}
@@ -32,7 +29,7 @@ jobs:
           echo "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
 
-      - name: Deploy Firebase Hosting and Cloud Functions
+      - name: Deploy Firebase Hosting only
         run: |
           npm install --global firebase-tools
-          firebase deploy --only functions,hosting --project jamal-multisystem-managment --non-interactive
+          firebase deploy --only hosting --project jamal-multisystem-managment --non-interactive
