@@ -144,7 +144,32 @@ const VERCEL_SPEC = {
 };
 
 // firebase.json - the Firebase CLI's pointer at the rules file.
-const FIREBASE_JSON_SPEC = { firestore: { rules: "firestore.rules" } };
+const FIREBASE_JSON_SPEC = {
+  functions: {
+    source: "SERVER"
+  },
+  hosting: {
+    public: "public",
+    ignore: [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    rewrites: [
+      {
+        source: "/api/translate",
+        function: {
+          functionId: "translate",
+          region: "europe-west1"
+        }
+      },
+      {
+        source: "**",
+        destination: "/index.html"
+      }
+    ]
+  }
+};
 
 // firestore.rules - the guard dog, written out verbatim by the sync.
 // LOCAL STORAGE MOVE (20 Nov 2026): every browser keeps its own books,
