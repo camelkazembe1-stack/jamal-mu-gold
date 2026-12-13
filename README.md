@@ -9,7 +9,7 @@ older notes below, this section is correct.
 through `public/sidebar.js` and implemented in `public/translation.js`. The
 selected language is saved as `jamal_lang` and reused across page navigation.
 Translations are requested in batches from the Z.ai server-side endpoint
-`/api/translate`. The handler is `SERVER/zai.js`; its generated provider
+`/api/translate`. The handler is `SERVER/translator.js`; its generated provider
 configuration is `SERVER/provider-config.js`, both directly inside `SERVER/`.
 The root `api/translate.js` file is the Vercel serverless entry point. The
 private `ZAI_API_KEY` must be configured in the Vercel deployment environment;
@@ -937,9 +937,9 @@ The shared language translator is loaded by `public/sidebar.js` from `public/tra
 
 The translation API implementation and generated provider settings are kept directly in `SERVER/`:
 
-- `SERVER/zai.js` - secure Z.ai translation request handler.
+- `SERVER/translator.js` - secure Z.ai translation request handler.
 - `SERVER/provider-config.js` - generated provider settings, written by `node SERVER/sync.js` from `AI_PROVIDER_SPEC` in `SERVER/server.js`.
-- `api/translate.js` - Vercel serverless entry point that forwards requests to `SERVER/zai.js`.
+- `api/translate.js` - Vercel serverless entry point that forwards requests to `SERVER/translator.js`.
 
 Set `ZAI_API_KEY` as a private environment variable in the server deployment. Never put the key in this README, Git, `SERVER/server.js`, or browser JavaScript. The endpoint accepts `text` or a `texts` array (up to 24 strings) with `sourceLanguage` and `targetLanguage`.
 
