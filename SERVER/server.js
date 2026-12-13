@@ -148,6 +148,9 @@ const FIREBASE_JSON_SPEC = {
   functions: {
     source: "SERVER"
   },
+  firestore: {
+    rules: "firestore.rules"
+  },
   hosting: {
     public: "public",
     ignore: [
