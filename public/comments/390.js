@@ -113,7 +113,7 @@ function paintMailbox(err, rows) {
     return;
   }
   if (!rows) {
-    countLine.textContent = "loading\u2026";
+    countLine.textContent = "";
     return;
   }
   countLine.textContent = rows.length === 1 ? "1 comment" : rows.length + " comments";
