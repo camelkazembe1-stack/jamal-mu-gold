@@ -5605,6 +5605,12 @@ document.querySelector("main") || document.body;
       var chosen = lang || DEFAULT_LANG;
       try { localStorage.setItem(STORAGE_KEY, chosen); } catch (e) {}
       setTranslateCookie(chosen);
+      // Notify the root navigation shell so it can prepare the next module.
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "JAMALI_LANGUAGE_CHANGED", language: chosen }, location.origin);
+        }
+      } catch (e) {}
     }
 
     function showSettingsHome() {
