@@ -1,0 +1,11 @@
+{
+  "name": "jamal-server-functions",
+  "private": true,
+  "main": "translator.js",
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "firebase-functions": "^6.3.2"
+  }
+}
