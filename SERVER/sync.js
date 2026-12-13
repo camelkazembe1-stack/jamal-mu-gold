@@ -55,10 +55,9 @@ if (typeof S.APPLY_RULES_SH !== "string"
 }
 
 if (!S.FIREBASE_JSON_SPEC
-  || S.FIREBASE_JSON_SPEC.functions?.source !== "SERVER"
   || S.FIREBASE_JSON_SPEC.hosting?.public !== "public"
   || !Array.isArray(S.FIREBASE_JSON_SPEC.hosting?.rewrites)) {
-  fail("FIREBASE_JSON_SPEC is missing required Firebase deployment settings.");
+  fail("FIREBASE_JSON_SPEC is missing required Firebase Hosting settings.");
 }
 
 const firebaseConfigPath = path.join(root, "SERVER", "firebase.json");
