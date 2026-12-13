@@ -8,14 +8,15 @@ older notes below, this section is correct.
 **Translation.** The shared language selector and page translator are loaded
 through `public/sidebar.js` and implemented in `public/translation.js`. The
 selected language is saved as `jamal_lang` and reused across page navigation.
-Translations are requested in batches from the Z.ai server-side endpoint
-`/api/translate`. The handler is `SERVER/translator.js`; its generated provider
-configuration is `SERVER/provider-config.js`, both directly inside `SERVER/`.
-The root `api/translate.js` file is the Vercel serverless entry point. The
-private `ZAI_API_KEY` must be configured in the Vercel deployment environment;
-it must never be committed to Git or exposed in browser code. Firebase Hosting
-currently deploys static files only and does not execute this API route, so live
-Z.ai translation requires the Vercel deployment and private environment key.
+Translations are requested in batches from the Firebase HTTPS Function at
+`/api/translate`. The function implementation is `SERVER/translator.js`,
+with its generated provider configuration in `SERVER/provider-config.js`.
+Firebase Hosting rewrites that endpoint to the `translate` Cloud Function.
+The private `ZAI_API_KEY` must be configured as a Firebase Functions secret;
+never commit it or expose it in browser code. Deploy with
+`firebase deploy --only functions,hosting` after setting the secret using
+`firebase functions:secrets:set ZAI_API_KEY`. The root `api/` directory and
+Vercel deployment configuration are not used.
 
 **Loading text.** The visible "Loading" placeholders were removed in commit
 `c7b8151`: the System Admin table rows, the Comments mailbox count, and the
@@ -126,7 +127,7 @@ push the completed implementation.
 > lines.
 
 
-Plain, honest bookkeeping for a small trading business, a Health desk for the hospital that has grown into a full medical wing, and a 256 tool file and data converter. A static, zero build web app. Live at https://jamali-lime.vercel.app
+Plain, honest bookkeeping for a small trading business, a Health desk for the hospital that has grown into a full medical wing, and a 256 tool file and data converter. A static, zero build web app. Live on Firebase Hosting
 
 HOW TO READ THIS GUIDE
 
