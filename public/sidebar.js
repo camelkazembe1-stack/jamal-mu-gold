@@ -43,8 +43,8 @@
 // the Google identity SDK comes from the Google CDN, so this file needs no
 // other repository file to work. Running
 //     node SERVER/sync.js
-// reads the marked settings block below and writes vercel.json, firebase.json,
-// .firebaserc, firestore.rules, apply-rules.sh and the 502 core block inside
+// reads the marked settings block below. The canonical Firebase CLI config
+// lives at SERVER/firebase.json; sync also writes the 502 core block inside
 // public/sidebar.js - this content verbatim, the one module every page imports
 // from - and SERVER/linker.js is the
 // connection point the modules talk through.
@@ -112,77 +112,48 @@ const firebaseConfig = {
   measurementId: "G-7RFY4ZX0T0"
 };
 
-// vercel.json - the routing table: clean URLs, the public web root, the
+// AI PROVIDER SETTINGS - public configuration only; never put the secret value here.
+// SERVER/sync.js generates SERVER/provider-config.js from this object.
+// The private key is supplied by the server runtime as ZAI_API_KEY.
+const AI_PROVIDER_SPEC = Object.freeze({
+  provider: "zai",
+  baseUrl: "https://api.z.ai/api/paas/v4",
+  chatCompletionsPath: "/chat/completions",
+  model: "glm-4.6",
+  apiKeyEnv: "ZAI_API_KEY",
+  maxInputCharacters: 20000
+});
+
+// // vercel.json - the routing table: clean URLs, the public web root, the
 // redirect pairs (every slug rename becomes the bare address and its
 // trailing-slash twin) and the build line that runs the sync itself.
-const VERCEL_REDIRECTS = [
-  ["/home", "/"],
-  ["/stock-management/397", "/stock-register/348"],
-  ["/stock-management/398", "/stock-progress/347"],
-  ["/stock-management/399", "/stock-change/346"],
-  ["/ward-management/331", "/ward-registration/331"],
-  ["/ward-management/332", "/bed-management/332"],
-  ["/ward-management/333", "/ward-occupancy/333"],
-  ["/ward-management/334", "/bed-assignment/334"],
-  ["/ward-management/335", "/ward-bed-transfers/335"],
-  ["/ward-management/336", "/cleaning-maintenance/336"],
-  ["/ward-management/337", "/ward-register/337"],
-  ["/ward-management/338", "/bed-transfer-history/338"],
-  ["/patient-admission/341", "/new-admission/341"],
-  ["/patient-admission/342", "/admission-list/342"],
-  ["/patient-admission/343", "/admission-details/343"],
-  ["/patient-discharge/351", "/start-discharge/351"],
-  ["/patient-discharge/352", "/discharge-list/352"],
-  ["/patient-discharge/353", "/discharge-details/353"],
-  ["/laboratory/361", "/new-lab-request/361"],
-  ["/laboratory/362", "/lab-request-list/362"],
-  ["/laboratory/363", "/lab-workbench/359"],
-  ["/radiology/371", "/new-imaging-request/357"],
-  ["/radiology/372", "/imaging-requests/356"],
-  ["/radiology/373", "/imaging-workbench/355"],
-  ["/convertor/64", "/tool/64"],
-  ["/account-recovery/390", "/?mode=token"],
-  ["/forgot-token/355", "/?mode=token"],
-  ["/forgot-token/390", "/?mode=token"],
-  ["/account-recovery/391", "/?mode=password"],
-  ["/forgot-password/356", "/?mode=password"],
-  ["/forgot-password/391", "/?mode=password"],
-  ["/account-recovery/392", "/?mode=phone"],
-  ["/forgot-phone-number/357", "/?mode=phone"],
-  ["/forgot-phone-number/392", "/?mode=phone"]
-];
-const VERCEL_SPEC = {
-  cleanUrls: true,
-  trailingSlash: true,
-  outputDirectory: "public",
-  /* Routes that land on the root itself stay real redirects: the bar
-   * ends on "/" (or "/?mode=..."), so no route path is exposed. Every
-   * legacy page route turned into an invisible rewrite instead - the
-   * browser keeps the address it asked for, the page content arrives
-   * quietly, and jamali-bridge.js then folds the visit back into the
-   * root shell. No redirect is seen happening at the bottom or anywhere
-   * else, and every route stays internal. */
-  redirects: VERCEL_REDIRECTS.filter(function (pair) {
-    return pair[1] === "/" || pair[1].indexOf("/?") === 0;
-  }).flatMap(function (pair) {
-    return [
-      { source: pair[0], destination: pair[1], permanent: false },
-      { source: pair[0] + "/", destination: pair[1], permanent: false }
-    ];
-  }),
-  rewrites: VERCEL_REDIRECTS.filter(function (pair) {
-    return pair[1] !== "/" && pair[1].indexOf("/?") !== 0;
-  }).flatMap(function (pair) {
-    return [
-      { source: pair[0], destination: pair[1] },
-      { source: pair[0] + "/", destination: pair[1] }
-    ];
-  }),
-  buildCommand: "node SERVER/sync.js"
+// SERVER/firebase.json - the Firebase CLI configuration, generated from this source.
+const FIREBASE_JSON_SPEC = {
+  firestore: {
+    rules: "firestore.rules"
+  },
+  functions: [
+    { source: "SERVER", codebase: "default", runtime: "nodejs20" }
+  ],
+  hosting: {
+    public: "public",
+    ignore: [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    rewrites: [
+      {
+        source: "/api/translate",
+        function: { functionId: "translate", region: "us-central1" }
+      },
+      {
+        source: "**",
+        destination: "/index.html"
+      }
+    ]
+  }
 };
-
-// firebase.json - the Firebase CLI's pointer at the rules file.
-const FIREBASE_JSON_SPEC = { firestore: { rules: "firestore.rules" } };
 
 // firestore.rules - the guard dog, written out verbatim by the sync.
 // LOCAL STORAGE MOVE (20 Nov 2026): every browser keeps its own books,
@@ -1629,15 +1600,15 @@ export function exportLocalToCloud(onProgress) {
 export const SERVER_CONFIG = {
   active: DATABASE_PROJECT,
   hosting: {
-    platform: "Vercel",
+    platform: "Firebase Hosting + Cloud Functions",
     outputDirectory: "public",
     runtimeModule: "/sidebar.js",
-    buildLine: "node SERVER/sync.js",
     syncCommand: "node SERVER/sync.js",
     settingsSource: "SERVER/server.js",
+    functionsSource: "SERVER",
     generatedFiles: [
-      "vercel.json", "firebase.json", ".firebaserc",
-      "firestore.rules", "apply-rules.sh", "public/sidebar.js"
+      "SERVER/firebase.json", "SERVER/provider-config.js",
+      ".firebaserc", "firestore.rules", "apply-rules.sh", "public/sidebar.js"
     ]
   },
   rules: {
