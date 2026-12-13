@@ -1,5 +1,57 @@
 JAMALI
 
+## CURRENT STATE (13 Dec 2026)
+
+This section describes the repository as it is now. Where it disagrees with the
+notes below, this section is correct.
+
+**Pages.** 416 HTML pages under `public/`, one folder per page. Every page loads
+`public/sidebar.js` and nothing else from the shared code.
+
+**Translation - not working as intended.**
+- Google Translate is still the only translation in the code. Its loader is the
+  `jamaliBootSavedLanguage` block in `public/sidebar.js`, and the Settings >
+  Language picker uses it. `public/index.html` also sets the `googtrans` cookie
+  and hides the Google toolbar.
+- A page opens in English and then switches to the selected language, so English
+  is visible for a moment. This has not been fixed.
+- Attempts to hide each page until its translation was applied (commits
+  `e5db379`, `7a1740f`) left pages blank when Google did not finish. Those
+  changes were reverted (`8cf6d9a`, `86287d9`); the repository was then restored
+  to the tree of `f2e5c8d` (`f352b7c`).
+- `SERVER/translator.js` is a Gemini-based server-side translator that reads
+  `GEMINI_API_KEY` from the environment. It is in the repository but is NOT
+  connected to any page, and there is no `api/` endpoint yet. Connecting it needs
+  a server endpoint (for example `api/translate.js`) and a `GEMINI_API_KEY`
+  environment variable set in Vercel or as a Firebase secret.
+- The Google AI key that was pasted into a chat on 13 Dec 2026 must be treated as
+  exposed and revoked. It must never be committed to this repository.
+
+**Loading text.** The visible "Loading" placeholders were removed in commit
+`c7b8151`: the System Admin table rows, the Comments mailbox count, and the
+"Loading saved records…" boot line on 29 hospital pages. The scripts that fill
+those elements are unchanged.
+
+**Firestore rules.** The rules were written out of the `FIRESTORE_RULES` block in
+`SERVER/server.js` by `node SERVER/sync.js`. Newer commits on `main` (for example
+`f565999`, `437c0bf` and `7074929`) changed the Firebase and rules setup, and
+`firebase.json` no longer appears in the tree. Check `SERVER/` before relying on
+the rules location described here. The administrator email
+(`camelkazembe1@gmail.com`) is hard-coded in the rules.
+
+**Firebase config.** The `apiKey`, `authDomain`, `projectId`, `storageBucket`,
+`messagingSenderId`, `appId` and `measurementId` values in `SERVER/server.js` and
+`public/sidebar.js` are public Firebase identifiers. They are not secrets; the
+Firestore rules are what protect the data.
+
+**Git.** The branch is `main`. Recent history: `f352b7c` (restore), `c7b8151`
+(loading text removed), then newer commits from another author, `437c0bf`
+through `7074929`, which add `SERVER/translator.js` and change the Firebase setup. `e5db379` through `86287d9` are the translation attempts
+and their reverts; `86287d9` was a bad revert that emptied the tree and was
+corrected by `f352b7c`.
+
+## Older notes (may be out of date)
+
 > **LOGIN AND ADMINISTRATION DEACTIVATED (20 Nov 2026) - RESERVED, NOT DELETED.**
 > The Google user login, the login gate, the logout buttons, the account desk,
 > the Account Administration panel (/system-admin/380) and the administrator
