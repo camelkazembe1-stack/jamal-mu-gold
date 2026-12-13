@@ -74,7 +74,19 @@ const firebaseConfig = {
   measurementId: "G-7RFY4ZX0T0"
 };
 
-// vercel.json - the routing table: clean URLs, the public web root, the
+// AI PROVIDER SETTINGS - public configuration only; never put the secret value here.
+// SERVER/sync.js generates SERVER/api/provider-config.js from this object.
+// The private key is supplied by the server runtime as ZAI_API_KEY.
+const AI_PROVIDER_SPEC = Object.freeze({
+  provider: "zai",
+  baseUrl: "https://api.z.ai/api/paas/v4",
+  chatCompletionsPath: "/chat/completions",
+  model: "glm-4.6",
+  apiKeyEnv: "ZAI_API_KEY",
+  maxInputCharacters: 20000
+});
+
+// // vercel.json - the routing table: clean URLs, the public web root, the
 // redirect pairs (every slug rename becomes the bare address and its
 // trailing-slash twin) and the build line that runs the sync itself.
 const VERCEL_REDIRECTS = [
