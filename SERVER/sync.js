@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// JAMALI - SERVER/sync.js, the settings writer.
+// JAMALI - SERVER/sync.js, the Firebase settings writer.
 // SERVER/server.js is the single settings source. This script materializes
 // SERVER/firebase.json for Firebase CLI use and refreshes the 502 CORE
 // section inside public/sidebar.js between the JAMALI_502_BLOCK markers.
