@@ -3572,6 +3572,7 @@ p.label + "</a>";
    "#jamali-sidebar .brand i{width:30px;height:30px;border-radius:9px;display:flex;",
    "align-items:center;justify-content:center;font-style:normal;font-size:12px;",
    "background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#fff}",
+   "#jamali-sidebar .brand .jamali-language-indicator{margin-left:auto;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #334155;border-radius:999px;padding:5px 7px;color:#bae6fd;font-size:10px;font-weight:700;letter-spacing:0}",
    // (the orphaned account-desk CSS fragments that used to sit here were
    // removed: as top-level garbage they swallowed the nav rule that
    // follows, which stopped the nav from scrolling and pushed the
@@ -3736,7 +3737,7 @@ p.label + "</a>";
   var aside = document.createElement("aside");
   aside.id = "jamali-sidebar";
   aside.innerHTML =
-    "<div class=\"brand\"><i>JA</i>JAMAL</div>" +
+    " <div class=\"brand\"><i>JA</i>JAMAL<span id=\"jamali-language-indicator\" class=\"jamali-language-indicator\" aria-live=\"polite\">English</span></div>" +
     "<nav>" + nav + "</nav>" +
     // THE FOOTER (25 Nov 2026): ONE line for all three buttons, in the
     // demanded proportions - the Login/Logout button takes 50% of the row,
@@ -3750,6 +3751,31 @@ p.label + "</a>";
     "<button type=\"button\" id=\"jamali-side-comment\" title=\"Write a comment to the owner (no login needed)\">&#128172;<small>Comment</small></button>" +
     "<button type=\"button\" id=\"jamali-side-gear\" title=\"Organisation settings\">&#9881;&#65039;<small>Settings</small></button>" +
     "</div></div>";
+
+ // Display the saved language on every page without restoring translation.
+ (function jamaliSelectedLanguageIndicator() {
+   var names = {en:"English",sw:"Swahili",ar:"Arabic",fr:"French",es:"Spanish",
+     pt:"Portuguese","pt-BR":"Portuguese (Brazil)",de:"German",it:"Italian",nl:"Dutch",
+     ru:"Russian",uk:"Ukrainian",pl:"Polish",tr:"Turkish",hi:"Hindi",bn:"Bengali",
+     ur:"Urdu","zh-CN":"Chinese (Simplified)","zh-TW":"Chinese (Traditional)",
+     ja:"Japanese",ko:"Korean",vi:"Vietnamese",id:"Indonesian",ms:"Malay",
+     fil:"Filipino",ha:"Hausa",yo:"Yoruba",zu:"Zulu",xh:"Xhosa",af:"Afrikaans",
+     so:"Somali",rw:"Kinyarwanda",lg:"Luganda",ny:"Chichewa"};
+   var badge = aside.querySelector("#jamali-language-indicator");
+   function paint() {
+     var code = "en";
+     try { code = String(localStorage.getItem("jamal_lang") || "en").trim() || "en"; } catch (e) {}
+     var label = names[code] || code.toUpperCase();
+     badge.textContent = label;
+     badge.title = "Selected language: " + label;
+     badge.setAttribute("aria-label", "Selected language: " + label);
+   }
+   paint();
+   window.addEventListener("storage", function (event) {
+     if (event && event.key === "jamal_lang") paint();
+   });
+   window.addEventListener("JAMALI_LANGUAGE_CHANGED", paint);
+ })();
 
  document.body.insertBefore(overlay, document.body.firstChild);
  document.body.insertBefore(aside, document.body.firstChild);
