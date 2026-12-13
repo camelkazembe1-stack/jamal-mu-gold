@@ -5,6 +5,11 @@ on:
     branches:
       - main
 
+# Do not let an older deployment hold up the newest commit.
+concurrency:
+  group: jamal-firebase-hosting-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
