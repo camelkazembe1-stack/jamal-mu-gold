@@ -942,4 +942,4 @@ The translation API implementation and generated provider settings are kept dire
 
 Set `ZAI_API_KEY` as a private environment variable in the server deployment. Never put the key in this README, Git, `SERVER/server.js`, or browser JavaScript. The endpoint accepts `text` or a `texts` array (up to 24 strings) with `sourceLanguage` and `targetLanguage`.
 
-The current Firebase Hosting workflow deploys static Hosting only and does not run the serverless API.
+Firebase is used by this project for Hosting, Authentication and the database services only. The GitHub Actions deployment publishes Firebase Hosting only; it does not deploy Cloud Functions. The `/api/translate` rewrite and `SERVER/translator.js` are retained as existing integration code, but the translator endpoint must be hosted separately before translation can work without Firebase Functions. Configure `ZAI_API_KEY` only as a private environment variable on that separate server. Do not place it in Firebase client configuration, Firestore, Remote Config, Git, or browser JavaScript.
