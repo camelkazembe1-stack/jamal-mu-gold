@@ -6671,3 +6671,9 @@ export function code39SVG(text, opts) {
         (k === "U" || k === "S")) return jamaliInspectStop(e);
   }, true);
 })();
+
+
+// Load the one shared Z.ai language translator on every JAMAL page.
+import("/translation.js").catch(function (error) {
+  console.warn("JAMAL language translator could not load:", error);
+});
