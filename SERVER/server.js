@@ -145,9 +145,6 @@ const VERCEL_SPEC = {
 
 // SERVER/firebase.json - the Firebase CLI configuration, generated from this source.
 const FIREBASE_JSON_SPEC = {
-  functions: {
-    source: "SERVER"
-  },
   firestore: {
     rules: "firestore.rules"
   },
@@ -159,13 +156,6 @@ const FIREBASE_JSON_SPEC = {
       "**/node_modules/**"
     ],
     rewrites: [
-      {
-        source: "/api/translate",
-        function: {
-          functionId: "translate",
-          region: "europe-west1"
-        }
-      },
       {
         source: "**",
         destination: "/index.html"
