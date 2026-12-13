@@ -42,7 +42,6 @@ Successful response:
 }
 ```
 
-The endpoint requires a Node.js 18+ server runtime with native `fetch`.
-The current Firebase Hosting workflow deploys static Hosting only; this API
-route becomes active when the repository is deployed on Vercel with
-`ZAI_API_KEY` configured in the Vercel project environment.
+The endpoint accepts either one `text` value or a `texts` array (up to 24 strings per request) and returns `translations` in the same order. JAMAL batches page text to reduce API calls.
+
+The endpoint requires a Node.js 18+ server runtime with native `fetch`. The current Firebase Hosting workflow deploys static Hosting only; Firebase Hosting does not execute this serverless route. The repository's Vercel configuration serves the `public` folder and deploys `/api/translate`. To enable live translation, deploy this repository to Vercel and set `ZAI_API_KEY` in the Vercel project environment.
