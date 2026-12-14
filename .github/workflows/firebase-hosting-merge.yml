@@ -39,12 +39,12 @@ jobs:
 
       - name: Store Z.ai key in Firebase Secret Manager
         env:
-          ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+          ZAI: ${{ secrets.ZAI }}
         run: |
-          test -n "$ZAI_API_KEY"
+          test -n "$ZAI"
           umask 077
-          printf '%s' "$ZAI_API_KEY" > "$RUNNER_TEMP/zai-api-key"
-          firebase functions:secrets:set ZAI_API_KEY --data-file "$RUNNER_TEMP/zai-api-key" --project jamal-multisystem-managment
+          printf '%s' "$ZAI" > "$RUNNER_TEMP/zai-api-key"
+          firebase functions:secrets:set ZAI --data-file "$RUNNER_TEMP/zai-api-key" --project jamal-multisystem-managment
           rm -f "$RUNNER_TEMP/zai-api-key"
 
       - name: Deploy Firebase Hosting and translation Function
