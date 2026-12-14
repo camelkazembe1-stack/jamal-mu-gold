@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// JAMALI - SERVER/sync.js, the Firebase Hosting and database settings writer.
+// JAMALI - SERVER/sync.js, the Firebase Functions and database settings writer.
 // SERVER/server.js is the single settings source. This script materializes
 // SERVER/firebase.json for Firebase CLI use and refreshes the 502 CORE
 // section inside public/sidebar.js between the JAMALI_502_BLOCK markers.
@@ -60,9 +60,8 @@ if (typeof S.APPLY_RULES_SH !== "string"
 }
 
 if (!S.FIREBASE_JSON_SPEC
-  || S.FIREBASE_JSON_SPEC.hosting?.public !== "public"
-  || !Array.isArray(S.FIREBASE_JSON_SPEC.hosting?.rewrites)) {
-  fail("FIREBASE_JSON_SPEC is missing required Firebase Hosting settings.");
+  || !S.FIREBASE_JSON_SPEC.functions?.source) {
+  fail("FIREBASE_JSON_SPEC is missing Firebase Functions settings.");
 }
 
 const aiProviderConfigPath = path.join(root, "SERVER", "provider-config.js");
@@ -90,7 +89,7 @@ const newSidebar = sidebarText.slice(0, bi) + coreText + sidebarText.slice(be + 
 fs.writeFileSync(sidebarPath, newSidebar);
 
 console.log("JAMALI settings sync - written out of SERVER/server.js (project " + S.DATABASE_PROJECT + "):");
-console.log("  SERVER/firebase.json - Firebase Hosting configuration");
+console.log("  SERVER/firebase.json - Firebase Functions and Firestore configuration");
 console.log("  SERVER/provider-config.js - generated Z.ai provider settings");
 console.log("  public/sidebar.js - the 502 CORE block (" + Buffer.byteLength(coreText) + " bytes)");
-console.log("done - commit what changed. Firebase Hosting, auth and database settings live in SERVER/server.js content.");
+console.log("done - commit what changed. Firebase Hosting is removed; Firebase Functions and Firestore remain configured.");

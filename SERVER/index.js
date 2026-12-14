@@ -3,12 +3,6 @@
 const { onRequest } = require("firebase-functions/v2/https");
 const ZAI_URL = "https://api.z.ai/api/paas/v4/chat/completions";
 const MODEL = "glm-4.6";
-const ALLOWED_ORIGINS = new Set([
-  "https://jamal-multisystem-managment.web.app",
-  "https://jamal-multisystem-managment.firebaseapp.com",
-  "http://localhost:5000",
-  "http://127.0.0.1:5000"
-]);
 const recentRequests = new Map();
 
 function send(res, status, payload) {
@@ -23,17 +17,6 @@ exports.translate = onRequest(
     maxInstances: 5
   },
   async (req, res) => {
-    const origin = req.get("origin") || "";
-    if (origin && !ALLOWED_ORIGINS.has(origin)) {
-      return send(res, 403, { error: "Origin not allowed." });
-    }
-    if (origin) {
-      res.set("Access-Control-Allow-Origin", origin);
-      res.set("Vary", "Origin");
-    }
-    res.set("Access-Control-Allow-Methods", "POST, OPTIONS");
-    res.set("Access-Control-Allow-Headers", "Content-Type");
-
     if (req.method === "OPTIONS") return res.status(204).send("");
     if (req.method !== "POST") return send(res, 405, { error: "Method not allowed." });
 

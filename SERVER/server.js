@@ -88,34 +88,8 @@ const AI_PROVIDER_SPEC = Object.freeze({
 
 // SERVER/firebase.json - the Firebase CLI configuration, generated from this source.
 const FIREBASE_JSON_SPEC = {
-  firestore: {
-    rules: "firestore.rules"
-  },
-  functions: {
-    source: "SERVER",
-    runtime: "nodejs20"
-  },
-  hosting: {
-    public: "public",
-    ignore: [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ],
-    rewrites: [
-      {
-        source: "/api/translate",
-        function: {
-          functionId: "translate",
-          region: "us-central1"
-        }
-      },
-      {
-        source: "**",
-        destination: "/index.html"
-      }
-    ]
-  }
+  firestore: { rules: "firestore.rules" },
+  functions: { source: "SERVER", runtime: "nodejs20" }
 };
 
 // firestore.rules - the guard dog, written out verbatim by the sync.
@@ -1563,7 +1537,7 @@ export function exportLocalToCloud(onProgress) {
 export const SERVER_CONFIG = {
   active: DATABASE_PROJECT,
   hosting: {
-    platform: "Firebase Hosting + Cloud Functions",
+    platform: "Vercel + Firebase Cloud Functions",
     outputDirectory: "public",
     runtimeModule: "/sidebar.js",
     syncCommand: "node SERVER/sync.js",

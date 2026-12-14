@@ -120,29 +120,14 @@ const AI_PROVIDER_SPEC = Object.freeze({
   baseUrl: "https://api.z.ai/api/paas/v4",
   chatCompletionsPath: "/chat/completions",
   model: "glm-4.6",
-  apiKeyEnv: "ZAI_API_KEY",
+  apiKeyEnv: "ZAI",
   maxInputCharacters: 20000
 });
 
 // SERVER/firebase.json - the Firebase CLI configuration, generated from this source.
 const FIREBASE_JSON_SPEC = {
-  firestore: {
-    rules: "firestore.rules"
-  },
-  hosting: {
-    public: "public",
-    ignore: [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ],
-    rewrites: [
-      {
-        source: "**",
-        destination: "/index.html"
-      }
-    ]
-  }
+  firestore: { rules: "firestore.rules" },
+  functions: { source: "SERVER", runtime: "nodejs20" }
 };
 
 // firestore.rules - the guard dog, written out verbatim by the sync.
@@ -1590,7 +1575,7 @@ export function exportLocalToCloud(onProgress) {
 export const SERVER_CONFIG = {
   active: DATABASE_PROJECT,
   hosting: {
-    platform: "Firebase Hosting + Cloud Functions",
+    platform: "Vercel + Firebase Cloud Functions",
     outputDirectory: "public",
     runtimeModule: "/sidebar.js",
     syncCommand: "node SERVER/sync.js",
