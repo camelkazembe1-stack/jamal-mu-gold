@@ -37,15 +37,13 @@ jobs:
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
 
-      - name: Store Z.ai key in Firebase Secret Manager
+      - name: Deploy Firebase Hosting and translation Function
         env:
           ZAI: ${{ secrets.ZAI }}
         run: |
           test -n "$ZAI"
+          env_file="SERVER/.env.jamal-multisystem-managment"
+          trap 'rm -f "$env_file"' EXIT
           umask 077
-          printf '%s' "$ZAI" > "$RUNNER_TEMP/zai-api-key"
-          firebase functions:secrets:set ZAI --data-file "$RUNNER_TEMP/zai-api-key" --project jamal-multisystem-managment
-          rm -f "$RUNNER_TEMP/zai-api-key"
-
-      - name: Deploy Firebase Hosting and translation Function
-        run: firebase deploy --only hosting,functions --project jamal-multisystem-managment --non-interactive
+          printf 'ZAI=%s\\n' "$ZAI" > "$env_file"
+          firebase deploy --only hosting,functions --project jamal-multisystem-managment --non-interactive
