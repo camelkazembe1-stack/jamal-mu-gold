@@ -1,8 +1,13 @@
 {
-  "name": "jamal-zai-translation-worker",
+  "name": "jamal-firebase-functions",
   "private": true,
+  "main": "index.js",
+  "engines": { "node": "20" },
   "scripts": {
-    "dev": "wrangler dev --config wrangler.toml",
-    "deploy": "wrangler deploy --config wrangler.toml"
+    "serve": "firebase emulators:start --only functions",
+    "deploy": "firebase deploy --only functions"
+  },
+  "dependencies": {
+    "firebase-functions": "^6.4.0"
   }
 }

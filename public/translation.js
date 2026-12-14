@@ -8,15 +8,6 @@
   window.__JAMALI_ZAI_TRANSLATOR__ = true;
 
   var KEY = "jamal_lang";
-  var API_CONFIG = null;
-  var API_CONFIG_PROMISE = null;
-  async function translationApi() {
-    if (API_CONFIG) return API_CONFIG;
-    if (!API_CONFIG_PROMISE) API_CONFIG_PROMISE = fetch("/translation-config.json", { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("Translation endpoint is not configured."); return r.json(); })
-      .then(function (c) { if (!c || typeof c.apiBase !== "string" || !c.apiBase) throw new Error("The translation service has not been connected yet."); API_CONFIG = c.apiBase.replace(/\/$/, ""); return API_CONFIG; });
-    return API_CONFIG_PROMISE;
-  }
   var LANGUAGES = [
     ["en", "English"], ["sw", "Swahili"], ["ar", "Arabic"], ["fr", "French"],
     ["es", "Spanish"], ["pt", "Portuguese"], ["pt-BR", "Portuguese (Brazil)"],
@@ -84,8 +75,7 @@
     return out;
   }
   async function translateBatch(values, target) {
-    var apiBase = await translationApi();
-    var response = await fetch(apiBase + "/api/translate", {
+    var response = await fetch("/api/translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

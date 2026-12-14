@@ -24,12 +24,6 @@ jobs:
       - name: Generate Firebase configuration and shared runtime
         run: node SERVER/sync.js
 
-      - name: Configure public translation endpoint
-        env:
-          CLOUDFLARE_WORKERS_SUBDOMAIN: ${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}
-        run: |
-          node -e 'const fs=require("fs");const s=(process.env.CLOUDFLARE_WORKERS_SUBDOMAIN||"").trim();const apiBase=s?"https://jamal-translation-api."+s+".workers.dev":"";fs.writeFileSync("public/translation-config.json",JSON.stringify({apiBase})+"\n");if(!apiBase)console.warn("CLOUDFLARE_WORKERS_SUBDOMAIN is not set; translator endpoint is not configured.");'
-
       - name: Link Firebase CLI configuration
         run: ln -s SERVER/firebase.json firebase.json
 
@@ -40,7 +34,18 @@ jobs:
           echo "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
 
-      - name: Deploy Firebase Hosting only
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+
+      - name: Store Z.ai key in Firebase Secret Manager
+        env:
+          ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
         run: |
-          npm install --global firebase-tools
-          firebase deploy --only hosting --project jamal-multisystem-managment --non-interactive
+          test -n "$ZAI_API_KEY"
+          umask 077
+          printf '%s' "$ZAI_API_KEY" > "$RUNNER_TEMP/zai-api-key"
+          firebase functions:secrets:set ZAI_API_KEY --data-file "$RUNNER_TEMP/zai-api-key" --project jamal-multisystem-managment
+          rm -f "$RUNNER_TEMP/zai-api-key"
+
+      - name: Deploy Firebase Hosting and translation Function
+        run: firebase deploy --only hosting,functions --project jamal-multisystem-managment --non-interactive

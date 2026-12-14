@@ -933,21 +933,16 @@ The sidebar on the top-left carries the same power. Every parent area in the tre
 
 ## Z.ai language translator
 
-The shared translator loads from public/translation.js and stores the selected language in localStorage as jamal_lang. Requests go to a Cloudflare Worker, which calls Z.ai using the private ZAI_API_KEY. The browser never receives the key.
+The shared translator loads from public/translation.js and stores the selected language in localStorage as jamal_lang. Requests are sent to the Firebase Hosting route /api/translate, which rewrites to the Firebase Cloud Function named translate in us-central1. The function calls Z.ai using the private ZAI_API_KEY stored in Firebase Secret Manager. The browser never receives the key.
 
-- SERVER/translator.js: secure Cloudflare Worker translation endpoint.
-- SERVER/wrangler.toml: Worker deployment configuration.
-- public/translation-config.json: public Worker URL only; no secret.
-- SERVER/server.js remains the source of Firebase Hosting and database settings. Firebase Functions are not used.
+- SERVER/index.js: Firebase HTTPS translation function (Node.js 20).
+- SERVER/server.js: single source of truth for Firebase Hosting rewrites and Functions configuration.
+- SERVER/sync.js: generates SERVER/firebase.json from SERVER/server.js.
+- public/translation.js: calls the same-origin /api/translate route; no public API endpoint configuration or key is needed.
 
 ### Required GitHub configuration
 
-Repository secrets:
+Repository secret:
 - ZAI_API_KEY - the existing Z.ai key.
-- CLOUDFLARE_API_TOKEN - Cloudflare API token with Workers edit/deploy permission.
-- CLOUDFLARE_ACCOUNT_ID - Cloudflare account ID.
 
-Repository variable:
-- CLOUDFLARE_WORKERS_SUBDOMAIN - the account's workers.dev subdomain (the part before .workers.dev).
-
-The Worker workflow securely transfers ZAI_API_KEY from GitHub Actions into the Cloudflare Worker secret store. The Firebase Hosting workflow generates the public endpoint address during deployment. Firebase remains limited to Hosting, Authentication and database/storage; no Firebase Functions, Vercel, browser API key, or key committed to Git is used.
+The Firebase Hosting deployment workflow transfers this secret into Firebase Secret Manager, then deploys Hosting and the translation Function. Firebase continues to provide Hosting, Authentication and the existing data/storage services. No Cloudflare, Vercel, Gemini, browser API key, or key committed to Git is used.
