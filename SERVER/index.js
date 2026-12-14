@@ -74,7 +74,7 @@ exports.translate = onRequest(
 
     const prompt = "Translate each string faithfully from " + source + " into " + target +
       ". Preserve names, numbers, punctuation, meaning and tone. Return ONLY a valid JSON array of strings, " +
-      "with exactly " + texts.length + " items in the same order. Do not add markdown or commentary.\\n\\n" +
+      "with exactly " + texts.length + " items in the same order. Do not add markdown or commentary.\n\n" +
       JSON.stringify(texts);
 
     const controller = new AbortController();
@@ -115,8 +115,8 @@ exports.translate = onRequest(
       let translations;
       try {
         const cleaned = content.trim()
-          .replace(/^\`\`\`(?:json)?\\s*/i, "")
-          .replace(/\\s*\`\`\`$/i, "");
+          .replace(/^\x60{3}(?:json)?\s*/i, "")
+          .replace(/\s*\x60{3}$/i, "");
         translations = JSON.parse(cleaned);
       } catch (_) {
         if (texts.length === 1) translations = [content.trim()];
