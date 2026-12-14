@@ -9,14 +9,16 @@ older notes below, this section is correct.
 through `public/sidebar.js` and implemented in `public/translation.js`. The
 selected language is saved as `jamal_lang` and reused across page navigation.
 Translations are requested in batches from the Firebase HTTPS Function at
-`/api/translate`. The function implementation is `SERVER/translator.js`,
-with its generated provider configuration in `SERVER/provider-config.js`.
+`/api/translate`. The function implementation is `SERVER/index.js`, and
 Firebase Hosting rewrites that endpoint to the `translate` Cloud Function.
-The private `ZAI_API_KEY` must be configured as a Firebase Functions secret;
-never commit it or expose it in browser code. Deploy with
-`firebase deploy --only functions,hosting` after setting the secret using
-`firebase functions:secrets:set ZAI_API_KEY`. The root `api/` directory and
-Vercel is not used.
+GitHub Actions reads the repository secret named `ZAI` and writes it only to
+a temporary, ignored Firebase Functions dotenv file for deployment. The
+function reads it from `process.env.ZAI`; the key is never placed in browser
+code or committed to the repository. This avoids the separate
+`firebase functions:secrets:set` / Secret Manager setup. Firebase's dotenv
+configuration is less secure than Secret Manager for sensitive values, so
+access to the Google Cloud project and deployment workflow must remain
+restricted. The root `api/` directory and Vercel are not used.
 
 **Loading text.** The visible "Loading" placeholders were removed in commit
 `c7b8151`: the System Admin table rows, the Comments mailbox count, and the
