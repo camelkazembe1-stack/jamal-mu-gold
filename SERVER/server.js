@@ -82,7 +82,7 @@ const AI_PROVIDER_SPEC = Object.freeze({
   baseUrl: "https://api.z.ai/api/paas/v4",
   chatCompletionsPath: "/chat/completions",
   model: "glm-4.6",
-  apiKeyEnv: "ZAI_API_KEY",
+  apiKeyEnv: "ZAI",
   maxInputCharacters: 20000
 });
 
