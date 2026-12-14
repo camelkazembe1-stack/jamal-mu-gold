@@ -3,7 +3,7 @@
 const { onRequest } = require("firebase-functions/v2/https");
 const { defineSecret } = require("firebase-functions/params");
 
-const ZAI_API_KEY = defineSecret("ZAI_API_KEY");
+const ZAI = defineSecret("ZAI");
 const ZAI_URL = "https://api.z.ai/api/paas/v4/chat/completions";
 const MODEL = "glm-4.6";
 const ALLOWED_ORIGINS = new Set([
@@ -24,7 +24,7 @@ exports.translate = onRequest(
     timeoutSeconds: 60,
     memory: "256MiB",
     maxInstances: 5,
-    secrets: [ZAI_API_KEY]
+    secrets: [ZAI]
   },
   async (req, res) => {
     const origin = req.get("origin") || "";
@@ -41,7 +41,7 @@ exports.translate = onRequest(
     if (req.method === "OPTIONS") return res.status(204).send("");
     if (req.method !== "POST") return send(res, 405, { error: "Method not allowed." });
 
-    const apiKey = ZAI_API_KEY.value();
+    const apiKey = ZAI.value();
     if (!apiKey) return send(res, 503, { error: "The Z.ai translation service is not configured yet." });
 
     const ip = String(req.ip || req.get("x-forwarded-for") || "unknown").split(",")[0].trim();
