@@ -45,5 +45,5 @@ jobs:
           env_file="SERVER/.env.jamal-multisystem-managment"
           trap 'rm -f "$env_file"' EXIT
           umask 077
-          printf 'ZAI=%s\\n' "$ZAI" > "$env_file"
+          printf 'ZAI=%s\n' "$ZAI" > "$env_file"
           firebase deploy --only hosting,functions --project jamal-multisystem-managment --non-interactive
