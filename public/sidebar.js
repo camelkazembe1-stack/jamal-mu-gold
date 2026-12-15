@@ -114,13 +114,12 @@ const firebaseConfig = {
 
 // AI PROVIDER SETTINGS - public configuration only; never put the secret value here.
 // SERVER/sync.js generates SERVER/provider-config.js from this object.
-// The private key is supplied server-side by Vercel as the lowercase environment variable zai.
+// The private Gemini key is supplied server-side by Vercel as the lowercase environment variable gemin.
 const AI_PROVIDER_SPEC = Object.freeze({
-  provider: "zai",
-  baseUrl: "https://api.z.ai/api/paas/v4",
-  chatCompletionsPath: "/chat/completions",
-  model: "glm-4.6",
-  apiKeyEnv: "zai",
+  provider: "gemini",
+  baseUrl: "https://generativelanguage.googleapis.com/v1beta/models",
+  model: "gemini-3.8-flash",
+  apiKeyEnv: "gemin",
   maxInputCharacters: 20000
 });
 
@@ -6645,7 +6644,7 @@ export function code39SVG(text, opts) {
 })();
 
 
-// Load the one shared Z.ai language translator on every JAMAL page.
+// Load the one shared Gemini-powered language translator on every JAMAL page.
 import("/translation.js").catch(function (error) {
   console.warn("JAMAL language translator could not load:", error);
 });
