@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>JAMAL AI Assistant</title>
+  <link rel="stylesheet" href="/ai/329.css">
+  <script type="module" src="/sidebar.js"></script>
+</head>
+<body>
+  <main class="ai-shell">
+    <header class="ai-header">
+      <a class="ai-back" href="/home/1" aria-label="Back to Home">←</a>
+      <div class="ai-brand">
+        <div class="ai-mark">✦</div>
+        <div><h1>JAMAL AI</h1><p>Your intelligent assistant</p></div>
+      </div>
+      <span class="ai-status"><i></i> Ready</span>
+    </header>
+
+    <section class="ai-conversation" id="conversation" aria-live="polite">
+      <div class="ai-welcome" id="welcome">
+        <div class="ai-welcome-icon">✦</div>
+        <h2>How can I help you?</h2>
+        <p>Ask a question or tell me what you need help with.</p>
+      </div>
+    </section>
+
+    <form class="ai-composer" id="ai-form">
+      <label class="sr-only" for="ai-input">Message JAMAL AI</label>
+      <textarea id="ai-input" rows="1" maxlength="20000"
+        placeholder="Message JAMAL AI..." autocomplete="off"></textarea>
+      <button id="ai-send" type="submit" disabled aria-label="Send message" title="Send">
+        <span aria-hidden="true">➤</span>
+      </button>
+    </form>
+    <p class="ai-hint">Press Enter to send · Shift + Enter for a new line</p>
+  </main>
+  <script src="/ai/329.js" defer></script>
+</body>
+</html>
