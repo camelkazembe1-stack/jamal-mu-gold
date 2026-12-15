@@ -193,7 +193,7 @@
       }
 
       setStatus("Translating the system into " + (languageNames[target] || target) + "…");
-      for (var offset = 0; offset < targets.length; offset += 24) {
+      for (var offset = 0; offset < targets.length; offset += 48) {
         if (selected() !== target) { queued = true; break; }
         var chunk = targets.slice(offset, offset + 24);
         var translated = await translateBatch(chunk.map(function (item) { return item.value; }), target);
