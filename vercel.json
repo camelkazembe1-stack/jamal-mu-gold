@@ -2,10 +2,9 @@
   "version": 2,
   "outputDirectory": "public",
   "cleanUrls": true,
-  "rewrites": [
-    {
-      "source": "/api/translate",
-      "destination": "https://us-central1-jamal-multisystem-managment.cloudfunctions.net/translate"
+  "functions": {
+    "api/translate.js": {
+      "maxDuration": 60
     }
-  ]
+  }
 }
