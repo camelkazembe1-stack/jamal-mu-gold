@@ -1,7 +1,7 @@
 "use strict";
 
 const provider = require("../SERVER/provider-config.js");
-const ZAI_URL = provider.baseUrl.replace(/\\/$/, "") + provider.chatCompletionsPath;
+const ZAI_URL = provider.baseUrl.replace(/\/$/, "") + provider.chatCompletionsPath;
 const MODEL = provider.model;
 const recentRequests = new Map();
 
@@ -72,7 +72,7 @@ module.exports = async function translate(req, res) {
 
   const prompt = "Translate each string faithfully from " + source + " into " + target +
     ". Preserve names, numbers, punctuation, meaning and tone. Return ONLY a valid JSON array of strings, " +
-    "with exactly " + texts.length + " items in the same order. Do not add markdown or commentary.\\n\\n" +
+    "with exactly " + texts.length + " items in the same order. Do not add markdown or commentary.\n\n" +
     JSON.stringify(texts);
 
   const controller = new AbortController();
@@ -113,8 +113,8 @@ module.exports = async function translate(req, res) {
     let translations;
     try {
       const cleaned = content.trim()
-        .replace(/^\\x60{3}(?:json)?\\s*/i, "")
-        .replace(/\\s*\\x60{3}$/, "");
+        .replace(/^\x60{3}(?:json)?\s*/i, "")
+        .replace(/\s*\x60{3}$/, "");
       translations = JSON.parse(cleaned);
     } catch (_) {
       if (texts.length === 1) translations = [content.trim()];
