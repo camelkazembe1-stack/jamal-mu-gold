@@ -114,13 +114,13 @@ const firebaseConfig = {
 
 // AI PROVIDER SETTINGS - public configuration only; never put the secret value here.
 // SERVER/sync.js generates SERVER/provider-config.js from this object.
-// The private key is supplied by the server runtime as ZAI_API_KEY.
+// The private key is supplied server-side by Vercel as the lowercase environment variable zai.
 const AI_PROVIDER_SPEC = Object.freeze({
   provider: "zai",
   baseUrl: "https://api.z.ai/api/paas/v4",
   chatCompletionsPath: "/chat/completions",
   model: "glm-4.6",
-  apiKeyEnv: "ZAI",
+  apiKeyEnv: "zai",
   maxInputCharacters: 20000
 });
 
