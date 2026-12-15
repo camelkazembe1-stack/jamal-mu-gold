@@ -44,11 +44,11 @@ if (typeof S.DATABASE_PROJECT !== "string" || !S.DATABASE_PROJECT) {
 }
 
 if (!S.AI_PROVIDER_SPEC
-  || S.AI_PROVIDER_SPEC.provider !== "zai"
+  || S.AI_PROVIDER_SPEC.provider !== "gemini"
   || typeof S.AI_PROVIDER_SPEC.apiKeyEnv !== "string"
   || typeof S.AI_PROVIDER_SPEC.baseUrl !== "string"
   || typeof S.AI_PROVIDER_SPEC.model !== "string") {
-  fail("AI_PROVIDER_SPEC is missing required Z.ai settings.");
+  fail("AI_PROVIDER_SPEC is missing required Gemini settings.");
 }
 if (typeof S.FIRESTORE_RULES !== "string" || S.FIRESTORE_RULES.indexOf("rules_version") !== 0) {
   fail("FIRESTORE_RULES does not look like Firestore rules.");
@@ -90,6 +90,6 @@ fs.writeFileSync(sidebarPath, newSidebar);
 
 console.log("JAMALI settings sync - written out of SERVER/server.js (project " + S.DATABASE_PROJECT + "):");
 console.log("  SERVER/firebase.json - Firebase Functions and Firestore configuration");
-console.log("  SERVER/provider-config.js - generated Z.ai provider settings");
+console.log("  SERVER/provider-config.js - generated Gemini provider settings");
 console.log("  public/sidebar.js - the 502 CORE block (" + Buffer.byteLength(coreText) + " bytes)");
 console.log("done - commit what changed. Firebase Hosting is removed; Firebase Functions and Firestore remain configured.");
