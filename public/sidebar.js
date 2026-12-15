@@ -3552,22 +3552,19 @@ p.label + "</a>";
    " #jamali-burger{display:flex}",
    " body.jamali-sidebar-open #jamali-overlay{display:block}}",
    "#jamali-side-foot{flex:0 0 auto;padding:12px 14px;border-top:1px solid #1e293b;background:#0f172a}",
-   ".jamali-foot-row{display:flex;align-items:stretch;gap:8px}",
-   "#jamali-side-auth{flex:2 1 0;min-width:0;box-sizing:border-box;border:0;border-radius:10px;padding:10px 4px;font-size:14px;font-weight:800;line-height:1.15;cursor:pointer;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}",
-   "#jamali-side-auth small{font-size:9.5px;font-weight:600;opacity:.9;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-   "#jamali-side-auth.login{background:#16a34a}",
+   ".jamali-foot-row{display:flex;align-items:stretch;gap:0;width:100%}",
+   ".jamali-foot-row>button{flex:0 0 25%;width:25%;min-width:0;box-sizing:border-box;border:0;border-radius:9px;padding:9px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.25)}",
+   "#jamali-side-auth{font-size:13px;font-weight:800;line-height:1.1;color:#fff;background:#16a34a}",
    "#jamali-side-auth.login:hover{background:#15803d}",
    "#jamali-side-auth.logout{background:#dc2626}",
    "#jamali-side-auth.logout:hover{background:#b91c1c}",
    "#jamali-side-auth:disabled{opacity:.6;cursor:wait}",
-   "#jamali-side-comment{flex:1 1 0;min-width:0;box-sizing:border-box;border:0;border-radius:10px;padding:10px 4px;font-size:16px;line-height:1;cursor:pointer;color:#cbd5e1;background:#1e293b;box-shadow:0 8px 20px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}",
-   "#jamali-side-comment small{font-size:10px;font-weight:700;color:#94a3b8}",
-   "#jamali-side-comment:hover{background:#334155;color:#fff}",
-   "#jamali-side-comment:hover small{color:#e2e8f0}",
-   "#jamali-side-gear{flex:1 1 0;min-width:0;box-sizing:border-box;border:0;border-radius:10px;padding:10px 2px;font-size:17px;line-height:1;cursor:pointer;color:#cbd5e1;background:#1e293b;box-shadow:0 8px 20px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}",
-   "#jamali-side-gear small{font-size:10px;font-weight:700;color:#94a3b8}",
-   "#jamali-side-gear:hover{background:#334155;color:#fff}",
-   "#jamali-side-gear:hover small{color:#e2e8f0}",
+   "#jamali-side-auth small{font-size:9px;font-weight:600;opacity:.9;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+   ".jamali-foot-icon{font-size:17px;line-height:1}",
+   "#jamali-side-comment,#jamali-side-gear,#jamali-side-ai{font-size:17px;line-height:1;color:#cbd5e1;background:#1e293b}",
+   "#jamali-side-comment small,#jamali-side-gear small,#jamali-side-ai small{font-size:9px;font-weight:700;color:#94a3b8;white-space:nowrap}",
+   "#jamali-side-comment:hover,#jamali-side-gear:hover,#jamali-side-ai:hover{background:#334155;color:#fff}",
+   "#jamali-side-comment:hover small,#jamali-side-gear:hover small,#jamali-side-ai:hover small{color:#e2e8f0}",
    // BESIDE THE BELL, NOT UNDER IT (26 Nov 2026, mobile-view demand): the
    // Comments button sat on the exact same fixed spot as the notification
    // bell (top:12 right:12) and the bell's higher z-index covered it
@@ -3685,17 +3682,13 @@ p.label + "</a>";
   aside.innerHTML =
     " <div class=\"brand\"><i>JA</i>JAMAL<span id=\"jamali-language-indicator\" class=\"jamali-language-indicator\" aria-live=\"polite\">English</span></div>" +
     "<nav>" + nav + "</nav>" +
-    // THE FOOTER (25 Nov 2026): ONE line for all three buttons, in the
-    // demanded proportions - the Login/Logout button takes 50% of the row,
-    // the Comment button 25% and the settings gear 25%. Clicking the gear
-    // opens the one settings panel; clicking Comment opens the write popup
-    // (login not compulsory - any visitor may write; the owner never sees
-    // the button).
+    // Four equal 25% footer actions: Login/Logout, Comment, Settings and AI.
     "<div id=\"jamali-side-foot\">" +
     "<div class=\"jamali-foot-row\">" +
-    "<button type=\"button\" id=\"jamali-side-auth\" class=\"login\" title=\"Not signed in - click to sign in with Google\">Login</button>" +
+    "<button type=\"button\" id=\"jamali-side-auth\" class=\"login\" title=\"Not signed in - click to sign in with Google\"><span class=\"jamali-foot-icon\">&#128100;</span><small>Login</small></button>" +
     "<button type=\"button\" id=\"jamali-side-comment\" title=\"Write a comment to the owner (no login needed)\">&#128172;<small>Comment</small></button>" +
     "<button type=\"button\" id=\"jamali-side-gear\" title=\"Organisation settings\">&#9881;&#65039;<small>Settings</small></button>" +
+    "<button type=\"button\" id=\"jamali-side-ai\" title=\"Open JAMAL AI\">&#129302;<small>AI</small></button>" +
     "</div></div>";
 
  // Display the saved language on every page without restoring translation.
@@ -3981,6 +3974,15 @@ p.label + "</a>";
     jamaliSettingsOpen();
   });
 
+  document.getElementById("jamali-side-ai").addEventListener("click", function () {
+    if (window.JAMALI_AI_OPEN) {
+      window.JAMALI_AI_OPEN();
+      return;
+    }
+    if (window.JAMALI_INTERNAL_GO) window.JAMALI_INTERNAL_GO("/ai/329");
+    else location.href = "/ai/329";
+  });
+
   // THE WRITE-COMMENT POPUP - the send half of the comment desk. The
   // receiver page /comments/390 is the mailbox only: no send setup there.
   // Visitors write from this popup on any page (signed in or not) and the
@@ -4099,11 +4101,11 @@ p.label + "</a>";
     if (!sideAuthBtn) return;
     if (user && user.email) {
       sideAuthBtn.className = "logout";
-      sideAuthBtn.innerHTML = "Logout<small>" + sideAuthEscape(user.email) + "</small>";
+      sideAuthBtn.innerHTML = '<span class="jamali-foot-icon">&#128100;</span><small>Logout</small><small>' + sideAuthEscape(user.email) + "</small>";
       sideAuthBtn.title = "Signed in with Google - click to sign out";
     } else {
       sideAuthBtn.className = "login";
-      sideAuthBtn.innerHTML = "Login";
+      sideAuthBtn.innerHTML = '<span class="jamali-foot-icon">&#128100;</span><small>Login</small>';
       sideAuthBtn.title = "Not signed in - click to sign in with Google";
     }
     // The top-right Comments button exists for the owner's eyes only.
