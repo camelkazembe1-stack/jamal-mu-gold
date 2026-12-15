@@ -62,9 +62,9 @@ module.exports = async function translate(req, res) {
     ? body.texts
     : (typeof body.text === "string" ? [body.text] : []);
 
-  if (!target || !texts.length || texts.length > 24 ||
+  if (!target || !texts.length || texts.length > 48 ||
       texts.some((value) => typeof value !== "string" || !value.trim())) {
-    return reply(res, 400, { error: "Provide targetLanguage and between 1 and 24 non-empty texts." });
+    return reply(res, 400, { error: "Provide targetLanguage and between 1 and 48 non-empty texts." });
   }
   if (texts.reduce((total, value) => total + value.length, 0) > provider.maxInputCharacters) {
     return reply(res, 413, { error: "The combined text is too long to translate in one request." });
